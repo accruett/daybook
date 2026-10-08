@@ -1,0 +1,41 @@
+!!!
+-# Auth pages are always light, whatever the OS setting.
+%html{ lang: "en", "data-bs-theme": "light" }
+  %head
+    %meta{ :content => "text/html; charset=UTF-8", "http-equiv" => "Content-Type" }/
+    %title= content_for(:title) || "Daybook"
+    %meta{ content: "width=device-width,initial-scale=1", name: "viewport" }/
+    %meta{ content: "light", name: "color-scheme" }/
+    -# Differs per layout so Turbo does a full load when switching layouts (fresh <html> theme).
+    %meta{ content: "auth", name: "daybook-layout", "data-turbo-track": "reload" }/
+    %meta{ content: "yes", name: "apple-mobile-web-app-capable" }/
+    %meta{ content: "Daybook", name: "application-name" }/
+    %meta{ content: "yes", name: "mobile-web-app-capable" }/
+    = csrf_meta_tags
+    = csp_meta_tag
+    = yield :head
+    %link{ href: "/icon.png", rel: "icon", type: "image/png" }/
+    %link{ href: "/icon.svg", rel: "icon", type: "image/svg+xml" }/
+    %link{ href: "/icon.png", rel: "apple-touch-icon" }/
+    = stylesheet_link_tag "bootstrap.min", "bootstrap-icons.min", "data-turbo-track": "reload"
+    = stylesheet_link_tag :app, "data-turbo-track": "reload"
+    = javascript_importmap_tags
+  %body
+    .auth-shell
+      %aside.auth-panel
+        .auth-panel-inner
+          - if content_for?(:auth_panel)
+            = yield :auth_panel
+          - else
+            = render "layouts/auth/daily_panel"
+      .auth-main
+        .auth-column
+          %header
+            = link_to root_path, class: "brand" do
+              = render "shared/logo"
+              Daybook
+          %main.auth-content
+            .auth-card
+              = render "shared/flash"
+              = yield
+          %footer.auth-footer © #{Date.current.year} Daybook

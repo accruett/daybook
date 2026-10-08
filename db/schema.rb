@@ -28,6 +28,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_094452) do
     t.string "email_address", null: false
     t.string "password_digest", null: false
     t.string "email_confirmed_at"
+    t.boolean "is_admin", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true

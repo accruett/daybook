@@ -1,19 +1,46 @@
 !!!
-%html
+%html{ lang: "en" }
   %head
     %meta{ :content => "text/html; charset=UTF-8", "http-equiv" => "Content-Type" }/
     %title= content_for(:title) || "Daybook"
     %meta{ content: "width=device-width,initial-scale=1", name: "viewport" }/
+    %meta{ content: "light dark", name: "color-scheme" }/
+    -# Differs per layout so Turbo does a full load when switching layouts (fresh <html> theme).
+    %meta{ content: "application", name: "daybook-layout", "data-turbo-track": "reload" }/
     %meta{ content: "yes", name: "apple-mobile-web-app-capable" }/
     %meta{ content: "Daybook", name: "application-name" }/
     %meta{ content: "yes", name: "mobile-web-app-capable" }/
     = csrf_meta_tags
     = csp_meta_tag
+    -# Follow the OS light/dark setting. Runs before first paint so there is no flash.
+    = javascript_tag nonce: true do
+      :plain
+        (() => {
+          const dark = window.matchMedia("(prefers-color-scheme: dark)")
+          const apply = () => {
+            document.documentElement.setAttribute("data-bs-theme", dark.matches ? "dark" : "light")
+          }
+          apply()
+          dark.addEventListener("change", apply)
+        })()
     = yield :head
     %link{ href: "/icon.png", rel: "icon", type: "image/png" }/
     %link{ href: "/icon.svg", rel: "icon", type: "image/svg+xml" }/
     %link{ href: "/icon.png", rel: "apple-touch-icon" }/
-    = stylesheet_link_tag "bootstrap.min", "bootstrap-icons.min", :app, "data-turbo-track": "reload"
+    = stylesheet_link_tag "bootstrap.min", "bootstrap-icons.min", "data-turbo-track": "reload"
+    = stylesheet_link_tag :app, "data-turbo-track": "reload"
     = javascript_importmap_tags
   %body
-    = yield
+    - if authenticated?
+      %nav.navbar.app-nav
+        .container
+          = link_to root_path, class: "brand" do
+            = render "shared/logo"
+            Daybook
+          .d-flex.align-items-center.gap-3
+            %span.text-body-secondary.small.d-none.d-sm-inline= Current.user.name
+            = button_to "Sign out", session_path, method: :delete,
+              class: "btn btn-outline-secondary btn-sm"
+    %main.container.py-5
+      = render "shared/flash"
+      = yield

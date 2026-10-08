@@ -1,0 +1,5 @@
+- content_for :title, "Today · Daybook"
+
+%p.eyebrow.mb-2= l(Date.current, format: "%A, %-d %B %Y")
+%h1.page-title Good to see you, #{Current.user.name.split.first}.
+%p.text-body-secondary Your entries will show up here.

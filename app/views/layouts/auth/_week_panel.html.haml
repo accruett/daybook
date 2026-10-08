@@ -1,0 +1,14 @@
+.d-flex.flex-column
+  %span.auth-panel-tag Get started
+  %h2.auth-panel-title
+    One page
+    %br
+    for every day.
+  %p.auth-panel-text.mb-0
+    Write a line or a page. Your entries stay organised by day and week,
+    ready whenever you want to look back.
+%ul.auth-week{ "aria-label": "This week" }
+  - Date.current.all_week.each do |day|
+    %li{ class: ("is-today" if day == Date.current) }
+      %span= l(day, format: "%a")
+      %span.auth-week-day= day.day

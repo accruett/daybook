@@ -1,0 +1,23 @@
+.d-flex.flex-column
+  %span.auth-panel-tag Your daily log
+  %h2.auth-panel-title
+    Every day,
+    %br
+    accounted for.
+  %ul.auth-features
+    %li
+      %i.bi.bi-check-lg{ "aria-hidden": "true" }
+      Jot down today in a few seconds
+    %li
+      %i.bi.bi-check-lg{ "aria-hidden": "true" }
+      Look back week by week, Monday to Sunday
+    %li
+      %i.bi.bi-check-lg{ "aria-hidden": "true" }
+      Same daybook on the web and on your phone
+.auth-today{ "aria-hidden": "true" }
+  .d-flex.justify-content-between.align-items-center
+    %span.fw-bold.small= l(Date.current, format: "%A, %-d %B")
+    %span.auth-today-badge Today
+  .auth-today-line.w-75
+  .auth-today-line.w-50
+  .auth-today-line.w-25

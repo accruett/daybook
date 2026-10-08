@@ -10,6 +10,12 @@ module Authentication
     def allow_unauthenticated_access(**options)
       skip_before_action :require_authentication, **options
     end
+
+    # For sign-in/sign-up pages: open to visitors, signed-in users go to the app instead.
+    def require_unauthenticated_access(**options)
+      allow_unauthenticated_access(**options)
+      before_action :redirect_authenticated_user, **options
+    end
   end
 
   private
@@ -27,6 +33,10 @@ module Authentication
 
     def find_session_by_cookie
       Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+    end
+
+    def redirect_authenticated_user
+      redirect_to root_path if authenticated?
     end
 
     def request_authentication

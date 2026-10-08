@@ -1,0 +1,49 @@
+require "rails_helper"
+
+RSpec.describe "Sessions", type: :request do
+  let(:user) { create(:user) }
+
+  describe "GET /session/new" do
+    it "renders the sign-in form" do
+      get new_session_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Welcome back")
+    end
+
+    it "sends signed-in users to the dashboard" do
+      sign_in(user)
+
+      get new_session_path
+
+      expect(response).to redirect_to(root_path)
+    end
+  end
+
+  describe "POST /session" do
+    it "signs in and redirects to the dashboard" do
+      sign_in(user)
+
+      expect(response).to redirect_to(root_url)
+      expect(cookies[:session_id]).to be_present
+    end
+
+    it "re-renders the form when the password is wrong" do
+      sign_in(user, password: "wrong-password")
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Try another email address or password.")
+    end
+  end
+
+  describe "DELETE /session" do
+    it "signs out and redirects to sign in" do
+      sign_in(user)
+
+      delete session_path
+
+      expect(response).to redirect_to(new_session_path)
+      expect(user.sessions.count).to eq(0)
+    end
+  end
+end

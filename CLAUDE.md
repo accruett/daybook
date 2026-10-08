@@ -8,6 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `bin/dev` — run the server.
 - `bin/ci` — full local check: rubocop, `haml-lint app/views`, bundler-audit, importmap audit, brakeman, then specs.
 - `bundle exec rspec` / `bundle exec rspec spec/models/user_spec.rb:12` — tests (RSpec + FactoryBot + Faker + shoulda-matchers; no Minitest).
+- Spec type inference is off: always pass `type: :request` / `type: :model` explicitly. Request specs get a `sign_in(user)` helper from `spec/support/authentication_helpers.rb` (factory password is `"password"`).
 
 ## Architecture
 
@@ -18,6 +19,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Hotwire minimal: Turbo Drive default. Add Frames/Streams/Stimulus only when asked.
 - Failed form submits render with `status: :unprocessable_entity`.
+- Mark invalid fields with the `field_class(record, attr)` / `field_error(record, attr)` helpers (Bootstrap `is-invalid` + `invalid-feedback`); Rails' `field_with_errors` wrapper is disabled in `config/initializers/field_error_proc.rb`.
+- Two layouts: `application` (signed-in app, navbar) and `auth` (sign-in/up and password pages, split with the brand panel on the left). Each keeps its **own full `<head>` on purpose** — don't extract a shared head partial; they must be changeable independently.
+- Each layout has a `daybook-layout` meta with `data-turbo-track="reload"` and a different value, so Turbo does a full load when crossing layouts (the `<html>` theme attribute would otherwise carry over). Keep it when adding layouts.
+
+## Styling & theme
+
+- Look is "Ink": warm paper background, near-black ink, blue accent, Manrope font (vendored in `vendor/assets/stylesheets/fonts`, loaded via `@font-face` in `application.css`).
+- All colours are `--db-*` tokens in `app/assets/stylesheets/application.css`, mapped onto Bootstrap's `--bs-*` vars. Prefer Bootstrap utilities and these tokens over new hard-coded colours.
+- Light/dark: the `application` layout follows the OS via an inline head script that sets `data-bs-theme` (Bootstrap 5.3 dark mode). The `auth` layout is always light (`data-bs-theme="light"`, `color-scheme: light`).
+- Every Bootstrap var overridden in the light token block must also be overridden in the `[data-bs-theme="dark"]` block — the light block also matches `:root`, so a missing dark override silently leaks light values into dark mode.
 
 ## API (mobile)
 

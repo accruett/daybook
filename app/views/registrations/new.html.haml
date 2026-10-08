@@ -1,0 +1,37 @@
+- content_for :title, "Create your account · Daybook"
+- content_for :auth_panel, render("layouts/auth/week_panel")
+
+%h1.auth-title Create your account
+%p.text-body-secondary.mb-4 Start your daybook. It takes less than a minute.
+
+-# No Turbo: the redirect crosses into the application layout, and Turbo's tracked-meta
+  reload would re-request the page after the welcome flash was already consumed.
+= form_with model: @user, url: registration_path, data: { turbo: false } do |form|
+  .mb-3
+    = form.label :name, "Full name", class: "form-label"
+    = form.text_field :name, class: field_class(@user, :name), required: true, autofocus: true,
+      autocomplete: "name", placeholder: "Your name", maxlength: 100
+    = field_error(@user, :name)
+  .mb-3
+    = form.label :email_address, "Email", class: "form-label"
+    = form.email_field :email_address, class: field_class(@user, :email_address),
+      required: true, autocomplete: "email", placeholder: "you@example.com"
+    = field_error(@user, :email_address)
+  .row.g-3.mb-2
+    .col-sm-6
+      = form.label :password, class: "form-label"
+      = form.password_field :password, class: field_class(@user, :password), required: true,
+        autocomplete: "new-password", placeholder: "8+ characters", minlength: 8, maxlength: 72
+      = field_error(@user, :password)
+    .col-sm-6
+      = form.label :password_confirmation, "Confirm password", class: "form-label"
+      = form.password_field :password_confirmation, required: true, maxlength: 72,
+        class: field_class(@user, :password_confirmation), autocomplete: "new-password",
+        placeholder: "Repeat it"
+      = field_error(@user, :password_confirmation)
+  .form-text.mb-4 Use 8 or more characters.
+  = form.submit "Create account", class: "btn btn-primary w-100"
+
+%p.auth-switch
+  Already have an account?
+  = link_to "Sign in", new_session_path

@@ -1,4 +1,392 @@
 /*
  * Application styles. Bootstrap and Bootstrap Icons are vendored in
  * vendor/assets/stylesheets and loaded before this file in the layout.
+ *
+ * Theme: "Ink" on warm paper. Light/dark follows the OS setting; the layout head
+ * sets data-bs-theme on <html>, so Bootstrap's own dark mode applies too.
+ * Every Bootstrap variable overridden for light must also be overridden for dark.
  */
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("fonts/manrope-latin-wght-normal.woff2") format("woff2");
+}
+
+:root,
+[data-bs-theme="light"] {
+  --db-paper: #f5f1ea;
+  --db-ink: #14161c;
+  --db-muted: #5b6070;
+  --db-line: #ddd5c6;
+  --db-field: #ffffff;
+  --db-accent: #2f4bdb;
+  --db-accent-hover: #2439b0;
+  --db-accent-rgb: 47, 75, 219;
+  --db-link: #2f4bdb;
+  --db-link-hover: #1f35a8;
+  --db-panel: #14161c;
+  --db-panel-text: #f4f5f7;
+  --db-panel-muted: #aeb4c2;
+  --db-panel-line: #343846;
+  --db-panel-card: #1e212a;
+  --db-highlight: #8fa2ff;
+
+  color-scheme: light;
+  --bs-body-font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-bg: var(--db-paper);
+  --bs-body-bg-rgb: 245, 241, 234;
+  --bs-body-color: var(--db-ink);
+  --bs-body-color-rgb: 20, 22, 28;
+  --bs-secondary-color: var(--db-muted);
+  --bs-border-color: var(--db-line);
+  --bs-link-color: var(--db-link);
+  --bs-link-color-rgb: 47, 75, 219;
+  --bs-link-hover-color: var(--db-link-hover);
+  --bs-link-hover-color-rgb: 31, 53, 168;
+  --bs-focus-ring-color: rgba(var(--db-accent-rgb), 0.2);
+}
+
+[data-bs-theme="dark"] {
+  --db-paper: #16140f;
+  --db-ink: #f1ede4;
+  --db-muted: #a9a397;
+  --db-line: #3a352b;
+  --db-field: #1f1c16;
+  --db-accent: #4a63e8;
+  --db-accent-hover: #5d74f0;
+  --db-accent-rgb: 74, 99, 232;
+  --db-link: #a3b3ff;
+  --db-link-hover: #c3ceff;
+  --db-panel: #211e18;
+  --db-panel-text: #f1ede4;
+  --db-panel-muted: #b3ad9f;
+  --db-panel-line: #3a352b;
+  --db-panel-card: #2a261f;
+  --db-highlight: #a3b3ff;
+
+  color-scheme: dark;
+  --bs-body-font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-bg: var(--db-paper);
+  --bs-body-bg-rgb: 22, 20, 15;
+  --bs-body-color: var(--db-ink);
+  --bs-body-color-rgb: 241, 237, 228;
+  --bs-secondary-color: var(--db-muted);
+  --bs-border-color: var(--db-line);
+  --bs-link-color: var(--db-link);
+  --bs-link-color-rgb: 163, 179, 255;
+  --bs-link-hover-color: var(--db-link-hover);
+  --bs-link-hover-color-rgb: 195, 206, 255;
+  --bs-focus-ring-color: rgba(var(--db-accent-rgb), 0.3);
+}
+
+/* Components */
+
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--db-accent);
+  --bs-btn-border-color: var(--db-accent);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--db-accent-hover);
+  --bs-btn-hover-border-color: var(--db-accent-hover);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--db-accent-hover);
+  --bs-btn-active-border-color: var(--db-accent-hover);
+  --bs-btn-disabled-bg: var(--db-accent);
+  --bs-btn-disabled-border-color: var(--db-accent);
+  --bs-btn-focus-shadow-rgb: var(--db-accent-rgb);
+  font-weight: 700;
+}
+
+.form-control {
+  background-color: var(--db-field);
+  border-color: var(--db-line);
+}
+
+.form-control:focus {
+  background-color: var(--db-field);
+  border-color: var(--db-accent);
+  box-shadow: 0 0 0 0.25rem rgba(var(--db-accent-rgb), 0.15);
+}
+
+/* Keep browser-autofilled fields (saved email/password) in the theme's field colour */
+.form-control:-webkit-autofill,
+.form-control:-webkit-autofill:hover,
+.form-control:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--db-ink);
+  caret-color: var(--db-ink);
+  box-shadow: 0 0 0 1000px var(--db-field) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+
+.form-control:-webkit-autofill:focus {
+  box-shadow:
+    0 0 0 1000px var(--db-field) inset,
+    0 0 0 0.25rem rgba(var(--db-accent-rgb), 0.15);
+}
+
+.form-label {
+  font-weight: 600;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--db-ink);
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--db-ink);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5625rem;
+  background: var(--db-accent);
+  color: #fff;
+}
+
+.eyebrow {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--db-muted);
+}
+
+/* Signed-in app shell */
+
+.app-nav {
+  border-bottom: 1px solid var(--db-line);
+}
+
+.page-title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* Auth pages: 50:50 split, brand panel on the left (hidden on small screens), form on the right */
+
+.auth-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.auth-main {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  padding: 2.5rem 1.5rem;
+}
+
+/* Logo, form and footer share one column so their left edges line up */
+.auth-column {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+  max-width: 25rem;
+}
+
+.auth-content {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+}
+
+.auth-card {
+  width: 100%;
+}
+
+.auth-card .form-control {
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.625rem;
+}
+
+.auth-card .btn-primary {
+  padding: 0.75rem 1rem;
+  border-radius: 0.625rem;
+}
+
+.auth-title {
+  margin-bottom: 0.5rem;
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.auth-switch {
+  margin: 1.75rem 0 0;
+  color: var(--db-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.auth-switch a,
+.auth-card .link-strong {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-footer {
+  color: var(--db-muted);
+  font-size: 0.8rem;
+}
+
+/* Content stays a centered, readable-width group however wide the panel is */
+.auth-panel {
+  display: none;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.auth-panel-inner {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+  padding: 3.5rem 3.25rem;
+  border: 1px solid var(--db-panel-line);
+  border-radius: 1.375rem;
+  background: var(--db-panel);
+  color: var(--db-panel-text);
+}
+
+.auth-panel-inner > * {
+  width: 100%;
+  max-width: 32rem;
+}
+
+.auth-panel-tag {
+  align-self: flex-start;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--db-panel-line);
+  border-radius: 999px;
+  color: var(--db-panel-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.auth-panel-title {
+  margin: 1.75rem 0;
+  font-size: clamp(2.25rem, 3.2vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.auth-panel-text {
+  max-width: 25rem;
+  color: var(--db-panel-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.auth-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--db-panel-text);
+}
+
+.auth-features .bi {
+  margin-right: 0.75rem;
+  color: var(--db-highlight);
+}
+
+.auth-today {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1.375rem 1.5rem;
+  border: 1px solid var(--db-panel-line);
+  border-radius: 1rem;
+  background: var(--db-panel-card);
+}
+
+.auth-today-badge {
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: var(--db-highlight);
+  color: #14161c;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.auth-today-line {
+  height: 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--db-panel-line);
+}
+
+.auth-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-week li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--db-panel-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.auth-week-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--db-panel-line);
+  border-radius: 0.625rem;
+  background: var(--db-panel-card);
+  color: var(--db-panel-text);
+  font-size: 0.95rem;
+}
+
+.auth-week .is-today .auth-week-day {
+  border-color: var(--db-highlight);
+  background: var(--db-highlight);
+  color: #14161c;
+}
+
+@media (min-width: 576px) {
+  .auth-main {
+    padding: 2.5rem 3rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .auth-panel {
+    display: flex;
+  }
+}
