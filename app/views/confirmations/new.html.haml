@@ -1,0 +1,15 @@
+- content_for :title, "Resend confirmation · Daybook"
+
+%h1.auth-title Confirm your email
+%p.text-body-secondary.mb-4 Enter your email and we'll send you a new confirmation link.
+
+= form_with url: confirmations_path do |form|
+  .mb-4
+    = form.label :email_address, "Email", class: "form-label"
+    = form.email_field :email_address, class: "form-control", required: true, autofocus: true,
+      autocomplete: "username", placeholder: "you@example.com", value: params[:email_address]
+  = form.submit "Resend confirmation email", class: "btn btn-primary w-100"
+
+%p.auth-switch
+  Already confirmed?
+  = link_to "Back to sign in", new_session_path

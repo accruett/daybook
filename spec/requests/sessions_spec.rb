@@ -34,6 +34,25 @@ RSpec.describe "Sessions", type: :request do
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("Try another email address or password.")
     end
+
+    it "refuses an unconfirmed user and offers to resend the confirmation" do
+      unconfirmed = create(:user, :unconfirmed)
+
+      sign_in(unconfirmed)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(cookies[:session_id]).to be_blank
+      expect(response.body).to include("Please confirm your email address before signing in.")
+      expect(response.body)
+        .to include(new_confirmation_path(email_address: unconfirmed.email_address))
+    end
+
+    it "does not reveal confirmation status when the password is wrong" do
+      sign_in(create(:user, :unconfirmed), password: "wrong-password")
+
+      expect(response.body).to include("Try another email address or password.")
+      expect(response.body).not_to include("confirm your email")
+    end
   end
 
   describe "DELETE /session" do

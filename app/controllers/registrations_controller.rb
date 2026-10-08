@@ -12,8 +12,8 @@ class RegistrationsController < ApplicationController
     @user = Users::Register.call(registration_params)
 
     if @user.persisted?
-      start_new_session_for @user
-      redirect_to after_authentication_url, notice: "Welcome to Daybook, #{@user.name}!"
+      redirect_to new_session_path,
+        notice: "Almost there! We've sent a confirmation link to #{@user.email_address}."
     else
       render :new, status: :unprocessable_entity
     end

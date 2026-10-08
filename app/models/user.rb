@@ -4,7 +4,7 @@
 #
 #  id                 :bigint           not null, primary key
 #  email_address      :string           not null
-#  email_confirmed_at :string
+#  email_confirmed_at :datetime
 #  is_admin           :boolean          default(FALSE)
 #  name               :string           not null
 #  password_digest    :string           not null
@@ -19,6 +19,12 @@ class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
 
+  # Embeds the email and confirmation state, so a link stops working once it's been used
+  # or the address changes.
+  generates_token_for :email_confirmation, expires_in: 2.days do
+    [ email_address, email_confirmed_at ]
+  end
+
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
   validates :name, presence: true, length: { maximum: 100 }
@@ -29,10 +35,20 @@ class User < ApplicationRecord
 
   validate :validate_only_one_admin
 
+  def email_confirmed?
+    email_confirmed_at.present?
+  end
+
+  def confirm_email!
+    update!(email_confirmed_at: Time.current) unless email_confirmed?
+  end
+
   private
 
   def validate_only_one_admin
-    if User.where(is_admin: true).exists?
+    return unless is_admin? && will_save_change_to_is_admin?
+
+    if User.where(is_admin: true).where.not(id: id).exists?
       errors.add(:base, "Can not add new admin user")
     end
   end

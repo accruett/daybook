@@ -6,7 +6,7 @@ require 'rails_helper'
 #
 #  id                 :bigint           not null, primary key
 #  email_address      :string           not null
-#  email_confirmed_at :string
+#  email_confirmed_at :datetime
 #  is_admin           :boolean          default(FALSE)
 #  name               :string           not null
 #  password_digest    :string           not null
@@ -34,6 +34,34 @@ RSpec.describe User, type: :model do
       reloaded = described_class.find(user.id)
 
       expect(reloaded.update(name: "New Name")).to be(true)
+    end
+  end
+
+  describe "admin uniqueness" do
+    it "rejects a second admin" do
+      create(:user, is_admin: true)
+
+      expect(build(:user, is_admin: true)).not_to be_valid
+    end
+
+    it "still allows regular users and updates to the admin once an admin exists" do
+      admin = create(:user, is_admin: true)
+
+      expect(build(:user)).to be_valid
+      expect(admin.update(name: "Renamed")).to be(true)
+    end
+  end
+
+  describe "#confirm_email!" do
+    it "stamps the confirmation time once" do
+      user = create(:user, :unconfirmed)
+
+      user.confirm_email!
+      confirmed_at = user.email_confirmed_at
+      user.confirm_email!
+
+      expect(user).to be_email_confirmed
+      expect(user.reload.email_confirmed_at).to be_within(1.second).of(confirmed_at)
     end
   end
 

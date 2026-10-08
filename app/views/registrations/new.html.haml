@@ -4,9 +4,7 @@
 %h1.auth-title Create your account
 %p.text-body-secondary.mb-4 Start your daybook. It takes less than a minute.
 
--# No Turbo: the redirect crosses into the application layout, and Turbo's tracked-meta
-  reload would re-request the page after the welcome flash was already consumed.
-= form_with model: @user, url: registration_path, data: { turbo: false } do |form|
+= form_with model: @user, url: registration_path do |form|
   .mb-3
     = form.label :name, "Full name", class: "form-label"
     = form.text_field :name, class: field_class(@user, :name), required: true, autofocus: true,

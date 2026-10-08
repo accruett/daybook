@@ -1,0 +1,6 @@
+Hi #{@user.name},
+\
+Thanks for signing up for Daybook. Please confirm your email address by visiting
+= confirmation_url(@token)
+\
+This link will expire in 2 days. If you didn't create an account, you can ignore this email.

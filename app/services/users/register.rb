@@ -10,7 +10,7 @@ module Users
 
     def call
       user = User.new(@attributes)
-      user.save
+      UsersMailer.email_confirmation(user).deliver_later if user.save
       user
     rescue ActiveRecord::RecordNotUnique
       user.errors.add(:email_address, :taken)

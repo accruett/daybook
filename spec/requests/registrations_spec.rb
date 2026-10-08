@@ -16,12 +16,6 @@ RSpec.describe "Registrations", type: :request do
 
       expect(response).to redirect_to(root_path)
     end
-
-    it "submits the form without Turbo so the welcome notice survives the layout switch" do
-      get new_registration_path
-
-      expect(response.body).to include('data-turbo="false"')
-    end
   end
 
   describe "POST /registration" do
@@ -36,14 +30,20 @@ RSpec.describe "Registrations", type: :request do
       }
     end
 
-    it "creates the user, signs them in and redirects to the dashboard" do
+    it "creates an unconfirmed user without signing them in" do
       expect { post registration_path, params: params }.to change(User, :count).by(1)
 
-      expect(response).to redirect_to(root_url)
-      expect(cookies[:session_id]).to be_present
+      expect(response).to redirect_to(new_session_path)
+      expect(cookies[:session_id]).to be_blank
+      expect(User.last.email_confirmed?).to be(false)
 
       follow_redirect!
-      expect(response.body).to include("Good to see you, Asha.")
+      expect(response.body).to include("sent a confirmation link to asha@example.com")
+    end
+
+    it "emails a confirmation link" do
+      expect { post registration_path, params: params }
+        .to have_enqueued_mail(UsersMailer, :email_confirmation)
     end
 
     it "re-renders the form with errors when the input is invalid" do

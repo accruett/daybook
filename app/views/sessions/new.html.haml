@@ -3,6 +3,12 @@
 %h1.auth-title Welcome back
 %p.text-body-secondary.mb-4 Sign in to pick up where you left off.
 
+- if @unconfirmed
+  %p.small.mb-4
+    Didn't get the email?
+    = link_to "Resend confirmation link",
+      new_confirmation_path(email_address: params[:email_address]), class: "link-strong"
+
 = form_with url: session_path do |form|
   .mb-3
     = form.label :email_address, "Email", class: "form-label"

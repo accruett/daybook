@@ -18,6 +18,19 @@ RSpec.describe Users::Register, type: :service do
     expect(user.name).to eq("Asha Rao")
   end
 
+  it "leaves the user unconfirmed and emails a confirmation link" do
+    user = nil
+
+    expect { user = described_class.call(attributes) }
+      .to have_enqueued_mail(UsersMailer, :email_confirmation)
+    expect(user.email_confirmed?).to be(false)
+  end
+
+  it "sends no email when the input is invalid" do
+    expect { described_class.call(attributes.merge(password_confirmation: "different")) }
+      .not_to have_enqueued_mail
+  end
+
   it "returns an unsaved user with errors when the input is invalid" do
     user = nil
 

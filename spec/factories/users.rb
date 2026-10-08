@@ -4,7 +4,7 @@
 #
 #  id                 :bigint           not null, primary key
 #  email_address      :string           not null
-#  email_confirmed_at :string
+#  email_confirmed_at :datetime
 #  is_admin           :boolean          default(FALSE)
 #  name               :string           not null
 #  password_digest    :string           not null
@@ -20,5 +20,10 @@ FactoryBot.define do
     name { Faker::Name.name }
     sequence(:email_address) { |n| "user#{n}@example.com" }
     password { "password" }
+    email_confirmed_at { Time.current }
+
+    trait :unconfirmed do
+      email_confirmed_at { nil }
+    end
   end
 end
