@@ -15,6 +15,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - This app serves two clients: the HAML web UI and a JSON API for an upcoming React Native mobile app.
 - Business logic lives in `app/services/<Domain>/<Verb>.rb` (e.g. `Entries::Create`), called with `.call`. Web and API controllers stay thin and call the same services — never duplicate logic between them.
 
+## Domain: trackers
+
+- `Tracker` is a thing a user can log (Coding, Sleep, Workout…). `user_id` is null for the
+  built-in catalogue and set for a user-made tracker; use `Tracker.available_to(user)` to scope.
+  `section` is `habit` (shown on Today/dashboard) or `money` (its own page).
+- A tracker's `fields` jsonb defines what an entry captures: a list of
+  `{ key, label, type, required, options }`, checked by `TrackerFieldsValidator` (types:
+  duration, time, datetime, number, money, text, choice). Entries will store values under each
+  field `key`, so **never rename a field key** once entries exist.
+- The built-in catalogue lives in `db/seeds/trackers.rb` (loaded from `db/seeds.rb`); it is
+  idempotent, matching on `key`. Add or change built-in trackers there.
+- `TrackerSubscription` is a user switching a tracker on. Switching off sets `active: false` —
+  never delete the row. Go through `Trackers::Subscribe` / `Trackers::Unsubscribe`; re-subscribing
+  resets `started_on` to today so the days it was off don't count as missed.
+- `Trackers::Week` is the read model for the dashboard's Monday–Sunday grid; day states are
+  `:logged`, `:missed`, `:today`, `:future`, `:before_start`. Entries don't exist yet, so nothing
+  is `:logged` — wire them in `build_row` when they're added.
+
 ## Web (HTML)
 
 - Hotwire minimal: Turbo Drive default. Add Frames/Streams/Stimulus only when asked.
@@ -53,3 +71,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - For every change, add or update specs and run `bundle exec rspec` (plus `bin/rubocop`) before calling it done.
 - Leave branching, commits and PRs to the user — don't create branches, commit, or open PRs unless explicitly asked.
+- After finishing a major task (new feature, domain model, architectural decision, new convention
+  or tooling change), update this CLAUDE.md to reflect it — add new conventions, revise anything
+  that changed, and remove what's no longer true. Keep it to durable guidance, not a changelog.
