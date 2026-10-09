@@ -1,0 +1,21 @@
+module Trackers
+  # The signed-in user's subscription to one tracker: create switches it on, destroy off.
+  class SubscriptionsController < ApplicationController
+    before_action :set_tracker
+
+    def create
+      Trackers::Subscribe.call(user: Current.user, tracker: @tracker)
+      redirect_to trackers_path
+    end
+
+    def destroy
+      Trackers::Unsubscribe.call(user: Current.user, tracker: @tracker)
+      redirect_to trackers_path
+    end
+
+    private
+      def set_tracker
+        @tracker = Tracker.available_to(Current.user).find(params[:tracker_id])
+      end
+  end
+end

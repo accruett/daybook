@@ -14,7 +14,7 @@ module Users
       user = User.find_by(email_address: @email_address)
       return if user.nil? || user.email_confirmed?
 
-      UsersMailer.email_confirmation(user).deliver_now
+      UsersMailer.email_confirmation(user).deliver_later
     end
   end
 end

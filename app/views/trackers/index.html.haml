@@ -1,0 +1,24 @@
+- content_for :title, "Manage trackers · Daybook"
+-# Each switch posts and redirects back here; morphing keeps the scroll position.
+- content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve)
+
+.trackers-head
+  = link_to root_path, class: "back-link" do
+    %span.back-link-ring{ "aria-hidden": "true" }
+      %i.bi.bi-arrow-left-circle.fs-1.lh-1
+    Back to today
+  .trackers-title
+    %h1.h3.mb-1 Manage trackers
+    %p.text-body-secondary.mb-0 Turning a tracker off keeps everything you've already logged.
+
+- TrackersHelper::SECTIONS.each do |section, (title, hint)|
+  - trackers = @trackers_by_section[section]
+  - next if trackers.blank?
+  %section.mb-5
+    %h2.h5.fw-bold.mb-1= title
+    %p.small.text-body-secondary.mb-3= hint
+    .row.row-cols-1.row-cols-md-2.row-cols-lg-3.g-3
+      - trackers.each do |tracker|
+        .col
+          = render "trackers/tracker_card", tracker: tracker,
+            active: @active_tracker_ids.include?(tracker.id)

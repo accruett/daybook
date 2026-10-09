@@ -18,6 +18,9 @@
 class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
+  has_many :tracker_subscriptions, dependent: :destroy
+  # Trackers this user made; built-in ones have no owner.
+  has_many :trackers, dependent: :destroy
 
   # Embeds the email and confirmation state, so a link stops working once it's been used
   # or the address changes.

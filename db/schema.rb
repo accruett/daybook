@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_08_094452) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_08_153617) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -21,6 +21,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_094452) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "tracker_subscriptions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "tracker_id", null: false
+    t.boolean "active", default: true, null: false
+    t.date "started_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tracker_id"], name: "index_tracker_subscriptions_on_tracker_id"
+    t.index ["user_id", "tracker_id"], name: "index_tracker_subscriptions_on_user_id_and_tracker_id", unique: true
+  end
+
+  create_table "trackers", force: :cascade do |t|
+    t.bigint "user_id"
+    t.string "key", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.string "section", default: "habit", null: false
+    t.string "icon", null: false
+    t.string "color", null: false
+    t.integer "position", default: 0, null: false
+    t.jsonb "fields", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "key"], name: "index_trackers_on_user_id_and_key", unique: true, nulls_not_distinct: true
+    t.check_constraint "color::text = ANY (ARRAY['green'::character varying, 'blue'::character varying, 'violet'::character varying, 'orange'::character varying, 'red'::character varying, 'teal'::character varying]::text[])", name: "trackers_color_valid"
+    t.check_constraint "jsonb_typeof(fields) = 'array'::text", name: "trackers_fields_is_array"
+    t.check_constraint "section::text = ANY (ARRAY['habit'::character varying, 'money'::character varying]::text[])", name: "trackers_section_valid"
   end
 
   create_table "users", force: :cascade do |t|
@@ -35,4 +64,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_094452) do
   end
 
   add_foreign_key "sessions", "users"
+  add_foreign_key "tracker_subscriptions", "trackers"
+  add_foreign_key "tracker_subscriptions", "users"
+  add_foreign_key "trackers", "users"
 end

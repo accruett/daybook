@@ -33,6 +33,23 @@
   --db-panel-line: #343846;
   --db-panel-card: #1e212a;
   --db-highlight: #8fa2ff;
+  --db-surface: #fbf9f5;
+  --db-surface-2: #efe9de;
+  --db-on-accent: #ffffff;
+  --db-logged: #1f8a5b;
+  --db-missed: #e4ddd0;
+  --db-tint-green: #1f8a5b;
+  --db-tint-green-bg: #e1f0e7;
+  --db-tint-blue: #2f4bdb;
+  --db-tint-blue-bg: #e3e7fb;
+  --db-tint-violet: #6d4fd1;
+  --db-tint-violet-bg: #ebe5fa;
+  --db-tint-orange: #c4521f;
+  --db-tint-orange-bg: #f8e4d8;
+  --db-tint-red: #b83b4b;
+  --db-tint-red-bg: #f6e0e2;
+  --db-tint-teal: #157a83;
+  --db-tint-teal-bg: #dcefef;
 
   color-scheme: light;
   --bs-body-font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -66,6 +83,23 @@
   --db-panel-line: #3a352b;
   --db-panel-card: #2a261f;
   --db-highlight: #a3b3ff;
+  --db-surface: #1f1c16;
+  --db-surface-2: #29251d;
+  --db-on-accent: #ffffff;
+  --db-logged: #3fb37f;
+  --db-missed: #3a352b;
+  --db-tint-green: #5cc495;
+  --db-tint-green-bg: #1d2e24;
+  --db-tint-blue: #a3b3ff;
+  --db-tint-blue-bg: #20263f;
+  --db-tint-violet: #b9a6ff;
+  --db-tint-violet-bg: #2a2340;
+  --db-tint-orange: #f0965f;
+  --db-tint-orange-bg: #3a261a;
+  --db-tint-red: #f08a98;
+  --db-tint-red-bg: #3b2226;
+  --db-tint-teal: #6fd0d6;
+  --db-tint-teal-bg: #183133;
 
   color-scheme: dark;
   --bs-body-font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -175,6 +209,334 @@
   font-size: clamp(1.75rem, 4vw, 2.5rem);
   font-weight: 800;
   letter-spacing: -0.03em;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* App cards; opt in with .db-card so other Bootstrap cards keep their defaults. */
+.db-card {
+  --bs-card-bg: var(--db-surface);
+  --bs-card-cap-bg: transparent;
+  --bs-card-border-color: var(--db-line);
+  --bs-card-border-radius: 0.875rem;
+  --bs-card-inner-border-radius: calc(0.875rem - 1px);
+  --bs-card-cap-padding-y: 0.85rem;
+  --bs-card-cap-padding-x: 1.1rem;
+}
+
+.db-card .card-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+/* Trackers */
+
+.tracker-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.6rem;
+  color: var(--tint);
+  background: var(--tint-bg);
+  font-size: 1.05rem;
+}
+
+.tint-green { --tint: var(--db-tint-green); --tint-bg: var(--db-tint-green-bg); }
+.tint-blue { --tint: var(--db-tint-blue); --tint-bg: var(--db-tint-blue-bg); }
+.tint-violet { --tint: var(--db-tint-violet); --tint-bg: var(--db-tint-violet-bg); }
+.tint-orange { --tint: var(--db-tint-orange); --tint-bg: var(--db-tint-orange-bg); }
+.tint-red { --tint: var(--db-tint-red); --tint-bg: var(--db-tint-red-bg); }
+.tint-teal { --tint: var(--db-tint-teal); --tint-bg: var(--db-tint-teal-bg); }
+
+.trackers-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.trackers-title {
+  min-width: 0;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--db-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--db-ink);
+}
+
+.back-link-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid var(--db-line);
+  border-radius: 50%;
+}
+
+.tracker-card {
+  transition: border-color 0.15s;
+}
+
+.tracker-card .card-header {
+  --bs-card-cap-padding-y: 0.7rem;
+  --bs-card-cap-padding-x: 0.9rem;
+}
+
+.tracker-card.is-on {
+  --bs-card-border-color: rgba(var(--db-accent-rgb), 0.55);
+}
+
+.field-chip {
+  padding: 0.12rem 0.55rem;
+  border: 1px solid var(--db-line);
+  border-radius: 999px;
+  background: var(--db-paper);
+  color: var(--db-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* A button_to rendered as an on/off switch, like Bootstrap's .form-switch */
+.tracker-switch {
+  position: relative;
+  flex: none;
+  width: 2.3rem;
+  height: 1.3rem;
+  padding: 0;
+  border: 1px solid var(--db-line);
+  border-radius: 999px;
+  background: var(--db-surface-2);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.tracker-switch-knob {
+  position: absolute;
+  top: 50%;
+  left: 0.18rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--db-muted);
+  transform: translateY(-50%);
+  transition: left 0.15s, background-color 0.15s;
+}
+
+.tracker-switch[aria-checked="true"] {
+  border-color: var(--db-accent);
+  background: var(--db-accent);
+}
+
+.tracker-switch[aria-checked="true"] .tracker-switch-knob {
+  left: 1.18rem;
+  background: var(--db-on-accent);
+}
+
+.tracker-switch:focus-visible {
+  outline: 2px solid var(--db-accent);
+  outline-offset: 2px;
+}
+
+/* Today */
+
+.empty-state {
+  border-style: dashed;
+}
+
+.empty-state .card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: clamp(2.25rem, 6vw, 3.5rem) 1.25rem;
+  text-align: center;
+}
+
+.empty-state p {
+  max-width: 46ch;
+}
+
+.empty-state-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.25rem;
+  border-radius: 0.875rem;
+  background: rgba(var(--db-accent-rgb), 0.12);
+  color: var(--db-accent);
+  font-size: 1.35rem;
+}
+
+.log-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--db-line);
+}
+
+.log-row:last-child {
+  border-bottom: 0;
+}
+
+/* Prev/next week arrows either side of the week title */
+.week-pager-link {
+  display: inline-flex;
+  color: var(--db-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.week-pager-link:hover {
+  color: var(--db-accent);
+}
+
+.week-pager-link.disabled {
+  color: var(--db-line);
+  cursor: not-allowed;
+}
+
+.week-table {
+  width: 100%;
+  min-width: 26rem;
+  border-collapse: separate;
+  border-spacing: 0 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-table th,
+.week-table td {
+  padding: 0.15rem 0.2rem;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.week-table thead th {
+  padding-bottom: 0.55rem;
+  color: var(--db-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: bottom;
+}
+
+.week-table .tracker-col {
+  padding-left: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.week-table .days-col {
+  width: 3rem;
+  color: var(--db-muted);
+  font-size: 0.82rem;
+}
+
+.dayhead {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.3rem 0.45rem;
+  border-radius: 0.5rem;
+  line-height: 1.2;
+}
+
+.dayhead b {
+  color: var(--db-ink);
+  font-size: 0.9rem;
+}
+
+.dayhead.is-today,
+.dayhead.is-today b {
+  background: var(--db-accent);
+  color: var(--db-on-accent);
+}
+
+.week-cell {
+  display: inline-block;
+  width: 1.55rem;
+  height: 1.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  vertical-align: middle;
+}
+
+.week-cell.logged {
+  background: var(--db-logged);
+}
+
+.week-cell.missed {
+  background: var(--db-missed);
+}
+
+.week-cell.today {
+  border: 1.5px solid var(--db-accent);
+}
+
+.week-cell.future,
+.week-cell.before-start {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: var(--db-line);
+}
+
+.week-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.1rem;
+  padding: 0.7rem 1.1rem;
+  border-top: 1px solid var(--db-line);
+  color: var(--db-muted);
+  font-size: 0.78rem;
+}
+
+.week-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.week-legend .week-cell {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 0.2rem;
+}
+
+@media (min-width: 576px) {
+  .trackers-title {
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tracker-card,
+  .tracker-switch,
+  .tracker-switch-knob {
+    transition: none;
+  }
 }
 
 /* Auth pages: 50:50 split, brand panel on the left (hidden on small screens), form on the right */

@@ -1,0 +1,8 @@
+.card.db-card.empty-state
+  .card-body
+    %span.empty-state-icon{ "aria-hidden": "true" }
+      %i.bi.bi-list-check
+    %h2.h5.fw-bold.mb-0 Choose habits to track
+    %p.text-body-secondary.mb-2
+      Pick the habits you want to log each day, like sleep, coding or workouts.
+    = link_to "Choose trackers", trackers_path, class: "btn btn-primary"

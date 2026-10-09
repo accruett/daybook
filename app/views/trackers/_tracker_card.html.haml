@@ -1,0 +1,15 @@
+%article.card.db-card.tracker-card.h-100{ class: ("is-on" if active) }
+  .card-header.d-flex.align-items-center.justify-content-between.gap-3
+    .d-flex.align-items-center.gap-2.fw-bold.min-w-0
+      = tracker_icon(tracker)
+      %h3.h6.fw-bold.mb-0.text-truncate= tracker.name
+    = button_to tracker_subscription_path(tracker), method: active ? :delete : :post,
+      class: "tracker-switch", role: "switch", "aria-checked": active.to_s,
+      "aria-label": "Track #{tracker.name}", form: { class: "d-flex" } do
+      %span.tracker-switch-knob
+  .card-body
+    - if tracker.description.present?
+      %p.small.text-body-secondary.mb-2= tracker.description
+    .d-flex.flex-wrap.gap-1
+      - tracker.field_labels.each do |label|
+        %span.field-chip= label

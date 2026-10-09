@@ -1,4 +1,5 @@
-# SEED_USER_NAME="Rahul Khandagale" SEED_USER_EMAIL=you@example.com SEED_USER_PASSWORD=your-real-password bin/rails db:seed
+# SEED_USER_NAME="Rahul Khandagale" SEED_USER_EMAIL=you@example.com \
+#   SEED_USER_PASSWORD=your-real-password bin/rails db:seed
 if (email = ENV["SEED_USER_EMAIL"]).present?
   User.find_or_create_by!(email_address: email) do |u|
     u.is_admin = true
@@ -8,3 +9,5 @@ if (email = ENV["SEED_USER_EMAIL"]).present?
   end
   puts "user ready: #{email}"
 end
+
+load Rails.root.join("db/seeds/trackers.rb")

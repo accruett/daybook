@@ -3,6 +3,9 @@ Rails.application.routes.draw do
   resource :registration, only: %i[ new create ]
   resources :confirmations, param: :token, only: %i[ new create show ]
   resources :passwords, param: :token
+  resources :trackers, only: :index do
+    resource :subscription, only: %i[ create destroy ], module: :trackers
+  end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

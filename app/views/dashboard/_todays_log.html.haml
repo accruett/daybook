@@ -1,0 +1,16 @@
+.card.db-card
+  .card-header
+    %h2.card-title Today's log
+  %ul.list-unstyled.mb-0
+    - week.rows.each do |row|
+      %li.log-row
+        = tracker_icon(row.tracker)
+        .flex-grow-1.min-w-0
+          .fw-bold= row.tracker.name
+          .small.text-body-secondary Not logged yet
+        -# Logging an entry is a separate feature; the button is a placeholder until then.
+        %button.btn.btn-primary.btn-sm{ type: "button", disabled: true,
+          title: "Logging is coming soon" } Log
+  .card-footer.small.text-body-secondary
+    Want to track something else?
+    = link_to "Manage trackers", trackers_path, class: "fw-semibold"

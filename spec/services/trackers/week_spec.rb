@@ -1,0 +1,86 @@
+require "rails_helper"
+
+RSpec.describe Trackers::Week, type: :service do
+  include ActiveSupport::Testing::TimeHelpers
+
+  # Thursday 8 Oct 2026; the week runs Mon 5 – Sun 11 Oct.
+  let(:today) { Date.new(2026, 10, 8) }
+  let(:user) { create(:user) }
+
+  around { |example| travel_to(Time.zone.local(2026, 10, 8, 18)) { example.run } }
+
+  def subscribe(tracker, started_on: Date.new(2026, 9, 1), **attributes)
+    create(:tracker_subscription, user: user, tracker: tracker, started_on: started_on,
+      **attributes)
+  end
+
+  it "covers Monday to Sunday of the given week" do
+    week = described_class.call(user: user, week_of: today)
+
+    expect(week.days.first).to eq(Date.new(2026, 10, 5))
+    expect(week.days.last).to eq(Date.new(2026, 10, 11))
+    expect(week).to be_current
+    expect(week.days.select { |date| week.today?(date) }).to eq([ today ])
+  end
+
+  it "lists active habit trackers in catalogue order" do
+    second = create(:tracker, name: "Workout", position: 2)
+    first = create(:tracker, name: "Sleep", position: 1)
+    subscribe(second)
+    subscribe(first)
+    subscribe(create(:tracker, :money))
+    subscribe(create(:tracker), active: false)
+    create(:tracker_subscription, tracker: create(:tracker))
+
+    week = described_class.call(user: user, week_of: today)
+
+    expect(week.rows.map(&:tracker)).to eq([ first, second ])
+  end
+
+  it "is empty without active habit trackers" do
+    expect(described_class.call(user: user, week_of: today)).to be_empty
+  end
+
+  it "marks past days missed, today pending and later days future" do
+    subscribe(create(:tracker))
+
+    row = described_class.call(user: user, week_of: today).rows.first
+
+    expect(row.cells.map(&:state))
+      .to eq(%i[ missed missed missed today future future future ])
+    expect([ row.logged_count, row.counted_days ]).to eq([ 0, 4 ])
+  end
+
+  it "doesn't count days before the tracker was switched on" do
+    subscribe(create(:tracker), started_on: Date.new(2026, 10, 7))
+
+    row = described_class.call(user: user, week_of: today).rows.first
+
+    expect(row.cells.map(&:state).first(4)).to eq(%i[ before_start before_start missed today ])
+    expect(row.counted_days).to eq(2)
+  end
+
+  it "clamps a future week to the current one" do
+    week = described_class.call(user: user, week_of: today + 3.weeks)
+
+    expect(week.starts_on).to eq(Date.new(2026, 10, 5))
+  end
+
+  describe "paging" do
+    before { subscribe(create(:tracker), started_on: Date.new(2026, 9, 30)) }
+
+    it "has no next week from the current week" do
+      expect(described_class.call(user: user, week_of: today).next_week).to be_nil
+    end
+
+    it "goes back to the week the tracker started, and no further" do
+      week = described_class.call(user: user, week_of: today)
+      expect(week.previous_week).to eq(Date.new(2026, 9, 28))
+
+      earlier = described_class.call(user: user, week_of: week.previous_week)
+      expect(earlier.previous_week).to be_nil
+      expect(earlier.next_week).to eq(Date.new(2026, 10, 5))
+      expect(earlier.rows.first.cells.map(&:state).last(5)).to all(eq(:missed))
+    end
+  end
+end

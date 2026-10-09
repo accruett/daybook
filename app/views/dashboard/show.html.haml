@@ -1,5 +1,14 @@
 - content_for :title, "Today · Daybook"
 
-%p.eyebrow.mb-2= l(Date.current, format: "%A, %-d %B %Y")
-%h1.page-title Good to see you, #{Current.user.name.split.first}.
-%p.text-body-secondary Your entries will show up here.
+.mb-4
+  %p.eyebrow.mb-2= greeting
+  %h1.page-title.mb-0= l(Date.current, format: "%A, %-d %B %Y")
+
+- if @week.empty?
+  = render "dashboard/empty_state"
+- else
+  .row.g-4.align-items-start
+    .col-lg-7
+      = render "dashboard/todays_log", week: @week
+    .col-lg-5
+      = render "dashboard/week", week: @week

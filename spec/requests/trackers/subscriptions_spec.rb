@@ -1,0 +1,33 @@
+require "rails_helper"
+
+RSpec.describe "Tracker subscriptions", type: :request do
+  let(:user) { create(:user) }
+  let(:tracker) { create(:tracker) }
+
+  before { sign_in(user) }
+
+  it "switches a tracker on" do
+    post tracker_subscription_path(tracker)
+
+    expect(response).to redirect_to(trackers_path)
+    expect(user.tracker_subscriptions.active.pluck(:tracker_id)).to eq([ tracker.id ])
+  end
+
+  it "switches a tracker off" do
+    subscription = create(:tracker_subscription, user: user, tracker: tracker)
+
+    delete tracker_subscription_path(tracker)
+
+    expect(response).to redirect_to(trackers_path)
+    expect(subscription.reload.active).to be(false)
+  end
+
+  it "returns 404 for another user's tracker" do
+    other = create(:tracker, :custom)
+
+    post tracker_subscription_path(other)
+
+    expect(response).to have_http_status(:not_found)
+    expect(TrackerSubscription.count).to eq(0)
+  end
+end
