@@ -65,6 +65,21 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#finance_on?" do
+    let(:user) { create(:user) }
+
+    it "is true only with an active finance subscription" do
+      create(:tracker_subscription, user: user)
+      expect(user).not_to be_finance_on
+
+      finance = create(:tracker_subscription, user: user, tracker: create(:tracker, :finance))
+      expect(user).to be_finance_on
+
+      finance.update!(active: false)
+      expect(user).not_to be_finance_on
+    end
+  end
+
   describe "email normalization" do
     it "strips and downcases the email address" do
       user.email_address = "  Someone@Example.COM "

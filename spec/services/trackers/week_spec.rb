@@ -28,7 +28,7 @@ RSpec.describe Trackers::Week, type: :service do
     first = create(:tracker, name: "Sleep", position: 1)
     subscribe(second)
     subscribe(first)
-    subscribe(create(:tracker, :money))
+    subscribe(create(:tracker, :finance))
     subscribe(create(:tracker), active: false)
     create(:tracker_subscription, tracker: create(:tracker))
 

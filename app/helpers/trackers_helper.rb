@@ -1,10 +1,4 @@
 module TrackersHelper
-  # Title and hint for each section on Manage trackers, in display order.
-  SECTIONS = {
-    "habit" => [ "Habits", "These show on your Today page." ],
-    "money" => [ "Money", "These show on the Money page, not Today." ]
-  }.freeze
-
   # Tinted icon tile for a tracker, e.g. a violet moon for Sleep.
   def tracker_icon(tracker)
     tag.span(class: [ "tracker-icon", "tint-#{tracker.color}" ], "aria-hidden": "true") do

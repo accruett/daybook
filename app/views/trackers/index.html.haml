@@ -2,23 +2,31 @@
 -# Each switch posts and redirects back here; morphing keeps the scroll position.
 - content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve)
 
-.trackers-head
-  = link_to root_path, class: "back-link" do
-    %span.back-link-ring{ "aria-hidden": "true" }
-      %i.bi.bi-arrow-left-circle.fs-1.lh-1
-    Back to today
-  .trackers-title
+.page-head
+  = render "shared/back_link", path: root_path, label: "Back to today"
+  .page-head-title
     %h1.h3.mb-1 Manage trackers
     %p.text-body-secondary.mb-0 Turning a tracker off keeps everything you've already logged.
 
-- TrackersHelper::SECTIONS.each do |section, (title, hint)|
-  - trackers = @trackers_by_section[section]
-  - next if trackers.blank?
-  %section.mb-5
-    %h2.h5.fw-bold.mb-1= title
-    %p.small.text-body-secondary.mb-3= hint
-    .row.row-cols-1.row-cols-md-2.row-cols-lg-3.g-3
-      - trackers.each do |tracker|
-        .col
-          = render "trackers/tracker_card", tracker: tracker,
-            active: @active_tracker_ids.include?(tracker.id)
+%section.mb-5
+  %h2.h5.fw-bold.mb-1 Habits
+  %p.small.text-body-secondary.mb-3 These show on your Today page.
+  .row.row-cols-1.row-cols-md-2.row-cols-lg-3.g-3
+    - @trackers.each do |tracker|
+      .col
+        = render "trackers/tracker_card", tracker: tracker,
+          active: @active_tracker_ids.include?(tracker.id)
+
+.card.db-card
+  .card-body.d-flex.flex-wrap.align-items-center.gap-3
+    %span.tracker-icon.tint-green{ "aria-hidden": "true" }
+      %i.bi.bi-wallet2
+    .flex-grow-1.min-w-0
+      .fw-bold Income, expenses and investments
+      .small.text-body-secondary
+        - if @finance_on
+          Finance is on. Manage it from the Finance page.
+        - else
+          Money isn't a habit, so it has its own section.
+    = link_to @finance_on ? "Open Finance" : "Go to Finance", finance_path,
+      class: "btn btn-sm #{@finance_on ? "btn-outline-secondary" : "btn-primary"}"

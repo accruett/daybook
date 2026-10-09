@@ -19,7 +19,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `Tracker` is a thing a user can log (Coding, Sleep, Workout…). `user_id` is null for the
   built-in catalogue and set for a user-made tracker; use `Tracker.available_to(user)` to scope.
-  `section` is `habit` (shown on Today/dashboard) or `money` (its own page).
+  `section` is `habit` (shown on Today/dashboard) or `finance` (the Finance page).
 - A tracker's `fields` jsonb defines what an entry captures: a list of
   `{ key, label, type, required, options }`, checked by `TrackerFieldsValidator` (types:
   duration, time, datetime, number, money, text, choice). Entries will store values under each
@@ -29,10 +29,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   change built-in trackers there.
 - Choice options are stored as their display labels (`"Gym"`, `"Mutual fund"`), so like field
   keys **never rename an option** once entries exist.
-- Money trackers (Income, Expense, Investment) are for managing monthly finances; amounts use
-  the `money` field type (currency is app-wide ₹, no per-field unit). They're seeded and can be
-  switched on, but there's no Money page or logging yet. Budgets are planned and will key off
-  Expense `category`, so keep those options stable.
+- Finance trackers (Income, Expense, Investment) are for managing monthly finances; amounts use
+  the `money` field type (currency is app-wide ₹, no per-field unit). Budgets are planned and
+  will key off Expense `category`, so keep those options stable.
+- Finance is opt-in and all-or-nothing: `Finance::Enable` / `Finance::Disable` switch all finance
+  trackers on/off together (`user.finance_on?`). There is no per-tracker switch for them — the
+  Trackers page and `Trackers::SubscriptionsController` handle habits only.
+- `Finance::Month.call` is the read model for the Finance page and returns a plain Hash:
+  `date`, `current`, `entries` (`user.entries.finance`, including switched-off trackers),
+  `left_over`, and `trackers` keyed by tracker key, each with `entries`, `total`,
+  `breakdown_by` and `breakdown` (`[label, amount]` pairs, largest first). It groups the entries
+  once; views only read the hash. Which field each tracker breaks down by is
+  `Finance::Month::BREAKDOWN_FIELDS`. Future months clamp to the current one.
 - `TrackerSubscription` is a user switching a tracker on. Switching off sets `active: false` —
   never delete the row. Go through `Trackers::Subscribe` / `Trackers::Unsubscribe`; re-subscribing
   resets `started_on` to today so the days it was off don't count as missed.
@@ -47,10 +55,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   Many entries per tracker per day are allowed.
 - `logged_on` is the day it counts for; a day is loggable only when
   `subscription.loggable_on?(date)` (active, `started_on..Date.current`). That rule and
-  "habit trackers only" are checked on create, not on edit. Money trackers can't be logged yet.
+  "habit trackers only" are checked on create, not on edit. Finance trackers can't be logged yet;
+  when they are, they may be back-dated to any past date (ignore `started_on`).
 - `data` jsonb holds values under each tracker field `key`, in canonical form: duration =
   integer minutes, time = `"HH:MM"`, datetime = ISO8601 with offset, number = numeric,
-  text ≤ 500 chars, choice = one of `options`. `EntryDataValidator` enforces it; errors land on
+  money = numeric above 0 with at most 2 decimals, text ≤ 500 chars, choice = one of `options`. `EntryDataValidator` enforces it; errors land on
   `:"data.<key>"`.
 - Go through `Entries::Create` / `Entries::Update`; both run `Entries::CastData`, which turns
   form input (duration `{hours, minutes}`, `datetime-local`, numeric strings) into canonical values
@@ -62,11 +71,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Web (HTML)
 
 - Hotwire minimal: Turbo Drive default. Add Frames/Streams/Stimulus only when asked.
+- Main nav is Today · Finance · Trackers (`shared/_nav_links`), shown in the navbar from `sm` up
+  and as a fixed bottom tab bar (`.app-tabbar`) on phones. Finance always shows, even when off.
 - Entry modal (the one exception so far): the dashboard has a Bootstrap `#entry-modal` around
   `turbo_frame_tag "entry_modal"`; links target that frame and `entry_modal_controller.js` shows
   the modal on frame load. On success `EntriesController` answers with
   `turbo_stream.refresh(request_id: nil)` (a refresh carrying the page's own request id is ignored
   by Turbo). Vendored Bootstrap is a UMD build: use `window.bootstrap`, not ES imports.
+- Page header for top-level pages (Trackers, Finance): `.page-head` with the back link on the
+  left via `render "shared/back_link", path:, label:` and the title block on the right in
+  `.page-head-title`. Use this partial for every back link; don't hand-roll one.
 - Failed form submits render with `status: :unprocessable_entity`.
 - Mark invalid fields with the `field_class(record, attr)` / `field_error(record, attr)` helpers (Bootstrap `is-invalid` + `invalid-feedback`); Rails' `field_with_errors` wrapper is disabled in `config/initializers/field_error_proc.rb`.
 - Two layouts: `application` (signed-in app, navbar) and `auth` (sign-in/up and password pages, split with the brand panel on the left). Each keeps its **own full `<head>` on purpose** — don't extract a shared head partial; they must be changeable independently.

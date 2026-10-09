@@ -23,7 +23,7 @@ module Entries
 
       case type
       when "duration" then minutes(value)
-      when "number" then number(value)
+      when "number", "money" then number(value)
       when "datetime" then datetime(value)
       else value.is_a?(String) ? value.strip : value
       end

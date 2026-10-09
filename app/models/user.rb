@@ -47,6 +47,10 @@ class User < ApplicationRecord
     update!(email_confirmed_at: Time.current) unless email_confirmed?
   end
 
+  def finance_on?
+    tracker_subscriptions.active.joins(:tracker).merge(Tracker.finance).exists?
+  end
+
   private
 
   def validate_only_one_admin

@@ -27,12 +27,10 @@ class Tracker < ApplicationRecord
   COLORS = %w[ green blue violet orange red teal ].freeze
   KEY_FORMAT = /\A[a-z][a-z0-9_]*\z/
 
-  # Null for the built-in catalogue, set for a tracker the user made.
   belongs_to :user, optional: true
   has_many :tracker_subscriptions, dependent: :destroy
 
-  # Habits show on Today; money trackers live on their own page.
-  enum :section, { habit: "habit", money: "money" }, validate: true
+  enum :section, { habit: "habit", finance: "finance" }, validate: true
 
   # String keys in memory too, matching what jsonb gives back after a reload.
   normalizes :fields, with: ->(fields) {

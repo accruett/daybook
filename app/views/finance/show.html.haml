@@ -1,0 +1,40 @@
+- content_for :title, "Finance · Daybook"
+- month_name = l(@month[:date], format: "%B %Y")
+
+.page-head
+  = render "shared/back_link", path: root_path, label: "Back to today"
+  .page-head-title.d-flex.align-items-center.gap-3
+    %h1.page-title.mb-0= month_name
+    .btn-group{ role: "group", "aria-label": "Month" }
+      = link_to finance_month_path(@month[:date].prev_month, @tab),
+        class: "btn btn-outline-secondary", "aria-label": "Previous month" do
+        %i.bi.bi-chevron-left
+      - if @month[:current]
+        %span.btn.btn-outline-secondary.disabled{ "aria-label": "Next month",
+          "aria-disabled": "true" }
+          %i.bi.bi-chevron-right
+      - else
+        = link_to finance_month_path(@month[:date].next_month, @tab),
+          class: "btn btn-outline-secondary", "aria-label": "Next month" do
+          %i.bi.bi-chevron-right
+    .dropdown
+      %button.btn.btn-outline-secondary{ type: "button", "data-bs-toggle": "dropdown",
+        "aria-expanded": "false", "aria-label": "Finance options" }
+        %i.bi.bi-three-dots
+      .dropdown-menu.dropdown-menu-end
+        = button_to finance_activation_path, method: :delete, class: "dropdown-item text-danger",
+          form: { data: { turbo_confirm: "Turn off Finance? Your entries are kept." } } do
+          %i.bi.bi-power.me-2
+          Turn off Finance
+
+= render "finance/summary", month: @month
+
+%nav.finance-tabs.mb-4{ "aria-label": "Finance sections" }
+  - FinanceHelper::TABS.each do |tab, name|
+    = link_to finance_month_path(@month[:date], tab), class: "finance-tab",
+      "aria-current": ("page" if tab == @tab) do
+      = name
+      %span.finance-tab-count= @month[tab.to_sym][:entries].size
+
+= render "finance/entries", title: "#{FinanceHelper::TABS[@tab]} · #{month_name}",
+  entries: @month[@tab.to_sym][:entries]

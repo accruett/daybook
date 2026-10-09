@@ -6,6 +6,7 @@ RSpec.describe Entries::CastData, type: :service do
       { key: "duration", label: "Duration", type: "duration", required: true },
       { key: "woke_at", label: "Woke up", type: "datetime" },
       { key: "pages", label: "Pages", type: "number" },
+      { key: "cost", label: "Cost", type: "money" },
       { key: "topic", label: "Topic", type: "text" }
     ])
   end
@@ -23,10 +24,10 @@ RSpec.describe Entries::CastData, type: :service do
   it "turns form input into stored values" do
     expect(cast(
       duration: { hours: "1", minutes: "30" }, woke_at: "2026-10-08T06:45",
-      pages: "12", topic: "  Rails  "
+      pages: "12", cost: "499.50", topic: "  Rails  "
     )).to eq(
       "duration" => 90, "woke_at" => "2026-10-08T06:45:00+05:30",
-      "pages" => 12, "topic" => "Rails"
+      "pages" => 12, "cost" => 499.5, "topic" => "Rails"
     )
   end
 

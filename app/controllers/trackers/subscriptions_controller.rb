@@ -15,7 +15,7 @@ module Trackers
 
     private
       def set_tracker
-        @tracker = Tracker.available_to(Current.user).find(params[:tracker_id])
+        @tracker = Tracker.available_to(Current.user).habit.find(params[:tracker_id])
       end
   end
 end

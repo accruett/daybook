@@ -17,7 +17,7 @@ class CreateTrackers < ActiveRecord::Migration[8.1]
       # NULLS NOT DISTINCT: built-in keys are unique across the catalogue too.
       t.index %i[ user_id key ], unique: true, nulls_not_distinct: true
       t.check_constraint "jsonb_typeof(fields) = 'array'", name: "trackers_fields_is_array"
-      t.check_constraint "section IN ('habit', 'money')", name: "trackers_section_valid"
+      t.check_constraint "section IN ('habit', 'finance')", name: "trackers_section_valid"
       t.check_constraint "color IN ('green', 'blue', 'violet', 'orange', 'red', 'teal')",
         name: "trackers_color_valid"
     end

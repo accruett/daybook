@@ -37,6 +37,8 @@
           = link_to root_path, class: "brand" do
             = render "shared/logo"
             Daybook
+          .app-nav-links.d-none.d-sm-flex
+            = render "shared/nav_links", link_class: "app-nav-link"
           .d-flex.align-items-center.gap-3
             %span.text-body-secondary.small.d-none.d-sm-inline= Current.user.name
             = button_to "Sign out", session_path, method: :delete,
@@ -44,3 +46,6 @@
     %main.container.py-5
       = render "shared/flash"
       = yield
+    - if authenticated?
+      %nav.app-tabbar.d-sm-none{ "aria-label": "Main" }
+        = render "shared/nav_links", link_class: "app-tabbar-link"

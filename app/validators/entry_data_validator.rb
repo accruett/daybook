@@ -32,6 +32,8 @@ class EntryDataValidator < ActiveModel::EachValidator
       "must be a number of minutes" unless value.is_a?(Integer) && value.between?(1, 24 * 60)
     when "number"
       "must be a number" unless value.is_a?(Numeric)
+    when "money"
+      "must be an amount above 0" unless amount?(value)
     when "time"
       "must be a time like 06:30" unless value.is_a?(String) && value.match?(TIME_FORMAT)
     when "datetime"
@@ -43,6 +45,10 @@ class EntryDataValidator < ActiveModel::EachValidator
     else
       "can't be logged yet"
     end
+  end
+
+  def amount?(value)
+    value.is_a?(Numeric) && value.positive? && (value.to_d * 100).frac.zero?
   end
 
   def iso8601?(value)

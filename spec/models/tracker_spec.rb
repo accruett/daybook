@@ -35,8 +35,8 @@ RSpec.describe Tracker, type: :model do
   it { is_expected.to validate_inclusion_of(:color).in_array(Tracker::COLORS) }
   it { is_expected.to validate_uniqueness_of(:key).scoped_to(:user_id) }
 
-  it "accepts only habit and money sections" do
-    expect(build(:tracker, section: "money")).to be_valid
+  it "accepts only habit and finance sections" do
+    expect(build(:tracker, section: "finance")).to be_valid
     expect(build(:tracker, section: "other")).not_to be_valid
   end
 

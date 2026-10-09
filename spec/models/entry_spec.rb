@@ -32,7 +32,8 @@ RSpec.describe Entry, type: :model do
       { key: "woke_at", label: "Woke up", type: "datetime" },
       { key: "pages", label: "Pages", type: "number" },
       { key: "topic", label: "Topic", type: "text" },
-      { key: "focus", label: "Focus", type: "choice", options: %w[ Low High ] }
+      { key: "focus", label: "Focus", type: "choice", options: %w[ Low High ] },
+      { key: "cost", label: "Cost", type: "money" }
     ])
   end
   let(:subscription) do
@@ -94,7 +95,7 @@ RSpec.describe Entry, type: :model do
     end
 
     it "rejects a money tracker" do
-      money = create(:tracker_subscription, tracker: create(:tracker, :money))
+      money = create(:tracker_subscription, tracker: create(:tracker, :finance))
 
       entry = build(:entry, tracker_subscription: money, data: { amount: 100 })
 
@@ -123,7 +124,7 @@ RSpec.describe Entry, type: :model do
     it "accepts a value of the right type for every field" do
       entry = build_entry({
         duration: 90, start: "06:30", woke_at: "2026-10-08T06:45:00+05:30",
-        pages: 12.5, topic: "Rails", focus: "High"
+        pages: 12.5, topic: "Rails", focus: "High", cost: 499.5
       })
 
       expect(entry).to be_valid
@@ -146,7 +147,7 @@ RSpec.describe Entry, type: :model do
     it "rejects values of the wrong type" do
       entry = build_entry({
         duration: "90", start: "6.30", woke_at: "yesterday", pages: "many",
-        topic: "x" * 501, focus: "Medium"
+        topic: "x" * 501, focus: "Medium", cost: "499"
       })
 
       expect(entry).not_to be_valid
@@ -156,8 +157,15 @@ RSpec.describe Entry, type: :model do
         "data.woke_at": "must be a date and time",
         "data.pages": "must be a number",
         "data.topic": "is too long",
-        "data.focus": "must be one of Low, High"
+        "data.focus": "must be one of Low, High",
+        "data.cost": "must be an amount above 0"
       )
+    end
+
+    it "rejects an amount that's zero, negative or past paise" do
+      [ 0, -500, 10.555 ].each do |cost|
+        expect(build_entry({ duration: 30, cost: })).not_to be_valid
+      end
     end
 
     it "rejects a duration longer than a day" do

@@ -20,8 +20,9 @@
 #
 class Entry < ApplicationRecord
   belongs_to :tracker_subscription
+  has_one :tracker, through: :tracker_subscription
 
-  delegate :user, :tracker, to: :tracker_subscription
+  delegate :user, to: :tracker_subscription
 
   normalizes :data, with: ->(data) { data.is_a?(Hash) ? data.deep_stringify_keys : data }
   normalizes :note, with: ->(note) { note.strip.presence }
@@ -33,6 +34,7 @@ class Entry < ApplicationRecord
   validate :logged_on_unchanged, on: :update
 
   scope :chronological, -> { order(:created_at, :id) }
+  scope :finance, -> { joins(:tracker).where(tracker: { section: "finance" }) }
 
   private
 

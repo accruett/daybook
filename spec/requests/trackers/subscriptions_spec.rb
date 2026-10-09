@@ -22,6 +22,13 @@ RSpec.describe "Tracker subscriptions", type: :request do
     expect(subscription.reload.active).to be(false)
   end
 
+  it "returns 404 for a finance tracker" do
+    post tracker_subscription_path(create(:tracker, :finance))
+
+    expect(response).to have_http_status(:not_found)
+    expect(TrackerSubscription.count).to eq(0)
+  end
+
   it "returns 404 for another user's tracker" do
     other = create(:tracker, :custom)
 

@@ -31,7 +31,7 @@ RSpec.describe "Dashboard", type: :request do
   end
 
   it "asks a user with only money trackers to choose habits" do
-    create(:tracker_subscription, user: user, tracker: create(:tracker, :money))
+    create(:tracker_subscription, user: user, tracker: create(:tracker, :finance))
     sign_in(user)
 
     get root_path

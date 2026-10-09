@@ -47,7 +47,7 @@ RSpec.describe "Entries", type: :request do
       get new_entry_path(tracker_id: tracker.id)
       expect(response).to have_http_status(:not_found)
 
-      money = create(:tracker_subscription, user: user, tracker: create(:tracker, :money))
+      money = create(:tracker_subscription, user: user, tracker: create(:tracker, :finance))
       get new_entry_path(tracker_id: money.tracker_id)
       expect(response).to have_http_status(:not_found)
     end

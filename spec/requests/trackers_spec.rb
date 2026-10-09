@@ -24,13 +24,14 @@ RSpec.describe "Trackers", type: :request do
     expect(response.body).to include('aria-checked="true"', 'aria-checked="false"')
   end
 
-  it "hides the money section when there are no money trackers" do
-    create(:tracker)
+  it "lists only habits and links to Finance" do
+    create(:tracker, name: "Sleep")
+    create(:tracker, :finance, name: "Expense")
     sign_in(user)
 
     get trackers_path
 
-    expect(response.body).to include("Habits")
-    expect(response.body).not_to include("Money")
+    expect(response.body).to include("Habits", "Sleep", "Go to Finance")
+    expect(response.body).not_to include("Expense")
   end
 end

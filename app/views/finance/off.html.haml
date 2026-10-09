@@ -1,0 +1,29 @@
+- content_for :title, "Finance · Daybook"
+
+.page-head
+  = render "shared/back_link", path: root_path, label: "Back to today"
+  .page-head-title
+    %p.eyebrow.mb-2 Finance
+    %h1.h3.mb-0 Track where your money goes
+
+.card.db-card.empty-state
+  .card-body
+    %span.empty-state-icon{ "aria-hidden": "true" } ₹
+    %h2.h5.fw-bold.mb-0 Finance is off
+    %p.text-body-secondary.mb-1
+      Log what comes in, what goes out and what you invest. Each month gets a summary of
+      income, spending and what's left over.
+    .finance-features
+      - features = [ [ "Income", "wallet2", "green", "Salary, freelance, interest and dividends." ],
+          [ "Expenses", "receipt", "red", "Each purchase or bill, by category." ],
+          [ "Investments", "graph-up-arrow", "teal", "SIPs, stocks, FD, PPF, NPS and gold." ] ]
+      - features.each do |name, icon, color, text|
+        .finance-feature
+          %span.tracker-icon{ class: "tint-#{color}", "aria-hidden": "true" }
+            %i.bi{ class: "bi-#{icon}" }
+          %div
+            .fw-bold.small= name
+            .small.text-body-secondary= text
+    = button_to "Start tracking finances", finance_activation_path, class: "btn btn-primary btn-lg"
+    %p.small.text-body-secondary.mb-0
+      Turns on all three. You can turn Finance off later and keep your entries.

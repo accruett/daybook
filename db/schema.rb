@@ -58,9 +58,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_09_074239) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id", "key"], name: "index_trackers_on_user_id_and_key", unique: true, nulls_not_distinct: true
-    t.check_constraint "color::text = ANY (ARRAY['green'::character varying, 'blue'::character varying, 'violet'::character varying, 'orange'::character varying, 'red'::character varying, 'teal'::character varying]::text[])", name: "trackers_color_valid"
+    t.check_constraint "color::text = ANY (ARRAY['green'::character varying::text, 'blue'::character varying::text, 'violet'::character varying::text, 'orange'::character varying::text, 'red'::character varying::text, 'teal'::character varying::text])", name: "trackers_color_valid"
     t.check_constraint "jsonb_typeof(fields) = 'array'::text", name: "trackers_fields_is_array"
-    t.check_constraint "section::text = ANY (ARRAY['habit'::character varying, 'money'::character varying]::text[])", name: "trackers_section_valid"
+    t.check_constraint "section::text = ANY (ARRAY['habit'::character varying::text, 'finance'::character varying::text])", name: "trackers_section_valid"
   end
 
   create_table "users", force: :cascade do |t|

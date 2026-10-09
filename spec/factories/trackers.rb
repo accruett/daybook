@@ -34,8 +34,8 @@ FactoryBot.define do
     position { 0 }
     fields { [ { key: "duration", label: "Duration", type: "duration", required: true } ] }
 
-    trait :money do
-      section { "money" }
+    trait :finance do
+      section { "finance" }
       fields { [ { key: "amount", label: "Amount", type: "money", required: true } ] }
     end
 

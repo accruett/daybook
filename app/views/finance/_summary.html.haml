@@ -1,0 +1,26 @@
+:ruby
+  income, spent, invested = month.values_at(:income, :expense, :investment).pluck(:total)
+  parts = [ [ "Spent", spent, "spent" ], [ "Invested", invested, "invested" ],
+            [ "Left over", [ month[:left_over], 0 ].max, "left" ] ]
+  base = [ income, spent + invested ].max
+
+%section.finance-summary.mb-4{ "aria-label": "Month summary" }
+  .finance-totals
+    - [ [ "Income", income ], [ "Spent", spent ], [ "Invested", invested ],
+        [ "Left over", month[:left_over] ] ].each do |label, amount|
+      .finance-total{ class: ("is-left-over" if label == "Left over") }
+        .finance-total-label= label
+        .finance-total-value= rupees(amount)
+  - if income.positive?
+    .finance-split{ "aria-hidden": "true" }
+      - parts.each do |_label, amount, kind|
+        -# haml-lint:disable InlineStyles
+        %i{ class: "is-#{kind}", style: "width: #{(100 * amount / base).round(1)}%" }
+    .finance-legend
+      - parts.each do |label, amount, kind|
+        %span
+          %b{ class: "is-#{kind}" }
+          #{label} #{(100 * amount / income).round}% of income
+  - else
+    .finance-legend
+      %span Your month's split shows once you log income.

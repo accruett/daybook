@@ -40,7 +40,7 @@ habits = [
   }
 ]
 
-money = [
+finance = [
   {
     key: "income", name: "Income", icon: "wallet2", color: "green",
     description: "Money received: salary, freelance work, interest, dividends.",
@@ -76,7 +76,7 @@ money = [
   }
 ]
 
-catalogue = { "habit" => habits, "money" => money }
+catalogue = { "habit" => habits, "finance" => finance }
 catalogue.each do |section, trackers|
   trackers.each_with_index do |attributes, index|
     tracker = Tracker.built_in.find_or_initialize_by(key: attributes[:key])
