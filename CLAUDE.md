@@ -24,8 +24,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `{ key, label, type, required, options }`, checked by `TrackerFieldsValidator` (types:
   duration, time, datetime, number, money, text, choice). Entries will store values under each
   field `key`, so **never rename a field key** once entries exist.
-- The built-in catalogue lives in `db/seeds/trackers.rb` (loaded from `db/seeds.rb`); it is
-  idempotent, matching on `key`. Add or change built-in trackers there.
+- The built-in catalogue lives in `db/seeds/trackers.rb` (loaded from `db/seeds.rb`), grouped by
+  section; it is idempotent, matching on `key`, and `position` counts within a section. Add or
+  change built-in trackers there.
+- Choice options are stored as their display labels (`"Gym"`, `"Mutual fund"`), so like field
+  keys **never rename an option** once entries exist.
+- Money trackers (Income, Expense, Investment) are for managing monthly finances; amounts use
+  the `money` field type (currency is app-wide ₹, no per-field unit). They're seeded and can be
+  switched on, but there's no Money page or logging yet. Budgets are planned and will key off
+  Expense `category`, so keep those options stable.
 - `TrackerSubscription` is a user switching a tracker on. Switching off sets `active: false` —
   never delete the row. Go through `Trackers::Subscribe` / `Trackers::Unsubscribe`; re-subscribing
   resets `started_on` to today so the days it was off don't count as missed.

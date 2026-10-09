@@ -1,8 +1,8 @@
 # Built-in tracker catalogue. Safe to re-run: trackers are matched by key and updated in place.
-# Never rename a field key once entries exist; entries store their values under it.
+# Never rename a field key or a choice option once entries exist; entries store them as is.
 quality = %w[ Poor Okay Good Great ]
 
-catalogue = [
+habits = [
   {
     key: "coding", name: "Coding", icon: "code-slash", color: "green",
     description: "Focused programming or learning-to-code time.",
@@ -40,8 +40,47 @@ catalogue = [
   }
 ]
 
-catalogue.each_with_index do |attributes, index|
-  tracker = Tracker.built_in.find_or_initialize_by(key: attributes[:key])
-  tracker.update!(attributes.merge(section: "habit", position: index + 1))
+money = [
+  {
+    key: "income", name: "Income", icon: "wallet2", color: "green",
+    description: "Money received: salary, freelance work, interest, dividends.",
+    fields: [
+      { key: "amount", label: "Amount", type: "money", required: true },
+      { key: "source", label: "Source", type: "choice", required: true,
+        options: %w[ Salary Freelance Interest Dividend Gift Other ] },
+      { key: "from", label: "From", type: "text" }
+    ]
+  },
+  {
+    key: "expense", name: "Expense", icon: "receipt", color: "red",
+    description: "Money spent. One entry per purchase or bill.",
+    fields: [
+      { key: "amount", label: "Amount", type: "money", required: true },
+      { key: "category", label: "Category", type: "choice", required: true,
+        options: %w[ Food Groceries Transport Rent Utilities EMI Insurance Subscriptions
+                     Shopping Health Entertainment Education Travel Other ] },
+      { key: "payment_method", label: "Paid via", type: "choice",
+        options: [ "UPI", "Credit card", "Debit card", "Cash", "Net banking" ] },
+      { key: "merchant", label: "Where", type: "text" }
+    ]
+  },
+  {
+    key: "investment", name: "Investment", icon: "graph-up-arrow", color: "teal",
+    description: "Money put into investments or savings.",
+    fields: [
+      { key: "amount", label: "Amount", type: "money", required: true },
+      { key: "instrument", label: "Into", type: "choice", required: true,
+        options: [ "Mutual fund", "Stocks", "FD", "PPF", "NPS", "Gold", "Other" ] },
+      { key: "goal", label: "Goal", type: "text" }
+    ]
+  }
+]
+
+catalogue = { "habit" => habits, "money" => money }
+catalogue.each do |section, trackers|
+  trackers.each_with_index do |attributes, index|
+    tracker = Tracker.built_in.find_or_initialize_by(key: attributes[:key])
+    tracker.update!(attributes.merge(section: section, position: index + 1))
+  end
 end
-puts "trackers ready: #{catalogue.size}" unless Rails.env.test?
+puts "trackers ready: #{catalogue.values.sum(&:size)}" unless Rails.env.test?
