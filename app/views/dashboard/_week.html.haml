@@ -36,8 +36,16 @@
             %td.tracker-col= row.tracker.name
             - row.cells.each do |cell|
               %td
-                %span.week-cell{ class: cell.state.to_s.dasherize, role: "img",
-                  "aria-label": week_cell_label(row.tracker, cell) }
+                - if cell.loggable
+                  = link_to new_entry_path(tracker_id: row.tracker.id, date: cell.date.iso8601),
+                    class: "week-cell-link", data: { turbo_frame: "entry_modal" },
+                    "aria-label": week_cell_label(row.tracker, cell) do
+                    %span.week-cell{ class: cell.state.to_s.dasherize }
+                      - unless cell.state == :logged
+                        %i.bi.bi-plus
+                - else
+                  %span.week-cell{ class: cell.state.to_s.dasherize, role: "img",
+                    "aria-label": week_cell_label(row.tracker, cell) }
             %td.days-col #{row.logged_count}/#{row.counted_days}
   .week-legend
     %span

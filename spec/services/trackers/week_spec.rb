@@ -60,6 +60,52 @@ RSpec.describe Trackers::Week, type: :service do
     expect(row.counted_days).to eq(2)
   end
 
+  describe "entries" do
+    let!(:subscription) { subscribe(create(:tracker), started_on: Date.new(2026, 10, 6)) }
+
+    def log(on, subscription: self.subscription)
+      create(:entry, tracker_subscription: subscription, logged_on: on)
+    end
+
+    it "marks days with entries logged" do
+      log(Date.new(2026, 10, 6))
+      log(Date.new(2026, 10, 6))
+      log(today)
+      log(Date.new(2026, 10, 7), subscription: create(:tracker_subscription, started_on: today - 3))
+
+      row = described_class.call(user: user, week_of: today).rows.first
+
+      expect(row.cells.map(&:state).first(4)).to eq(%i[ before_start logged missed logged ])
+      expect([ row.logged_count, row.counted_days ]).to eq([ 2, 3 ])
+    end
+
+    it "lists today's entries in the order they were logged" do
+      first = log(today)
+      second = log(today)
+      log(Date.new(2026, 10, 7))
+
+      row = described_class.call(user: user, week_of: today).rows.first
+
+      expect(row.today_entries).to eq([ first, second ])
+    end
+
+    it "keeps today's entries when showing an earlier week" do
+      entry = log(today)
+
+      week = described_class.call(user: user, week_of: Date.new(2026, 9, 28))
+
+      expect(week.rows.first.today_entries).to eq([ entry ])
+      expect(week.rows.first.logged_count).to eq(0)
+    end
+
+    it "lets days from the start date to today be logged" do
+      row = described_class.call(user: user, week_of: today).rows.first
+
+      expect(row.cells.map(&:loggable))
+        .to eq([ false, true, true, true, false, false, false ])
+    end
+  end
+
   it "clamps a future week to the current one" do
     week = described_class.call(user: user, week_of: today + 3.weeks)
 

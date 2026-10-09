@@ -30,12 +30,36 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   never delete the row. Go through `Trackers::Subscribe` / `Trackers::Unsubscribe`; re-subscribing
   resets `started_on` to today so the days it was off don't count as missed.
 - `Trackers::Week` is the read model for the dashboard's Monday–Sunday grid; day states are
-  `:logged`, `:missed`, `:today`, `:future`, `:before_start`. Entries don't exist yet, so nothing
-  is `:logged` — wire them in `build_row` when they're added.
+  `:logged`, `:missed`, `:today`, `:future`, `:before_start`. Each row also carries
+  `today_entries` (even when paging an earlier week) and each cell `loggable?`.
+
+## Domain: entries
+
+- `Entry` belongs to a `TrackerSubscription` (user > subscription > entries), not to user +
+  tracker; reach them via `entry.user` / `entry.tracker` and `user.entries` (has_many through).
+  Many entries per tracker per day are allowed.
+- `logged_on` is the day it counts for; a day is loggable only when
+  `subscription.loggable_on?(date)` (active, `started_on..Date.current`). That rule and
+  "habit trackers only" are checked on create, not on edit. Money trackers can't be logged yet.
+- `data` jsonb holds values under each tracker field `key`, in canonical form: duration =
+  integer minutes, time = `"HH:MM"`, datetime = ISO8601 with offset, number = numeric,
+  text ≤ 500 chars, choice = one of `options`. `EntryDataValidator` enforces it; errors land on
+  `:"data.<key>"`.
+- Go through `Entries::Create` / `Entries::Update`; both run `Entries::CastData`, which turns
+  form input (duration `{hours, minutes}`, `datetime-local`, numeric strings) into canonical values
+  and passes canonical values through unchanged, so the API can reuse the services.
+- `Entries::Update` only touches what it's given: `note` is left alone when omitted, and data keys
+  that aren't submitted keep their stored value (a submitted blank clears the key). `logged_on`
+  can't change after create. Datetimes must carry a UTC offset.
 
 ## Web (HTML)
 
 - Hotwire minimal: Turbo Drive default. Add Frames/Streams/Stimulus only when asked.
+- Entry modal (the one exception so far): the dashboard has a Bootstrap `#entry-modal` around
+  `turbo_frame_tag "entry_modal"`; links target that frame and `entry_modal_controller.js` shows
+  the modal on frame load. On success `EntriesController` answers with
+  `turbo_stream.refresh(request_id: nil)` (a refresh carrying the page's own request id is ignored
+  by Turbo). Vendored Bootstrap is a UMD build: use `window.bootstrap`, not ES imports.
 - Failed form submits render with `status: :unprocessable_entity`.
 - Mark invalid fields with the `field_class(record, attr)` / `field_error(record, attr)` helpers (Bootstrap `is-invalid` + `invalid-feedback`); Rails' `field_with_errors` wrapper is disabled in `config/initializers/field_error_proc.rb`.
 - Two layouts: `application` (signed-in app, navbar) and `auth` (sign-in/up and password pages, split with the brand panel on the left). Each keeps its **own full `<head>` on purpose** — don't extract a shared head partial; they must be changeable independently.

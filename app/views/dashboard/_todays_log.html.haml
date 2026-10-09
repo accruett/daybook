@@ -7,10 +7,19 @@
         = tracker_icon(row.tracker)
         .flex-grow-1.min-w-0
           .fw-bold= row.tracker.name
-          .small.text-body-secondary Not logged yet
-        -# Logging an entry is a separate feature; the button is a placeholder until then.
-        %button.btn.btn-primary.btn-sm{ type: "button", disabled: true,
-          title: "Logging is coming soon" } Log
+          - if row.today_entries.any?
+            %ul.entry-list
+              - row.today_entries.each do |entry|
+                %li
+                  %span.text-truncate= entry_summary(entry, row.tracker)
+                  = link_to edit_entry_path(entry), class: "entry-edit",
+                    data: { turbo_frame: "entry_modal" },
+                    "aria-label": "Edit #{row.tracker.name} entry" do
+                    %i.bi.bi-pencil
+          - else
+            .small.text-body-secondary Not logged yet
+        = link_to "Log", new_entry_path(tracker_id: row.tracker.id, date: Date.current.iso8601),
+          class: "btn btn-primary btn-sm", data: { turbo_frame: "entry_modal" }
   .card-footer.small.text-body-secondary
     Want to track something else?
     = link_to "Manage trackers", trackers_path, class: "fw-semibold"

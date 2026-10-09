@@ -25,12 +25,17 @@
 class TrackerSubscription < ApplicationRecord
   belongs_to :user
   belongs_to :tracker
+  has_many :entries, dependent: :destroy
 
   scope :active, -> { where(active: true) }
 
   validates :started_on, presence: true
   validates :tracker_id, uniqueness: { scope: :user_id }
   validate :tracker_available_to_user
+
+  def loggable_on?(date)
+    active? && date.between?(started_on, Date.current)
+  end
 
   private
 

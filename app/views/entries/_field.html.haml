@@ -1,0 +1,38 @@
+:ruby
+  key = field["key"]
+  id = "entry_data_#{key}"
+  name = "entry[data][#{key}]"
+  value = entry.data[key]
+  error = :"data.#{key}"
+  input_class = field_class(entry, error)
+  invalid = entry.errors.include?(error)
+.mb-3
+  %label.form-label{ for: field["type"] == "duration" ? "#{id}_hours" : id }
+    = field["label"]
+    - unless field["required"]
+      %span.fw-normal.text-body-secondary (optional)
+  - case field["type"]
+  - when "duration"
+    - hours, minutes = duration_parts(value)
+    .input-group{ class: ("is-invalid" if invalid) }
+      = number_field_tag "#{name}[hours]", hours, id: "#{id}_hours", min: 0, max: 24,
+        class: input_class, "aria-label": "#{field["label"]} hours"
+      %span.input-group-text h
+      = number_field_tag "#{name}[minutes]", minutes, id: "#{id}_minutes", min: 0, max: 59,
+        class: input_class, "aria-label": "#{field["label"]} minutes"
+      %span.input-group-text m
+  - when "time"
+    = time_field_tag name, value, id: id, class: input_class
+  - when "datetime"
+    = datetime_local_field_tag name, datetime_local_value(value), id: id, class: input_class
+  - when "number"
+    = number_field_tag name, value, id: id, step: "any", class: input_class
+  - when "choice"
+    = select_tag name, options_for_select(field["options"], value), id: id,
+      include_blank: !field["required"],
+      class: class_names("form-select", "is-invalid": invalid)
+  - else
+    = text_field_tag name, value, id: id, maxlength: EntryDataValidator::TEXT_MAX,
+      class: input_class
+  - if invalid
+    .invalid-feedback #{field["label"]} #{entry.errors.messages_for(error).to_sentence}

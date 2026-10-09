@@ -1,0 +1,51 @@
+# == Schema Information
+#
+# Table name: entries
+#
+#  id                      :bigint           not null, primary key
+#  data                    :jsonb            not null
+#  logged_on               :date             not null
+#  note                    :text
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  tracker_subscription_id :bigint           not null
+#
+# Indexes
+#
+#  index_entries_on_tracker_subscription_id_and_logged_on  (tracker_subscription_id,logged_on)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (tracker_subscription_id => tracker_subscriptions.id)
+#
+class Entry < ApplicationRecord
+  belongs_to :tracker_subscription
+
+  delegate :user, :tracker, to: :tracker_subscription
+
+  normalizes :data, with: ->(data) { data.is_a?(Hash) ? data.deep_stringify_keys : data }
+  normalizes :note, with: ->(note) { note.strip.presence }
+
+  validates :logged_on, presence: true
+  validates :note, length: { maximum: 1000 }
+  validates :data, entry_data: true
+  validate :loggable, on: :create
+  validate :logged_on_unchanged, on: :update
+
+  scope :chronological, -> { order(:created_at, :id) }
+
+  private
+
+  def logged_on_unchanged
+    errors.add(:logged_on, "can't be changed") if logged_on_changed?
+  end
+
+  def loggable
+    return if tracker_subscription.nil? || logged_on.nil?
+
+    errors.add(:tracker_subscription, "isn't a habit") unless tracker.habit?
+    unless tracker_subscription.loggable_on?(logged_on)
+      errors.add(:logged_on, "isn't a day you can log")
+    end
+  end
+end

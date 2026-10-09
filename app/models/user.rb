@@ -19,6 +19,7 @@ class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :tracker_subscriptions, dependent: :destroy
+  has_many :entries, through: :tracker_subscriptions
   # Trackers this user made; built-in ones have no owner.
   has_many :trackers, dependent: :destroy
 

@@ -1,5 +1,27 @@
 require "rails_helper"
 
+# == Schema Information
+#
+# Table name: tracker_subscriptions
+#
+#  id         :bigint           not null, primary key
+#  active     :boolean          default(TRUE), not null
+#  started_on :date             not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  tracker_id :bigint           not null
+#  user_id    :bigint           not null
+#
+# Indexes
+#
+#  index_tracker_subscriptions_on_tracker_id              (tracker_id)
+#  index_tracker_subscriptions_on_user_id_and_tracker_id  (user_id,tracker_id) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (tracker_id => trackers.id)
+#  fk_rails_...  (user_id => users.id)
+#
 RSpec.describe TrackerSubscription, type: :model do
   subject { build(:tracker_subscription) }
 
@@ -27,5 +49,26 @@ RSpec.describe TrackerSubscription, type: :model do
     create(:tracker_subscription, :inactive)
 
     expect(described_class.active).to contain_exactly(active)
+  end
+
+  describe "#loggable_on?" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    around { |example| travel_to(Time.zone.local(2026, 10, 8, 18)) { example.run } }
+
+    let(:subscription) { build(:tracker_subscription, started_on: Date.new(2026, 10, 5)) }
+
+    it "is true from the start date to today" do
+      expect(subscription.loggable_on?(Date.new(2026, 10, 5))).to be(true)
+      expect(subscription.loggable_on?(Date.new(2026, 10, 8))).to be(true)
+    end
+
+    it "is false before the start date, after today, or when switched off" do
+      expect(subscription.loggable_on?(Date.new(2026, 10, 4))).to be(false)
+      expect(subscription.loggable_on?(Date.new(2026, 10, 9))).to be(false)
+
+      subscription.active = false
+      expect(subscription.loggable_on?(Date.new(2026, 10, 8))).to be(false)
+    end
   end
 end

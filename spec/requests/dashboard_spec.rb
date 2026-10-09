@@ -61,6 +61,30 @@ RSpec.describe "Dashboard", type: :request do
       expect(response.body).to include(root_path(week: "2026-10-05"))
     end
 
+    it "links Log, today's cell and earlier cells to the entry modal" do
+      get root_path
+
+      expect(response.body).to include('id="entry-modal"', 'id="entry_modal"')
+      expect(response.body).to include("Not logged yet")
+      tracker_id = user.tracker_subscriptions.first.tracker_id
+      expect(response.body)
+        .to include(new_entry_path(tracker_id: tracker_id, date: "2026-10-08").gsub("&", "&amp;"))
+      expect(response.body)
+        .to include(new_entry_path(tracker_id: tracker_id, date: "2026-10-06").gsub("&", "&amp;"))
+      expect(response.body).to include("bi-plus", "Sleep, Tue 6 Oct: missed. Add an entry")
+      expect(response.body).not_to include("date=2026-10-09")
+    end
+
+    it "lists today's entries with an edit link" do
+      entry = create(:entry, tracker_subscription: user.tracker_subscriptions.first,
+        data: { duration: 95 })
+
+      get root_path
+
+      expect(response.body).to include("1h 35m", edit_entry_path(entry))
+      expect(response.body).not_to include("Not logged yet")
+    end
+
     it "falls back to this week for an invalid week" do
       get root_path(week: "not-a-date")
 

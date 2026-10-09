@@ -1,4 +1,5 @@
 - content_for :title, "Today · Daybook"
+- content_for :head, turbo_refreshes_with(method: :replace, scroll: :preserve)
 
 .mb-4
   %p.eyebrow.mb-2= greeting
@@ -12,3 +13,10 @@
       = render "dashboard/todays_log", week: @week
     .col-lg-5
       = render "dashboard/week", week: @week
+
+  .modal.fade#entry-modal{ tabindex: "-1", "aria-labelledby": "entry-modal-title",
+    "aria-hidden": "true", data: { controller: "entry-modal" } }
+    .modal-dialog.modal-dialog-centered
+      .modal-content
+        = turbo_frame_tag "entry_modal",
+          data: { entry_modal_target: "frame", action: "turbo:frame-load->entry-modal#open" }

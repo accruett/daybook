@@ -1,0 +1,145 @@
+require "rails_helper"
+
+RSpec.describe "Entries", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
+  let(:user) { create(:user) }
+  let(:tracker) { create(:tracker, name: "Coding") }
+  let!(:subscription) do
+    create(:tracker_subscription, user: user, tracker: tracker, started_on: Date.new(2026, 10, 5))
+  end
+  let(:turbo_stream) { { "Accept" => "text/vnd.turbo-stream.html, text/html" } }
+
+  around { |example| travel_to(Time.zone.local(2026, 10, 8, 18)) { example.run } }
+
+  before { sign_in(user) }
+
+  def entry_params(hours: "1", minutes: "15", note: "Deep work", logged_on: "2026-10-08")
+    { tracker_id: tracker.id,
+      entry: { logged_on: logged_on, note: note, data: { duration: { hours:, minutes: } } } }
+  end
+
+  describe "GET /entries/new" do
+    it "renders the form in the modal frame for today by default" do
+      get new_entry_path(tracker_id: tracker.id)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('turbo-frame id="entry_modal"', "Coding",
+        "Thursday, 8 October", 'name="entry[data][duration][hours]"')
+    end
+
+    it "renders the form for an earlier day" do
+      get new_entry_path(tracker_id: tracker.id, date: "2026-10-06")
+
+      expect(response.body).to include("Tuesday, 6 October")
+    end
+
+    it "is not found for a day that can't be logged" do
+      get new_entry_path(tracker_id: tracker.id, date: "2026-10-04")
+      expect(response).to have_http_status(:not_found)
+
+      get new_entry_path(tracker_id: tracker.id, date: "2026-10-09")
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "is not found for a tracker that's switched off or a money tracker" do
+      subscription.update!(active: false)
+      get new_entry_path(tracker_id: tracker.id)
+      expect(response).to have_http_status(:not_found)
+
+      money = create(:tracker_subscription, user: user, tracker: create(:tracker, :money))
+      get new_entry_path(tracker_id: money.tracker_id)
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "POST /entries" do
+    it "logs the entry and refreshes the page" do
+      expect { post entries_path, params: entry_params, headers: turbo_stream }
+        .to change(subscription.entries, :count).by(1)
+
+      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+      expect(response.body).to include('action="refresh"')
+      expect(response.body).not_to include("request-id")
+      expect(subscription.entries.last).to have_attributes(
+        logged_on: Date.new(2026, 10, 8), data: { "duration" => 75 }, note: "Deep work"
+      )
+    end
+
+    it "responds 422 rather than failing on malformed params" do
+      post entries_path, params: { tracker_id: tracker.id, entry: "foo" }
+      expect(response).to have_http_status(:unprocessable_entity)
+
+      post entries_path, params: { tracker_id: tracker.id, entry: { data: "x" } }
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it "redirects to Today without Turbo" do
+      post entries_path, params: entry_params
+
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "re-renders the form with errors when invalid" do
+      params = entry_params(hours: "", minutes: "")
+
+      expect { post entries_path, params:, headers: turbo_stream }.not_to change(Entry, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("is-invalid", "Duration can&#39;t be blank")
+    end
+
+    it "rejects a day before the tracker started" do
+      post entries_path, params: entry_params(logged_on: "2026-10-01"), headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("isn&#39;t a day you can log")
+    end
+
+    it "is not found for another user's tracker subscription" do
+      other = create(:tracker_subscription, started_on: Date.new(2026, 10, 1))
+
+      post entries_path, params: entry_params.merge(tracker_id: other.tracker_id)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "editing" do
+    let!(:entry) do
+      create(:entry, tracker_subscription: subscription, data: { duration: 75 }, note: "Old")
+    end
+
+    it "renders the form with the saved values" do
+      get edit_entry_path(entry)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('value="1"', 'value="15"', "Old")
+    end
+
+    it "updates the entry and refreshes the page" do
+      patch entry_path(entry), params: entry_params(hours: "2", minutes: "0", note: "New"),
+        headers: turbo_stream
+
+      expect(response.body).to include('action="refresh"')
+      expect(entry.reload).to have_attributes(data: { "duration" => 120 }, note: "New")
+    end
+
+    it "re-renders the form with errors when invalid" do
+      patch entry_path(entry), params: entry_params(hours: "", minutes: ""), headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(entry.reload.data).to eq("duration" => 75)
+    end
+
+    it "is not found for another user's entry" do
+      other = create(:entry)
+
+      get edit_entry_path(other)
+      expect(response).to have_http_status(:not_found)
+
+      patch entry_path(other), params: entry_params
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+end

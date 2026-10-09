@@ -1,0 +1,27 @@
+= turbo_frame_tag "entry_modal" do
+  = form_with model: entry do |form|
+    - if entry.new_record?
+      = hidden_field_tag :tracker_id, tracker.id
+      = form.hidden_field :logged_on
+    .modal-header
+      %h2.modal-title.h5.d-flex.align-items-center.gap-3#entry-modal-title
+        = tracker_icon(tracker)
+        %span
+          = tracker.name
+          - if entry.logged_on
+            %small.d-block.fw-medium.text-body-secondary
+              = l(entry.logged_on, format: "%A, %-d %B")
+      %button.btn-close{ type: "button", "data-bs-dismiss": "modal", "aria-label": "Close" }
+    .modal-body
+      - if (problems = entry_problems(entry)).any?
+        .alert.alert-danger.small= problems.to_sentence
+      - tracker.fields.each do |field|
+        = render "entries/field", field: field, entry: entry
+      = form.label :note, class: "form-label" do
+        Note
+        %span.fw-normal.text-body-secondary (optional)
+      = form.text_area :note, rows: 2, class: field_class(entry, :note)
+      = field_error(entry, :note)
+    .modal-footer
+      %button.btn.btn-outline-secondary{ type: "button", "data-bs-dismiss": "modal" } Cancel
+      = form.submit "Save", class: "btn btn-primary"

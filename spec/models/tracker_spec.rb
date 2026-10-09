@@ -1,5 +1,30 @@
 require "rails_helper"
 
+# == Schema Information
+#
+# Table name: trackers
+#
+#  id          :bigint           not null, primary key
+#  color       :string           not null
+#  description :text
+#  fields      :jsonb            not null
+#  icon        :string           not null
+#  key         :string           not null
+#  name        :string           not null
+#  position    :integer          default(0), not null
+#  section     :string           default("habit"), not null
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  user_id     :bigint
+#
+# Indexes
+#
+#  index_trackers_on_user_id_and_key  (user_id,key) UNIQUE NULLS NOT DISTINCT
+#
+# Foreign Keys
+#
+#  fk_rails_...  (user_id => users.id)
+#
 RSpec.describe Tracker, type: :model do
   subject { build(:tracker) }
 

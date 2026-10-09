@@ -17,7 +17,8 @@ module TrackersHelper
       logged: "logged", missed: "missed", today: "not logged yet",
       future: "upcoming", before_start: "not tracked yet"
     }.fetch(cell.state)
-    "#{tracker.name}, #{l(cell.date, format: "%a %-d %b")}: #{state}"
+    label = "#{tracker.name}, #{l(cell.date, format: "%a %-d %b")}: #{state}"
+    cell.loggable && cell.state != :logged ? "#{label}. Add an entry" : label
   end
 
   def week_range_label(week)

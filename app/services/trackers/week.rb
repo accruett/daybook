@@ -5,8 +5,8 @@ module Trackers
   # Day states: :logged, :missed, :today (not logged yet), :future, and :before_start (before the
   # tracker was switched on, so it doesn't count as missed).
   class Week
-    Cell = Data.define(:date, :state)
-    Row = Data.define(:tracker, :cells) do
+    Cell = Data.define(:date, :state, :loggable)
+    Row = Data.define(:tracker, :cells, :today_entries) do
       def logged_count = cells.count { |cell| cell.state == :logged }
       def counted_days = cells.count { |cell| cell.state.in?(%i[ logged missed today ]) }
     end
@@ -22,6 +22,7 @@ module Trackers
       @days = [ week_of, @today ].min.all_week.to_a
       @subscriptions = user.tracker_subscriptions.active
         .eager_load(:tracker).merge(Tracker.habit.ordered).to_a
+      @entries = load_entries
       @rows = @subscriptions.map { |subscription| build_row(subscription) }
     end
 
@@ -42,19 +43,26 @@ module Trackers
 
     private
 
-    def build_row(subscription)
-      # Entries don't exist yet, so nothing is logged. Look them up here once they do.
-      logged_dates = Set.new
-      cells = days.map do |date|
-        Cell.new(date:, state: state_for(date, subscription.started_on, logged_dates))
-      end
-      Row.new(tracker: subscription.tracker, cells:)
+    def load_entries
+      Entry.where(tracker_subscription: @subscriptions, logged_on: days | [ @today ])
+        .chronological.group_by(&:tracker_subscription_id)
     end
 
-    def state_for(date, started_on, logged_dates)
+    def build_row(subscription)
+      entries = @entries.fetch(subscription.id, [])
+      logged_dates = entries.to_set(&:logged_on)
+      cells = days.map do |date|
+        loggable = subscription.loggable_on?(date)
+        Cell.new(date:, state: state_for(date, loggable, logged_dates), loggable:)
+      end
+      Row.new(tracker: subscription.tracker, cells:,
+        today_entries: entries.select { |entry| entry.logged_on == @today })
+    end
+
+    def state_for(date, loggable, logged_dates)
       if date > @today then :future
       elsif logged_dates.include?(date) then :logged
-      elsif date < started_on then :before_start
+      elsif !loggable then :before_start
       elsif date == @today then :today
       else :missed
       end
