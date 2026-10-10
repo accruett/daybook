@@ -1,6 +1,6 @@
 .card.db-card
   .card-header.d-flex.align-items-center.justify-content-between.gap-3
-    - if (previous_week = week.previous_week)
+    - if (previous_week = week[:previous_week])
       = link_to root_path(week: previous_week.iso8601), class: "week-pager-link",
         "aria-label": "Previous week" do
         %i.bi.bi-arrow-left-circle
@@ -9,9 +9,9 @@
         "aria-disabled": "true" }
         %i.bi.bi-arrow-left-circle
     %h2.card-title
-      = week.current? ? "This week" : "Week"
+      = week[:current] ? "This week" : "Week"
       %small.fw-medium.text-body-secondary · #{week_range_label(week)}
-    - if (next_week = week.next_week)
+    - if (next_week = week[:next_week])
       = link_to root_path(week: next_week.iso8601), class: "week-pager-link",
         "aria-label": "Next week" do
         %i.bi.bi-arrow-right-circle
@@ -24,29 +24,29 @@
       %thead
         %tr
           %th.tracker-col{ scope: "col" } Tracker
-          - week.days.each do |date|
+          - week[:days].each do |date|
             %th{ scope: "col" }
-              %span.dayhead{ class: ("is-today" if week.today?(date)) }
+              %span.dayhead{ class: ("is-today" if date == week[:today]) }
                 = l(date, format: "%a")
                 %b= date.day
           %th.days-col{ scope: "col" } Days
       %tbody
-        - week.rows.each do |row|
+        - week[:trackers].each do |row|
           %tr
-            %td.tracker-col= row.tracker.name
-            - row.cells.each do |cell|
+            %td.tracker-col= row[:tracker].name
+            - row[:days].each do |day|
               %td
-                - if cell.loggable
-                  = link_to new_entry_path(tracker_id: row.tracker.id, date: cell.date.iso8601),
+                - if day[:loggable]
+                  = link_to new_entry_path(tracker_id: row[:tracker].id, date: day[:date].iso8601),
                     class: "week-cell-link", data: { turbo_frame: "entry_modal" },
-                    "aria-label": week_cell_label(row.tracker, cell) do
-                    %span.week-cell{ class: cell.state.to_s.dasherize }
-                      - unless cell.state == :logged
+                    "aria-label": week_cell_label(row[:tracker], day) do
+                    %span.week-cell{ class: day[:state].to_s.dasherize }
+                      - unless day[:state] == :logged
                         %i.bi.bi-plus
                 - else
-                  %span.week-cell{ class: cell.state.to_s.dasherize, role: "img",
-                    "aria-label": week_cell_label(row.tracker, cell) }
-            %td.days-col #{row.logged_count}/#{row.counted_days}
+                  %span.week-cell{ class: day[:state].to_s.dasherize, role: "img",
+                    "aria-label": week_cell_label(row[:tracker], day) }
+            %td.days-col #{row[:logged]}/#{row[:counted]}
   .week-legend
     %span
       %i.week-cell.logged

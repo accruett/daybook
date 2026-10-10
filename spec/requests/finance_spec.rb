@@ -35,7 +35,9 @@ RSpec.describe "Finance", type: :request do
 
       get finance_path
 
-      expect(response.body).to include("October 2026", "Income · October 2026", "Nothing logged yet")
+      expect(response.body).to include(
+        "October 2026", "Income · October 2026", "Nothing logged yet"
+      )
     end
 
     it "shows the month's entries and totals" do

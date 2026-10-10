@@ -44,9 +44,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `TrackerSubscription` is a user switching a tracker on. Switching off sets `active: false` —
   never delete the row. Go through `Trackers::Subscribe` / `Trackers::Unsubscribe`; re-subscribing
   resets `started_on` to today so the days it was off don't count as missed.
-- `Trackers::Week` is the read model for the dashboard's Monday–Sunday grid; day states are
-  `:logged`, `:missed`, `:today`, `:future`, `:before_start`. Each row also carries
-  `today_entries` (even when paging an earlier week) and each cell `loggable?`.
+- `Trackers::Week.call` is the read model for the dashboard's Monday–Sunday grid and returns a
+  plain Hash: `days`, `today`, `current`, `previous_week`, `next_week`, and `trackers`, each
+  with `tracker`, `today_entries` (even when paging an earlier week), `logged`, `counted` and
+  `days` (`{ date, state, loggable }`). Day states are `:logged`, `:missed`, `:today`, `:future`,
+  `:before_start`. It loads every tracker's entries in one query; views use `week[:today]`
+  rather than `Date.current` so they agree with the day states.
 
 ## Domain: entries
 

@@ -2,23 +2,23 @@
   .card-header
     %h2.card-title Today's log
   %ul.list-unstyled.mb-0
-    - week.rows.each do |row|
+    - week[:trackers].each do |row|
       %li.log-row
-        = tracker_icon(row.tracker)
+        = tracker_icon(row[:tracker])
         .flex-grow-1.min-w-0
-          .fw-bold= row.tracker.name
-          - if row.today_entries.any?
+          .fw-bold= row[:tracker].name
+          - if row[:today_entries].any?
             %ul.entry-list
-              - row.today_entries.each do |entry|
+              - row[:today_entries].each do |entry|
                 %li
-                  %span.text-truncate= entry_summary(entry, row.tracker)
+                  %span.text-truncate= entry_summary(entry, row[:tracker])
                   = link_to edit_entry_path(entry), class: "entry-edit",
                     data: { turbo_frame: "entry_modal" },
-                    "aria-label": "Edit #{row.tracker.name} entry" do
+                    "aria-label": "Edit #{row[:tracker].name} entry" do
                     %i.bi.bi-pencil
           - else
             .small.text-body-secondary Not logged yet
-        = link_to "Log", new_entry_path(tracker_id: row.tracker.id, date: Date.current.iso8601),
+        = link_to "Log", new_entry_path(tracker_id: row[:tracker].id, date: Date.current.iso8601),
           class: "btn btn-primary btn-sm", data: { turbo_frame: "entry_modal" }
   .card-footer.small.text-body-secondary
     Want to track something else?

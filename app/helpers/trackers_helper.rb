@@ -6,20 +6,22 @@ module TrackersHelper
     end
   end
 
-  def week_cell_label(tracker, cell)
+  def week_cell_label(tracker, day)
     state = {
       logged: "logged", missed: "missed", today: "not logged yet",
       future: "upcoming", before_start: "not tracked yet"
-    }.fetch(cell.state)
-    label = "#{tracker.name}, #{l(cell.date, format: "%a %-d %b")}: #{state}"
-    cell.loggable && cell.state != :logged ? "#{label}. Add an entry" : label
+    }.fetch(day[:state])
+    label = "#{tracker.name}, #{l(day[:date], format: "%a %-d %b")}: #{state}"
+    day[:loggable] && day[:state] != :logged ? "#{label}. Add an entry" : label
   end
 
   def week_range_label(week)
-    if week.starts_on.month == week.ends_on.month
-      "#{week.starts_on.day}–#{l(week.ends_on, format: "%-d %b")}"
+    first, last = week[:days].first, week[:days].last
+
+    if first.month == last.month
+      "#{first.day}–#{l(last, format: "%-d %b")}"
     else
-      "#{l(week.starts_on, format: "%-d %b")} – #{l(week.ends_on, format: "%-d %b")}"
+      "#{l(first, format: "%-d %b")} – #{l(last, format: "%-d %b")}"
     end
   end
 end
