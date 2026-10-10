@@ -35,10 +35,10 @@ RSpec.describe "Sessions", type: :request do
       expect(response.body).to include("Try another email address or password.")
     end
 
-    it "shows the error as a toast that stays until dismissed" do
+    it "shows the error as an inline alert" do
       sign_in(user, password: "wrong-password")
 
-      assert_select "#toasts .toast.text-bg-danger[role=alert][data-bs-autohide=false]",
+      assert_select ".auth-card .alert.alert-danger[role=alert]",
         text: /Try another email address or password\./
     end
 
@@ -70,6 +70,23 @@ RSpec.describe "Sessions", type: :request do
 
       expect(response).to redirect_to(new_session_path)
       expect(user.sessions.count).to eq(0)
+    end
+
+    it "signs out without Turbo so the notice survives the switch to the auth layout" do
+      sign_in(user)
+
+      get root_path
+
+      assert_select "form[action=?][data-turbo=false]", session_path
+    end
+
+    it "shows a signed-out notice" do
+      sign_in(user)
+
+      delete session_path
+      follow_redirect!
+
+      assert_select ".auth-card .alert.alert-primary[role=status]", text: /You've signed out\./
     end
   end
 end

@@ -1,0 +1,5 @@
+- flash.each do |type, message|
+  - if type.to_s == "notice"
+    .alert.alert-primary{ role: "status" }= message
+  - else
+    .alert.alert-danger{ role: "alert" }= message

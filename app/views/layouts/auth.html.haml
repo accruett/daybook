@@ -21,7 +21,6 @@
     = stylesheet_link_tag :app, "data-turbo-track": "reload"
     = javascript_importmap_tags
   %body
-    = render "shared/flash"
     .auth-shell
       %aside.auth-panel
         .auth-panel-inner
@@ -37,5 +36,6 @@
               Daybook
           %main.auth-content
             .auth-card
+              = render "layouts/auth/flash"
               = yield
           %footer.auth-footer © #{Date.current.year} Daybook

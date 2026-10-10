@@ -5,12 +5,12 @@ module Trackers
 
     def create
       Trackers::Subscribe.call(user: Current.user, tracker: @tracker)
-      redirect_to trackers_path
+      redirect_to trackers_path, notice: "#{@tracker.name} is on."
     end
 
     def destroy
       Trackers::Unsubscribe.call(user: Current.user, tracker: @tracker)
-      redirect_to trackers_path
+      redirect_to trackers_path, notice: "#{@tracker.name} is off. Your entries are kept."
     end
 
     private

@@ -83,15 +83,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   left via `render "shared/back_link", path:, label:` and the title block on the right in
   `.page-head-title`. Use this partial for every back link; don't hand-roll one.
 - Failed form submits render with `status: :unprocessable_entity`.
-- Flash shows as Bootstrap toasts, rendered only by the layouts via `shared/flash` (a
-  `#toasts` container aligned to `.container`; `placement:` is fixed-top in `auth` and
-  `toast-container-sticky` just below the navbar in `application`, so it never covers the nav).
-  Each toast is `shared/_toast` (`type:`, `message:`; colour from `toast_class`), rendered
-  already `.show` so it's visible without JS, and driven by `toast_controller.js` (removed from
-  the DOM when hidden, `data-turbo-temporary` so Back doesn't replay it). Notices are
-  `role="status"` and auto-hide after 3s; `alert`/`error` are `role="alert"` and stay until
-  dismissed. To show one without a reload:
-  `turbo_stream.append("toasts", partial: "shared/toast", locals: { type:, message: })`.
+- Flash in the `auth` layout is plain inline Bootstrap alerts at the top of the auth card
+  (`layouts/auth/_flash`): notice is `alert-primary` `role="status"`, anything else
+  `alert-danger` `role="alert"`. No toasts on signed-out pages.
+- Flash in the `application` layout shows as Bootstrap toasts via `shared/flash` (a `#toasts`
+  container aligned to `.container`, `toast-container-sticky` just below the navbar so it never
+  covers the nav). Each toast is `shared/_toast` (`type:`, `message:`; colour from
+  `toast_class`), rendered hidden (`.fade`, no `.show`; pre-showing it makes Bootstrap's `show()`
+  blink it) and faded in by `toast_controller.js` once it sits in `#toasts`; it removes itself
+  from the DOM once hidden. Notices are `role="status"` and auto-hide after 3s;
+  `alert`/`error` are `role="alert"` and stay until dismissed.
+- Toasts stack and outlive page changes: `#toasts` is `data-turbo-permanent`, so Turbo keeps the
+  live container (timers running) through navigation, refresh, morph and Back, and cached copies
+  never replay. The flash renders into a hidden `#flash` holder next to it, and
+  `flash_controller.js` moves each new toast into `#toasts` on the next animation frame (Turbo
+  puts the permanent `#toasts` back only after Stimulus has connected the new body). Don't mark
+  toasts `data-turbo-temporary` (Turbo removes those from the live page before caching).
+- Every successful web action that changes the user's data sets a `notice`: `redirect_to …,
+  notice:` normally; a turbo_stream response (the entry modal) instead appends the toast itself,
+  `turbo_stream.append("toasts", partial: "shared/toast", locals: { type:, message: })`, so it
+  doesn't depend on which request reads the flash next.
+- A redirect that crosses layouts (e.g. sign-out) triggers Turbo's full reload, which loses the
+  flash; submit those forms without Turbo (`form: { data: { turbo: false } }`).
 - Mark invalid fields with the `field_class(record, attr)` / `field_error(record, attr)` helpers (Bootstrap `is-invalid` + `invalid-feedback`); Rails' `field_with_errors` wrapper is disabled in `config/initializers/field_error_proc.rb`.
 - Two layouts: `application` (signed-in app, navbar) and `auth` (sign-in/up and password pages, split with the brand panel on the left). Each keeps its **own full `<head>` on purpose** — don't extract a shared head partial; they must be changeable independently.
 - Each layout has a `daybook-layout` meta with `data-turbo-track="reload"` and a different value, so Turbo does a full load when crossing layouts (the `<html>` theme attribute would otherwise carry over). Keep it when adding layouts.

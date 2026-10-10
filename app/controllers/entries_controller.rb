@@ -14,7 +14,7 @@ class EntriesController < ApplicationController
       data: data_params, note: entry_params[:note])
 
     if @entry.persisted?
-      refresh_page
+      refresh_page notice: "#{@subscription.tracker.name} logged."
     else
       render :new, status: :unprocessable_entity
     end
@@ -27,7 +27,7 @@ class EntriesController < ApplicationController
     Entries::Update.call(entry: @entry, data: data_params, note: entry_params[:note])
 
     if @entry.errors.none?
-      refresh_page
+      refresh_page notice: "Entry updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -70,10 +70,16 @@ class EntriesController < ApplicationController
       hash_param(entry_input[:data]).permit(*permitted).to_h
     end
 
-    def refresh_page
+    def refresh_page(notice:)
       respond_to do |format|
-        format.turbo_stream { render turbo_stream: turbo_stream.refresh(request_id: nil) }
-        format.html { redirect_to root_path }
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.append("toasts", partial: "shared/toast",
+              locals: { type: :notice, message: notice }),
+            turbo_stream.refresh(request_id: nil)
+          ]
+        end
+        format.html { redirect_to root_path, notice: }
       end
     end
 end

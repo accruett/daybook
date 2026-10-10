@@ -66,6 +66,13 @@ RSpec.describe "Entries", type: :request do
       )
     end
 
+    it "appends a notice toast before refreshing the page" do
+      post entries_path, params: entry_params, headers: turbo_stream
+
+      assert_select "turbo-stream[action=append][target=toasts] .toast[role=status]",
+        text: /Coding logged\./
+    end
+
     it "responds 422 rather than failing on malformed params" do
       post entries_path, params: { tracker_id: tracker.id, entry: "foo" }
       expect(response).to have_http_status(:unprocessable_entity)
@@ -123,6 +130,13 @@ RSpec.describe "Entries", type: :request do
 
       expect(response.body).to include('action="refresh"')
       expect(entry.reload).to have_attributes(data: { "duration" => 120 }, note: "New")
+    end
+
+    it "appends a notice toast before refreshing the page" do
+      patch entry_path(entry), params: entry_params, headers: turbo_stream
+
+      assert_select "turbo-stream[action=append][target=toasts] .toast[role=status]",
+        text: /Entry updated\./
     end
 
     it "re-renders the form with errors when invalid" do

@@ -42,8 +42,8 @@
           .d-flex.align-items-center.gap-3
             %span.text-body-secondary.small.d-none.d-sm-inline= Current.user.name
             = button_to "Sign out", session_path, method: :delete,
-              class: "btn btn-outline-secondary btn-sm"
-    = render "shared/flash", placement: "toast-container-sticky"
+              class: "btn btn-outline-secondary btn-sm", form: { data: { turbo: false } }
+    = render "shared/flash"
     %main.container.py-5
       = yield
     - if authenticated?
