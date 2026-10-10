@@ -36,11 +36,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   trackers on/off together (`user.finance_on?`). There is no per-tracker switch for them — the
   Trackers page and `Trackers::SubscriptionsController` handle habits only.
 - `Finance::Month.call` is the read model for the Finance page and returns a plain Hash:
-  `date`, `current`, `entries` (`user.entries.finance`, including switched-off trackers),
-  `left_over`, and `trackers` keyed by tracker key, each with `entries`, `total`,
-  `breakdown_by` and `breakdown` (`[label, amount]` pairs, largest first). It groups the entries
-  once; views only read the hash. Which field each tracker breaks down by is
-  `Finance::Month::BREAKDOWN_FIELDS`. Future months clamp to the current one.
+  `date`, `current`, `income`, `expense`, `investment` (each `{ entries:, total: }`, from
+  `user.entries.finance`, including switched-off trackers) and `left_over`. Future months clamp
+  to the current one.
 - `TrackerSubscription` is a user switching a tracker on. Switching off sets `active: false` —
   never delete the row. Go through `Trackers::Subscribe` / `Trackers::Unsubscribe`; re-subscribing
   resets `started_on` to today so the days it was off don't count as missed.
@@ -125,8 +123,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Web auth is Rails 8 built-in authentication (`Authentication` concern, `Current`, `Session`; signed `session_id` cookie), not Devise.
 - Models carry annotaterb schema comments; run `bundle exec annotaterb models` after migrations.
 
+## Code style
+
+Write the plainest Rails code that works; every line must be easy to follow on first read.
+
+- Read models and services return plain Hashes (see `Finance::Month`, `Trackers::Week`) — no
+  `Data.define`/`Struct` value objects or small query-method wrappers around the data.
+- Use associations and scopes (`user.entries.finance`) over manual joins.
+- Use plain multi-line `if`/`elsif`; no `if … then` one-liner chains or stacked endless methods.
+- No memoization, lookup hashes, or guards for cases that can't happen. If a guard or
+  transaction is needed, say why in the plan.
+- No code comments in new code; name things so they don't need one.
+- A service growing past ~40 lines is a signal to stop and check with the user.
+
 ## Workflow
 
+- Plan before coding: for a new service, read model or feature, first post a short plan — the
+  files to change, any return value written out as a literal Hash, and what's left out — and
+  wait for approval. Then, before handing over, re-read the diff and simplify anything that
+  would need explaining.
 - For every change, add or update specs and run `bundle exec rspec` (plus `bin/rubocop`) before calling it done.
 - Leave branching, commits and PRs to the user — don't create branches, commit, or open PRs unless explicitly asked.
 - After finishing a major task (new feature, domain model, architectural decision, new convention
