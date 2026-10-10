@@ -35,6 +35,13 @@ RSpec.describe "Sessions", type: :request do
       expect(response.body).to include("Try another email address or password.")
     end
 
+    it "shows the error as a toast that stays until dismissed" do
+      sign_in(user, password: "wrong-password")
+
+      assert_select "#toasts .toast.text-bg-danger[role=alert][data-bs-autohide=false]",
+        text: /Try another email address or password\./
+    end
+
     it "refuses an unconfirmed user and offers to resend the confirmation" do
       unconfirmed = create(:user, :unconfirmed)
 

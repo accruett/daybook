@@ -1,3 +1,5 @@
-- flash.each do |type, message|
-  .alert{ class: flash_class(type), role: "alert" }
-    = message
+-# locals: (placement: "position-fixed top-0 start-0")
+.toast-container.w-100.pt-3{ class: placement }
+  .container.d-flex.flex-column.align-items-end.gap-2#toasts
+    - flash.each do |type, message|
+      = render "shared/toast", type:, message:

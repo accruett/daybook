@@ -25,6 +25,8 @@
   --db-accent: #2f4bdb;
   --db-accent-hover: #2439b0;
   --db-accent-rgb: 47, 75, 219;
+  --db-danger: #b83b4b;
+  --db-danger-rgb: 184, 59, 75;
   --db-link: #2f4bdb;
   --db-link-hover: #1f35a8;
   --db-panel: #14161c;
@@ -64,6 +66,10 @@
   --bs-link-hover-color: var(--db-link-hover);
   --bs-link-hover-color-rgb: 31, 53, 168;
   --bs-focus-ring-color: rgba(var(--db-accent-rgb), 0.2);
+  --bs-primary: var(--db-accent);
+  --bs-primary-rgb: var(--db-accent-rgb);
+  --bs-danger: var(--db-danger);
+  --bs-danger-rgb: var(--db-danger-rgb);
 }
 
 [data-bs-theme="dark"] {
@@ -75,6 +81,8 @@
   --db-accent: #4a63e8;
   --db-accent-hover: #5d74f0;
   --db-accent-rgb: 74, 99, 232;
+  --db-danger: #c94a5a;
+  --db-danger-rgb: 201, 74, 90;
   --db-link: #a3b3ff;
   --db-link-hover: #c3ceff;
   --db-panel: #211e18;
@@ -114,6 +122,10 @@
   --bs-link-hover-color: var(--db-link-hover);
   --bs-link-hover-color-rgb: 195, 206, 255;
   --bs-focus-ring-color: rgba(var(--db-accent-rgb), 0.3);
+  --bs-primary: var(--db-accent);
+  --bs-primary-rgb: var(--db-accent-rgb);
+  --bs-danger: var(--db-danger);
+  --bs-danger-rgb: var(--db-danger-rgb);
 }
 
 /* Components */
@@ -203,6 +215,12 @@
 
 .app-nav {
   border-bottom: 1px solid var(--db-line);
+}
+
+.toast-container-sticky {
+  position: sticky;
+  top: 0;
+  height: 0;
 }
 
 .page-title {

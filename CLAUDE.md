@@ -82,6 +82,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   left via `render "shared/back_link", path:, label:` and the title block on the right in
   `.page-head-title`. Use this partial for every back link; don't hand-roll one.
 - Failed form submits render with `status: :unprocessable_entity`.
+- Flash shows as Bootstrap toasts, rendered only by the layouts via `shared/flash` (a
+  `#toasts` container aligned to `.container`; `placement:` is fixed-top in `auth` and
+  `toast-container-sticky` just below the navbar in `application`, so it never covers the nav).
+  Each toast is `shared/_toast` (`type:`, `message:`; colour from `toast_class`), rendered
+  already `.show` so it's visible without JS, and driven by `toast_controller.js` (removed from
+  the DOM when hidden, `data-turbo-temporary` so Back doesn't replay it). Notices are
+  `role="status"` and auto-hide after 3s; `alert`/`error` are `role="alert"` and stay until
+  dismissed. To show one without a reload:
+  `turbo_stream.append("toasts", partial: "shared/toast", locals: { type:, message: })`.
 - Mark invalid fields with the `field_class(record, attr)` / `field_error(record, attr)` helpers (Bootstrap `is-invalid` + `invalid-feedback`); Rails' `field_with_errors` wrapper is disabled in `config/initializers/field_error_proc.rb`.
 - Two layouts: `application` (signed-in app, navbar) and `auth` (sign-in/up and password pages, split with the brand panel on the left). Each keeps its **own full `<head>` on purpose** — don't extract a shared head partial; they must be changeable independently.
 - Each layout has a `daybook-layout` meta with `data-turbo-track="reload"` and a different value, so Turbo does a full load when crossing layouts (the `<html>` theme attribute would otherwise carry over). Keep it when adding layouts.
@@ -89,7 +98,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Styling & theme
 
 - Look is "Ink": warm paper background, near-black ink, blue accent, Manrope font (vendored in `vendor/assets/stylesheets/fonts`, loaded via `@font-face` in `application.css`).
-- All colours are `--db-*` tokens in `app/assets/stylesheets/application.css`, mapped onto Bootstrap's `--bs-*` vars. Prefer Bootstrap utilities and these tokens over new hard-coded colours.
+- All colours are `--db-*` tokens in `app/assets/stylesheets/application.css`, mapped onto Bootstrap's `--bs-*` vars (including `--bs-primary`/`--bs-danger` and their
+  `-rgb`, so `text-bg-*` and `text-danger` use Ink colours). Prefer Bootstrap utilities and these tokens over new hard-coded colours.
 - Light/dark: the `application` layout follows the OS via an inline head script that sets `data-bs-theme` (Bootstrap 5.3 dark mode). The `auth` layout is always light (`data-bs-theme="light"`, `color-scheme: light`).
 - Every Bootstrap var overridden in the light token block must also be overridden in the `[data-bs-theme="dark"]` block — the light block also matches `:root`, so a missing dark override silently leaks light values into dark mode.
 

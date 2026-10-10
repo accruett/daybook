@@ -15,6 +15,14 @@ RSpec.describe "Finance activation", type: :request do
     expect(user).to be_finance_on
   end
 
+  it "shows the notice as a toast" do
+    post finance_activation_path
+    follow_redirect!
+
+    assert_select "#toasts .toast.text-bg-primary[role=status][data-bs-autohide=true]",
+      text: /Finance is on\./
+  end
+
   it "turns finance off" do
     Finance::Enable.call(user: user)
 

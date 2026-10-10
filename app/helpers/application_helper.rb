@@ -1,12 +1,10 @@
 module ApplicationHelper
-  FLASH_CLASSES = {
-    "notice" => "alert-success", "success" => "alert-success",
-    "alert" => "alert-danger", "error" => "alert-danger",
-    "warning" => "alert-warning"
+  TOAST_CLASSES = {
+    "notice" => "text-bg-primary", "alert" => "text-bg-danger", "error" => "text-bg-danger"
   }.freeze
 
-  def flash_class(type)
-    FLASH_CLASSES.fetch(type.to_s, "alert-info")
+  def toast_class(type)
+    TOAST_CLASSES.fetch(type.to_s, "text-bg-secondary")
   end
 
   def field_class(record, attribute)

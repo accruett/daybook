@@ -43,8 +43,8 @@
             %span.text-body-secondary.small.d-none.d-sm-inline= Current.user.name
             = button_to "Sign out", session_path, method: :delete,
               class: "btn btn-outline-secondary btn-sm"
+    = render "shared/flash", placement: "toast-container-sticky"
     %main.container.py-5
-      = render "shared/flash"
       = yield
     - if authenticated?
       %nav.app-tabbar.d-sm-none{ "aria-label": "Main" }
