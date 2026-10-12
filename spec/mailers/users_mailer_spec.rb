@@ -7,6 +7,7 @@ RSpec.describe UsersMailer, type: :mailer do
 
     it "is addressed to the user" do
       expect(mail.to).to eq([ user.email_address ])
+      expect(mail.from).to eq([ "no-reply@accruett.com" ])
       expect(mail.subject).to eq("Confirm your email for Daybook")
     end
 

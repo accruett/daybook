@@ -117,6 +117,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Light/dark: the `application` layout follows the OS via an inline head script that sets `data-bs-theme` (Bootstrap 5.3 dark mode). The `auth` layout is always light (`data-bs-theme="light"`, `color-scheme: light`).
 - Every Bootstrap var overridden in the light token block must also be overridden in the `[data-bs-theme="dark"]` block — the light block also matches `:root`, so a missing dark override silently leaks light values into dark mode.
 
+## Email
+
+- Production sends through AWS SES SMTP (`ap-south-1`, Mumbai) — plain Action Mailer `:smtp`, no
+  AWS gem. SMTP credentials live in Rails credentials under `ses.smtp_username` /
+  `ses.smtp_password`: SES "IAM SMTP credentials" (username starts `AKIA`), not IAM access
+  keys and not "Mail Manager SMTP" credentials (`inp…`), which the standard endpoint rejects.
+- Mail is from `Daybook <no-reply@accruett.com>` (`ApplicationMailer`); `accruett.com` is
+  verified in SES as a domain identity with DKIM, so any `@accruett.com` sender works. Development uses `letter_opener`, tests `:test`.
+- Always send with `deliver_later`. Bounce/complaint handling (SNS) isn't set up yet.
+
 ## API (mobile)
 
 - Routes under `namespace :api { namespace :v1 }` → `/api/v1/...`; controllers in `app/controllers/api/v1/`, module `Api::V1`.
