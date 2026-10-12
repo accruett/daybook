@@ -127,6 +127,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   verified in SES as a domain identity with DKIM, so any `@accruett.com` sender works. Development uses `letter_opener`, tests `:test`.
 - Always send with `deliver_later`. Bounce/complaint handling (SNS) isn't set up yet.
 
+## Deployment
+
+- Kamal to one EC2 box (Ubuntu, `ssh` user `ubuntu`) at `https://daybook.accruett.com`. The image
+  is built locally from the git `HEAD` (commit before deploying) and pushed over SSH via Kamal's
+  local registry (`localhost:5555`); no external registry. `kamal-proxy` handles SSL.
+- Postgres is the `daybook-db` accessory (`postgres:17`) on the same box; the app's database is
+  `daybook_app_production`. `daybook_production` in that container belongs to the retired
+  portfolio app — leave it alone.
+- `config/credentials.yml.enc` is committed and baked into the image; only `config/master.key` is
+  secret, sent as `RAILS_MASTER_KEY` by `.kamal/secrets`. Export `DAYBOOK_DATABASE_PASSWORD`
+  (the password Postgres was first initialised with) before running Kamal;
+  `.kamal/hooks/pre-connect` stops Kamal if it's empty.
+- `bin/docker-entrypoint` runs `db:prepare` then `db:seed` on boot, so tracker catalogue changes go
+  live with the deploy. Don't run SSH or `kamal` commands against the server yourself — hand them
+  to the user.
+
 ## API (mobile)
 
 - Routes under `namespace :api { namespace :v1 }` → `/api/v1/...`; controllers in `app/controllers/api/v1/`, module `Api::V1`.

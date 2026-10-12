@@ -1,0 +1,6 @@
+#!/bin/sh
+
+if [ -z "$DAYBOOK_DATABASE_PASSWORD" ]; then
+  echo "DAYBOOK_DATABASE_PASSWORD is empty; export it before running kamal." >&2
+  exit 1
+fi

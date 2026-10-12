@@ -24,7 +24,7 @@ test:
 production:
   primary: &primary_production
     <<: *default
-    database: daybook_production
+    database: daybook_app_production
     host: <%= ENV.fetch("DB_HOST") { "localhost" } %>
     username: daybook
     password: <%= ENV["DAYBOOK_DATABASE_PASSWORD"] %>
