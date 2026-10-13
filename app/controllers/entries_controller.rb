@@ -1,6 +1,7 @@
 class EntriesController < ApplicationController
   before_action :set_subscription, only: %i[ new create ]
   before_action :set_entry, only: %i[ edit update ]
+  helper_method :finance_trackers
 
   def new
     logged_on = date_param || Date.current
@@ -34,9 +35,13 @@ class EntriesController < ApplicationController
   end
 
   private
+    def finance_trackers
+      Tracker.built_in.finance.ordered
+    end
+
     def set_subscription
       @subscription = Current.user.tracker_subscriptions.active
-        .joins(:tracker).merge(Tracker.habit).find_by!(tracker_id: params[:tracker_id])
+        .find_by!(tracker_id: params[:tracker_id])
     end
 
     def set_entry

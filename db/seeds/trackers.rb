@@ -47,7 +47,8 @@ finance = [
     fields: [
       { key: "amount", label: "Amount", type: "money", required: true },
       { key: "source", label: "Source", type: "choice", required: true,
-        options: %w[ Salary Freelance Interest Dividend Gift Other ] },
+        options: [ "Salary", "Freelance", "Interest", "Dividend", "Gift", "Bonus",
+                   "Rent received", "Refund/Cashback", "Other" ] },
       { key: "from", label: "From", type: "text" }
     ]
   },
@@ -57,8 +58,10 @@ finance = [
     fields: [
       { key: "amount", label: "Amount", type: "money", required: true },
       { key: "category", label: "Category", type: "choice", required: true,
-        options: %w[ Food Groceries Transport Rent Utilities EMI Insurance Subscriptions
-                     Shopping Health Entertainment Education Travel Other ] },
+        options: [ "Food", "Groceries", "Transport", "Rent", "Utilities", "EMI", "Insurance",
+                   "Subscriptions", "Shopping", "Health", "Entertainment", "Education", "Travel",
+                   "Tax", "Lent to someone", "Household help", "Personal care", "Gifts given",
+                   "Other" ] },
       { key: "payment_method", label: "Paid via", type: "choice",
         options: [ "UPI", "Credit card", "Debit card", "Cash", "Net banking" ] },
       { key: "merchant", label: "Where", type: "text" }
@@ -70,7 +73,8 @@ finance = [
     fields: [
       { key: "amount", label: "Amount", type: "money", required: true },
       { key: "instrument", label: "Into", type: "choice", required: true,
-        options: [ "Mutual fund", "Stocks", "FD", "PPF", "NPS", "Gold", "Other" ] },
+        options: [ "Mutual fund", "Stocks", "FD", "PPF", "NPS", "Gold", "RD", "EPF/VPF", "Bonds",
+                   "Crypto", "Real estate", "Other" ] },
       { key: "goal", label: "Goal", type: "text" }
     ]
   }

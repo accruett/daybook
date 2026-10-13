@@ -38,7 +38,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `Finance::Month.call` is the read model for the Finance page and returns a plain Hash:
   `date`, `current`, `income`, `expense`, `investment` (each `{ entries:, total: }`, from
   `user.entries.finance`, including switched-off trackers) and `left_over`. Future months clamp
-  to the current one.
+  to the current one. "Add entry" in the page head and the `+` beside each tab's name open
+  the entry modal for that tab's tracker, defaulting to today in the current month or the last
+  day of an earlier one (`finance_entry_date`).
+- Finance stays at exactly three trackers, matching the left-over formula
+  (income − spent − invested). New needs become new choice options, not new trackers; transfers,
+  loans taken and investment redemptions are deliberately out of scope.
 - `TrackerSubscription` is a user switching a tracker on. Switching off sets `active: false` —
   never delete the row. Go through `Trackers::Subscribe` / `Trackers::Unsubscribe`; re-subscribing
   resets `started_on` to today so the days it was off don't count as missed.
@@ -55,9 +60,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   tracker; reach them via `entry.user` / `entry.tracker` and `user.entries` (has_many through).
   Many entries per tracker per day are allowed.
 - `logged_on` is the day it counts for; a day is loggable only when
-  `subscription.loggable_on?(date)` (active, `started_on..Date.current`). That rule and
-  "habit trackers only" are checked on create, not on edit. Finance trackers can't be logged yet;
-  when they are, they may be back-dated to any past date (ignore `started_on`).
+  `subscription.loggable_on?(date)`: active, and `started_on..Date.current` for habits or any
+  day up to today for finance (back-dating ignores `started_on`). Checked on create, not on edit.
 - `data` jsonb holds values under each tracker field `key`, in canonical form: duration =
   integer minutes, time = `"HH:MM"`, datetime = ISO8601 with offset, number = numeric,
   money = numeric above 0 with at most 2 decimals, text ≤ 500 chars, choice = one of `options`. `EntryDataValidator` enforces it; errors land on
@@ -74,10 +78,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Hotwire minimal: Turbo Drive default. Add Frames/Streams/Stimulus only when asked.
 - Main nav is Today · Finance · Trackers (`shared/_nav_links`), shown in the navbar from `sm` up
   and as a fixed bottom tab bar (`.app-tabbar`) on phones. Finance always shows, even when off.
-- Entry modal (the one exception so far): the dashboard has a Bootstrap `#entry-modal` around
-  `turbo_frame_tag "entry_modal"`; links target that frame and `entry_modal_controller.js` shows
-  the modal on frame load. On success `EntriesController` answers with
-  `turbo_stream.refresh(request_id: nil)` (a refresh carrying the page's own request id is ignored
+- Entry modal (the one exception so far): the dashboard and Finance page render
+  `shared/entry_modal`, a Bootstrap `#entry-modal` around `turbo_frame_tag "entry_modal"`
+  (pages using it also set `turbo_refreshes_with(method: :replace, scroll: :preserve)`). New
+  finance entries get an "Add entry" title, an Income/Expense/Investment switch (links that
+  reload the frame with that tracker, keeping the date) and a date input; habits keep the date
+  fixed. Links target that frame and `entry_modal_controller.js` shows the modal on frame load.
+  On success `EntriesController` answers with `turbo_stream.refresh(request_id: nil)` (a refresh carrying the page's own request id is ignored
   by Turbo). Vendored Bootstrap is a UMD build: use `window.bootstrap`, not ES imports.
 - Page header for top-level pages (Trackers, Finance): `.page-head` with the back link on the
   left via `render "shared/back_link", path:, label:` and the title block on the right in

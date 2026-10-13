@@ -14,9 +14,4 @@
     .col-lg-5
       = render "dashboard/week", week: @week
 
-  .modal.fade#entry-modal{ tabindex: "-1", "aria-labelledby": "entry-modal-title",
-    "aria-hidden": "true", data: { controller: "entry-modal" } }
-    .modal-dialog.modal-dialog-centered
-      .modal-content
-        = turbo_frame_tag "entry_modal",
-          data: { entry_modal_target: "frame", action: "turbo:frame-load->entry-modal#open" }
+  = render "shared/entry_modal"

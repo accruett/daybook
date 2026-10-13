@@ -54,7 +54,8 @@
   --db-tint-teal-bg: #dcefef;
 
   color-scheme: light;
-  --bs-body-font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-font-family:
+    "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --bs-body-bg: var(--db-paper);
   --bs-body-bg-rgb: 245, 241, 234;
   --bs-body-color: var(--db-ink);
@@ -110,7 +111,8 @@
   --db-tint-teal-bg: #183133;
 
   color-scheme: dark;
-  --bs-body-font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-font-family:
+    "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --bs-body-bg: var(--db-paper);
   --bs-body-bg-rgb: 22, 20, 15;
   --bs-body-color: var(--db-ink);
@@ -265,12 +267,30 @@
   font-size: 1.05rem;
 }
 
-.tint-green { --tint: var(--db-tint-green); --tint-bg: var(--db-tint-green-bg); }
-.tint-blue { --tint: var(--db-tint-blue); --tint-bg: var(--db-tint-blue-bg); }
-.tint-violet { --tint: var(--db-tint-violet); --tint-bg: var(--db-tint-violet-bg); }
-.tint-orange { --tint: var(--db-tint-orange); --tint-bg: var(--db-tint-orange-bg); }
-.tint-red { --tint: var(--db-tint-red); --tint-bg: var(--db-tint-red-bg); }
-.tint-teal { --tint: var(--db-tint-teal); --tint-bg: var(--db-tint-teal-bg); }
+.tint-green {
+  --tint: var(--db-tint-green);
+  --tint-bg: var(--db-tint-green-bg);
+}
+.tint-blue {
+  --tint: var(--db-tint-blue);
+  --tint-bg: var(--db-tint-blue-bg);
+}
+.tint-violet {
+  --tint: var(--db-tint-violet);
+  --tint-bg: var(--db-tint-violet-bg);
+}
+.tint-orange {
+  --tint: var(--db-tint-orange);
+  --tint-bg: var(--db-tint-orange-bg);
+}
+.tint-red {
+  --tint: var(--db-tint-red);
+  --tint-bg: var(--db-tint-red-bg);
+}
+.tint-teal {
+  --tint: var(--db-tint-teal);
+  --tint-bg: var(--db-tint-teal-bg);
+}
 
 .page-head {
   display: flex;
@@ -342,7 +362,9 @@
   border: 1px solid var(--db-line);
   border-radius: 999px;
   background: var(--db-surface-2);
-  transition: background-color 0.15s, border-color 0.15s;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
 }
 
 .tracker-switch-knob {
@@ -354,7 +376,9 @@
   border-radius: 50%;
   background: var(--db-muted);
   transform: translateY(-50%);
-  transition: left 0.15s, background-color 0.15s;
+  transition:
+    left 0.15s,
+    background-color 0.15s;
 }
 
 .tracker-switch[aria-checked="true"] {
@@ -803,38 +827,138 @@
   vertical-align: -1px;
 }
 
-.finance-summary .is-spent { background: var(--db-tint-orange); }
-.finance-summary .is-invested { background: var(--db-tint-teal); }
-.finance-summary .is-left { background: var(--db-highlight); }
+.finance-summary .is-spent {
+  background: var(--db-tint-orange);
+}
+.finance-summary .is-invested {
+  background: var(--db-tint-teal);
+}
+.finance-summary .is-left {
+  background: var(--db-highlight);
+}
+
+.finance-month {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border: 1px solid var(--db-line);
+  border-radius: 999px;
+  background: var(--db-surface);
+}
+
+.finance-month-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--db-muted);
+  text-decoration: none;
+}
+
+.finance-month-step:hover {
+  background: var(--db-surface-2);
+  color: var(--db-ink);
+}
+
+.finance-month-step.is-disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.finance-month-name {
+  min-width: 8.5rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.entry-type-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--db-line);
+  border-radius: 0.75rem;
+  background: var(--db-paper);
+}
+
+.entry-type {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.25rem;
+  border-radius: 0.55rem;
+  color: var(--db-muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.entry-type:hover {
+  color: var(--db-ink);
+}
+
+.entry-type[aria-current="page"] {
+  background: var(--db-surface);
+  color: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--db-line);
+}
 
 .finance-tabs {
   display: flex;
   gap: 0.25rem;
   overflow-x: auto;
   overflow-y: hidden;
-  border-bottom: 1px solid var(--db-line);
+  box-shadow: inset 0 -1px 0 var(--db-line);
   scrollbar-width: none;
 }
 
 .finance-tab {
   display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding-right: 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem 0.6rem 0 0;
+}
+
+.finance-tab.is-current {
+  border-color: var(--db-line);
+  border-bottom-color: var(--db-paper);
+}
+
+.finance-tab-add {
+  margin: 0.1rem 0 0 0.45rem;
+}
+
+.finance-tab-add.is-income {
+  color: var(--db-tint-blue);
+}
+.finance-tab-add.is-expense {
+  color: var(--db-tint-red);
+}
+.finance-tab-add.is-investment {
+  color: var(--db-tint-green);
+}
+
+.finance-tab-link {
+  display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  margin-bottom: -1px;
-  padding: 0.6rem 0.8rem;
-  border-bottom: 2px solid transparent;
+  padding: 0.6rem 0.45rem 0.6rem 0;
   color: var(--db-muted);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.finance-tab:hover {
-  color: var(--db-ink);
-}
-
-.finance-tab[aria-current="page"] {
-  border-bottom-color: var(--db-accent);
+.finance-tab-link:hover,
+.finance-tab-link[aria-current="page"] {
   color: var(--db-ink);
 }
 

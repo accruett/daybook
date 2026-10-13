@@ -45,7 +45,6 @@ class Entry < ApplicationRecord
   def loggable
     return if tracker_subscription.nil? || logged_on.nil?
 
-    errors.add(:tracker_subscription, "isn't a habit") unless tracker.habit?
     unless tracker_subscription.loggable_on?(logged_on)
       errors.add(:logged_on, "isn't a day you can log")
     end

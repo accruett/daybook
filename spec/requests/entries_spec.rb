@@ -26,6 +26,7 @@ RSpec.describe "Entries", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('turbo-frame id="entry_modal"', "Coding",
         "Thursday, 8 October", 'name="entry[data][duration][hours]"')
+      assert_select ".entry-type-switch", count: 0
     end
 
     it "renders the form for an earlier day" do
@@ -42,13 +43,9 @@ RSpec.describe "Entries", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
-    it "is not found for a tracker that's switched off or a money tracker" do
+    it "is not found for a tracker that's switched off" do
       subscription.update!(active: false)
       get new_entry_path(tracker_id: tracker.id)
-      expect(response).to have_http_status(:not_found)
-
-      money = create(:tracker_subscription, user: user, tracker: create(:tracker, :finance))
-      get new_entry_path(tracker_id: money.tracker_id)
       expect(response).to have_http_status(:not_found)
     end
   end
@@ -107,6 +104,70 @@ RSpec.describe "Entries", type: :request do
       other = create(:tracker_subscription, started_on: Date.new(2026, 10, 1))
 
       post entries_path, params: entry_params.merge(tracker_id: other.tracker_id)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "finance" do
+    let(:expense) do
+      create(:tracker, :finance, key: "expense", name: "Expense", fields: [
+        { key: "amount", label: "Amount", type: "money", required: true },
+        { key: "category", label: "Category", type: "choice", required: true,
+          options: %w[ Food Rent ] }
+      ])
+    end
+    let!(:money) { create(:tracker_subscription, user: user, tracker: expense) }
+
+    def expense_params(logged_on: "2026-09-30", amount: "250")
+      { tracker_id: expense.id,
+        entry: { logged_on:, data: { amount:, category: "Food" } } }
+    end
+
+    it "renders the form with a date picker and a rupee amount" do
+      get new_entry_path(tracker_id: expense.id, date: "2026-09-30")
+
+      expect(response).to have_http_status(:ok)
+      assert_select "input[type=date][name='entry[logged_on]'][value='2026-09-30']"
+      assert_select ".input-group-text", text: "₹"
+      assert_select "input[type=number][name='entry[data][amount]']"
+    end
+
+    it "switches between finance types, keeping the date" do
+      income = create(:tracker, :finance, key: "income", name: "Income", position: 0)
+      create(:tracker_subscription, user: user, tracker: income)
+
+      get new_entry_path(tracker_id: expense.id, date: "2026-09-30")
+
+      assert_select "#entry-modal-title", text: "Add entry"
+      assert_select ".entry-type-switch a[aria-current=page]", text: /Expense/
+      assert_select ".entry-type-switch a[href=?]",
+        new_entry_path(tracker_id: income.id, date: "2026-09-30"), text: /Income/
+    end
+
+    it "logs an entry on a day before finance was switched on" do
+      expect { post entries_path, params: expense_params, headers: turbo_stream }
+        .to change(money.entries, :count).by(1)
+
+      expect(money.entries.last).to have_attributes(
+        logged_on: Date.new(2026, 9, 30), data: { "amount" => 250, "category" => "Food" }
+      )
+      assert_select "turbo-stream[action=append][target=toasts] .toast[role=status]",
+        text: /Expense logged\./
+    end
+
+    it "rejects a future day on the date field" do
+      post entries_path, params: expense_params(logged_on: "2026-10-09"), headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      assert_select "input[type=date].is-invalid"
+      assert_select ".invalid-feedback", text: /isn't a day you can log/
+    end
+
+    it "is not found when finance is off" do
+      money.update!(active: false)
+
+      get new_entry_path(tracker_id: expense.id)
 
       expect(response).to have_http_status(:not_found)
     end

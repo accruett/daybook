@@ -1,20 +1,38 @@
 = turbo_frame_tag "entry_modal" do
   = form_with model: entry do |form|
+    - new_finance_entry = entry.new_record? && tracker.finance?
     - if entry.new_record?
       = hidden_field_tag :tracker_id, tracker.id
-      = form.hidden_field :logged_on
+      - unless new_finance_entry
+        = form.hidden_field :logged_on
     .modal-header
       %h2.modal-title.h5.d-flex.align-items-center.gap-3#entry-modal-title
-        = tracker_icon(tracker)
-        %span
-          = tracker.name
-          - if entry.logged_on
-            %small.d-block.fw-medium.text-body-secondary
-              = l(entry.logged_on, format: "%A, %-d %B")
+        - if new_finance_entry
+          Add entry
+        - else
+          = tracker_icon(tracker)
+          %span
+            = tracker.name
+            - if entry.logged_on
+              %small.d-block.fw-medium.text-body-secondary
+                = l(entry.logged_on, format: "%A, %-d %B")
       %button.btn-close{ type: "button", "data-bs-dismiss": "modal", "aria-label": "Close" }
     .modal-body
-      - if (problems = entry_problems(entry)).any?
+      - problems = entry_problems(entry)
+      - problems -= entry.errors.full_messages_for(:logged_on) if new_finance_entry
+      - if problems.any?
         .alert.alert-danger.small= problems.to_sentence
+      - if new_finance_entry
+        %nav.entry-type-switch.mb-3{ "aria-label": "Entry type" }
+          - finance_trackers.each do |type|
+            = link_to new_entry_path(tracker_id: type.id, date: entry.logged_on&.iso8601),
+              class: "entry-type tint-#{type.color}", "aria-current": ("page" if type == tracker) do
+              %i.bi{ class: "bi-#{type.icon}" }
+              = type.name
+        .mb-3
+          = form.label :logged_on, "Date", class: "form-label"
+          = form.date_field :logged_on, max: Date.current, class: field_class(entry, :logged_on)
+          = field_error(entry, :logged_on)
       - tracker.fields.each do |field|
         = render "entries/field", field: field, entry: entry
       = form.label :note, class: "form-label" do

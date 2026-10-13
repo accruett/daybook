@@ -34,7 +34,13 @@ class TrackerSubscription < ApplicationRecord
   validate :tracker_available_to_user
 
   def loggable_on?(date)
-    active? && date.between?(started_on, Date.current)
+    if !active?
+      false
+    elsif tracker.finance?
+      date <= Date.current
+    else
+      date.between?(started_on, Date.current)
+    end
   end
 
   private

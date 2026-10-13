@@ -4,6 +4,8 @@ class FinanceController < ApplicationController
 
     @month = Finance::Month.call(user: Current.user, month: month_param || Date.current)
     @tab = FinanceHelper::TABS.key?(params[:tab]) ? params[:tab] : "income"
+    @trackers = Tracker.built_in.finance.ordered.to_a
+    @tracker = @trackers.find { |tracker| tracker.key == @tab }
   end
 
   private

@@ -1,22 +1,29 @@
-- content_for :title, "Finance · Daybook"
-- month_name = l(@month[:date], format: "%B %Y")
+:ruby
+  content_for :title, "Finance · Daybook"
+  content_for :head, turbo_refreshes_with(method: :replace, scroll: :preserve)
+  month_name = l(@month[:date], format: "%B %Y")
+  entry_date = finance_entry_date(@month).iso8601
 
 .page-head
   = render "shared/back_link", path: root_path, label: "Back to today"
-  .page-head-title.d-flex.align-items-center.gap-3
-    %h1.page-title.mb-0= month_name
-    .btn-group{ role: "group", "aria-label": "Month" }
+  .page-head-title.d-flex.flex-wrap.align-items-center.gap-3
+    .finance-month{ role: "group", "aria-label": "Month" }
       = link_to finance_month_path(@month[:date].prev_month, @tab),
-        class: "btn btn-outline-secondary", "aria-label": "Previous month" do
+        class: "finance-month-step", "aria-label": "Previous month" do
         %i.bi.bi-chevron-left
+      %span.finance-month-name= month_name
       - if @month[:current]
-        %span.btn.btn-outline-secondary.disabled{ "aria-label": "Next month",
+        %span.finance-month-step.is-disabled{ "aria-label": "Next month",
           "aria-disabled": "true" }
           %i.bi.bi-chevron-right
       - else
         = link_to finance_month_path(@month[:date].next_month, @tab),
-          class: "btn btn-outline-secondary", "aria-label": "Next month" do
+          class: "finance-month-step", "aria-label": "Next month" do
           %i.bi.bi-chevron-right
+    = link_to new_entry_path(tracker_id: @tracker.id, date: entry_date),
+      class: "btn btn-primary", data: { turbo_frame: "entry_modal" } do
+      %i.bi.bi-plus-lg
+      Add entry
     .dropdown
       %button.btn.btn-outline-secondary{ type: "button", "data-bs-toggle": "dropdown",
         "aria-expanded": "false", "aria-label": "Finance options" }
@@ -30,11 +37,18 @@
 = render "finance/summary", month: @month
 
 %nav.finance-tabs.mb-4{ "aria-label": "Finance sections" }
-  - FinanceHelper::TABS.each do |tab, name|
-    = link_to finance_month_path(@month[:date], tab), class: "finance-tab",
-      "aria-current": ("page" if tab == @tab) do
-      = name
-      %span.finance-tab-count= @month[tab.to_sym][:entries].size
+  - @trackers.each do |tracker|
+    .finance-tab{ class: ("is-current" if tracker == @tracker) }
+      = link_to new_entry_path(tracker_id: tracker.id, date: entry_date),
+        class: "btn finance-tab-add is-#{tracker.key}", data: { turbo_frame: "entry_modal" },
+        "aria-label": "Add #{tracker.name.downcase}" do
+        %i.bi.bi-plus-square.fs-5.lh-1
+      = link_to finance_month_path(@month[:date], tracker.key), class: "finance-tab-link",
+        "aria-current": ("page" if tracker == @tracker) do
+        = FinanceHelper::TABS[tracker.key]
+        %span.finance-tab-count= @month[tracker.key.to_sym][:entries].size
 
 = render "finance/entries", title: "#{FinanceHelper::TABS[@tab]} · #{month_name}",
   entries: @month[@tab.to_sym][:entries]
+
+= render "shared/entry_modal"

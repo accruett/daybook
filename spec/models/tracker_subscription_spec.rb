@@ -70,5 +70,16 @@ RSpec.describe TrackerSubscription, type: :model do
       subscription.active = false
       expect(subscription.loggable_on?(Date.new(2026, 10, 8))).to be(false)
     end
+
+    it "is true for any day up to today on a finance tracker" do
+      subscription.tracker = build(:tracker, :finance)
+
+      expect(subscription.loggable_on?(Date.new(2025, 1, 1))).to be(true)
+      expect(subscription.loggable_on?(Date.new(2026, 10, 8))).to be(true)
+      expect(subscription.loggable_on?(Date.new(2026, 10, 9))).to be(false)
+
+      subscription.active = false
+      expect(subscription.loggable_on?(Date.new(2026, 10, 8))).to be(false)
+    end
   end
 end

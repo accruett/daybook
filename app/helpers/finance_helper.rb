@@ -13,6 +13,10 @@ module FinanceHelper
     end
   end
 
+  def finance_entry_date(month)
+    month[:current] ? Date.current : month[:date].end_of_month
+  end
+
   def finance_month_path(date, tab)
     finance_path(month: date.strftime("%Y-%m"), tab: (tab unless tab == "income"))
   end

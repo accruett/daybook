@@ -94,13 +94,13 @@ RSpec.describe Entry, type: :model do
       expect(build_entry).not_to be_valid
     end
 
-    it "rejects a money tracker" do
+    it "accepts a money tracker on a day before it started" do
       money = create(:tracker_subscription, tracker: create(:tracker, :finance))
 
-      entry = build(:entry, tracker_subscription: money, data: { amount: 100 })
+      entry = build(:entry, tracker_subscription: money, logged_on: Date.new(2026, 9, 1),
+        data: { amount: 100 })
 
-      expect(entry).not_to be_valid
-      expect(entry.errors[:tracker_subscription]).to include("isn't a habit")
+      expect(entry).to be_valid
     end
 
     it "still allows editing once the day is no longer loggable" do
