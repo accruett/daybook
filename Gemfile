@@ -80,3 +80,5 @@ gem "awesome_print", "~> 1.9", group: :development
 gem "strong_migrations", "~> 2.8"
 
 gem "doorkeeper", "~> 5.8"
+
+gem "mcp", "~> 1.7"

@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   use_doorkeeper do
     skip_controllers :applications, :authorized_applications, :token_info
   end
+  match "mcp", to: "mcp#handle", via: %i[ get post delete ]
   post "oauth/register", to: "oauth/registrations#create", as: :oauth_registration
   scope ".well-known", controller: :well_known do
     get "oauth-authorization-server", action: :oauth_authorization_server
