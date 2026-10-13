@@ -4,6 +4,7 @@ class WellKnownController < ActionController::API
       issuer: request.base_url,
       authorization_endpoint: oauth_authorization_url,
       token_endpoint: oauth_token_url,
+      registration_endpoint: oauth_registration_url,
       revocation_endpoint: oauth_revoke_url,
       response_types_supported: [ "code" ],
       grant_types_supported: [ "authorization_code", "refresh_token" ],

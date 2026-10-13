@@ -9,6 +9,7 @@ RSpec.describe "Well-known OAuth metadata", type: :request do
       "issuer" => "http://www.example.com",
       "authorization_endpoint" => "http://www.example.com/oauth/authorize",
       "token_endpoint" => "http://www.example.com/oauth/token",
+      "registration_endpoint" => "http://www.example.com/oauth/register",
       "revocation_endpoint" => "http://www.example.com/oauth/revoke",
       "grant_types_supported" => [ "authorization_code", "refresh_token" ],
       "code_challenge_methods_supported" => [ "S256" ],
