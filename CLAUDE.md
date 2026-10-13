@@ -78,6 +78,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Hotwire minimal: Turbo Drive default. Add Frames/Streams/Stimulus only when asked.
 - Main nav is Today · Finance · Trackers (`shared/_nav_links`), shown in the navbar from `sm` up
   and as a fixed bottom tab bar (`.app-tabbar`) on phones. Finance always shows, even when off.
+  Account links (Connected apps, Sign out) live in the navbar's account dropdown (the user's name,
+  an icon on phones); add new account-level pages there.
 - Entry modal (the one exception so far): the dashboard and Finance page render
   `shared/entry_modal`, a Bootstrap `#entry-modal` around `turbo_frame_tag "entry_modal"`
   (pages using it also set `turbo_refreshes_with(method: :replace, scroll: :preserve)`). New
@@ -173,6 +175,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `WWW-Authenticate: Bearer resource_metadata=…` so clients can discover the rest.
 - The consent page is `app/views/doorkeeper/authorizations/new` in the `auth` layout; its forms
   are `turbo: false` because the response redirects to the client's site.
+- "Connected apps" (`Oauth::AuthorizedApplicationsController`, `/oauth/authorized_applications`)
+  lists `Doorkeeper::Application.authorized_for(user)`; Disconnect revokes that user's tokens and
+  grants for the app but keeps the client row. OAuth-related web pages go under `Oauth::`.
 
 ## API (mobile)
 

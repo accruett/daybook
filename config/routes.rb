@@ -4,6 +4,9 @@ Rails.application.routes.draw do
   end
   match "mcp", to: "mcp#handle", via: %i[ get post delete ]
   post "oauth/register", to: "oauth/registrations#create", as: :oauth_registration
+  namespace :oauth do
+    resources :authorized_applications, only: %i[ index destroy ]
+  end
   scope ".well-known", controller: :well_known do
     get "oauth-authorization-server", action: :oauth_authorization_server
     get "oauth-protected-resource", action: :oauth_protected_resource
