@@ -22,13 +22,23 @@ class McpController < ActionController::API
     end
 
     def transport
-      MCP::Server::Transports::StreamableHTTPTransport.new(server,
-        stateless: true, enable_json_response: true, serve_subscriptions_listen: false,
-        dns_rebinding_protection: false)
+      MCP::Server::Transports::StreamableHTTPTransport.new(
+        server,
+        stateless: true,
+        enable_json_response: true,
+        serve_subscriptions_listen: false,
+        dns_rebinding_protection: false
+      )
     end
 
     def server
-      MCP::Server.new(name: "daybook", title: "Daybook", tools: [],
-        server_context: { user: User.find(doorkeeper_token.resource_owner_id) })
+      MCP::Server.new(
+        name: "daybook",
+        title: "Daybook",
+        tools: [ ListTrackersTool ],
+        server_context: {
+          user: User.find(doorkeeper_token.resource_owner_id)
+        }
+      )
     end
 end
