@@ -35,7 +35,7 @@ class McpController < ActionController::API
       MCP::Server.new(
         name: "daybook",
         title: "Daybook",
-        tools: [ ListTrackersTool ],
+        tools: [ ListTrackersTool, LogEntryTool ],
         server_context: {
           user: User.find(doorkeeper_token.resource_owner_id)
         }

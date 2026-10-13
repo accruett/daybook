@@ -150,11 +150,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   live with the deploy. Don't run SSH or `kamal` commands against the server yourself — hand them
   to the user.
 
+## MCP server (AI connectors)
+
+- Users add `https://daybook.accruett.com/mcp` as a connector in Claude / ChatGPT. It runs in the
+  Rails process: `McpController < ActionController::API` builds an `MCP::Server` (official `mcp`
+  gem) per request through a stateless `StreamableHTTPTransport` with JSON responses, passing
+  `server_context: { user: }`. `dns_rebinding_protection` is off because Rails `config.hosts`
+  checks the host and every call needs a bearer token.
+- Tools live in `app/tools/<name>_tool.rb` (`MCP::Tool` subclasses, `tool_name` in snake_case),
+  are listed in `McpController#server`, and stay thin: scope through `server_context[:user]` and
+  call the same services as the web (`log_entry` → `Entries::Create`). Return failures as
+  `MCP::Tool::Response.new(…, error: true)` with text the AI can act on; the gem already checks
+  arguments against `input_schema`. Specs go through `tools/call` in `spec/requests/mcp_spec.rb`.
+- OAuth 2.1 is Doorkeeper 5.x (`config/initializers/doorkeeper.rb`): authorization code only,
+  PKCE S256 forced, refresh tokens rotated, tokens hashed, 1-hour access tokens from the
+  `Authorization` header only, single scope `mcp`. Its `base_controller` is
+  `ApplicationController`, so `/oauth/authorize` reuses our cookie sign-in and redirect-back.
+- We add what Doorkeeper 5 lacks: `WellKnownController` (RFC 8414 auth-server and RFC 9728
+  protected-resource metadata, literal hashes that must match the initializer) and
+  `Oauth::RegistrationsController` (RFC 7591 dynamic registration, public clients only, named
+  after the redirect host when `client_name` is missing). `/mcp` answers 401 with
+  `WWW-Authenticate: Bearer resource_metadata=…` so clients can discover the rest.
+- The consent page is `app/views/doorkeeper/authorizations/new` in the `auth` layout; its forms
+  are `turbo: false` because the response redirects to the client's site.
+
 ## API (mobile)
 
 - Routes under `namespace :api { namespace :v1 }` → `/api/v1/...`; controllers in `app/controllers/api/v1/`, module `Api::V1`.
 - API controllers inherit from an `Api::V1::BaseController < ActionController::API`, **not** `ApplicationController`: its `allow_browser versions: :modern` returns 406 to the mobile app's non-browser user agent, and its cookie/redirect-based `Authentication` concern and CSRF checks don't apply to a native client.
-- API auth (token scheme), JSON rendering approach (jbuilder vs serializers) and error response shape are **not decided yet** — ask before implementing any of them.
+- The mobile app is first-party, so it won't use the MCP OAuth flow; its token scheme, JSON rendering approach (jbuilder vs serializers) and error response shape are **not decided yet** — ask before implementing any of them.
 - Always respond with JSON and correct HTTP statuses (401, 404, 422) — never redirect or render HTML.
 - No CORS gem needed for the native app; only add `rack-cors` if a browser client on another origin is introduced.
 - Cover endpoints with request specs in `spec/requests/api/v1/`.
