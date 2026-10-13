@@ -1,0 +1,18 @@
+- content_for :title, "Connect #{@pre_auth.client.name} · Daybook"
+
+%h1.auth-title Connect #{@pre_auth.client.name}
+%p.text-body-secondary.mb-4
+  %strong= @pre_auth.client.name
+  (#{URI(@pre_auth.redirect_uri).host}) wants access to the Daybook of
+  %strong= Current.user.email_address
+
+%p.mb-2 It will be able to:
+%ul.mb-4
+  - @pre_auth.scopes.each do |scope|
+    %li= t(scope, scope: %i[ doorkeeper scopes ])
+
+.d-grid.gap-2
+  = render "form", pre_auth: @pre_auth, method: :post, label: "Allow",
+    button_class: "btn-primary"
+  = render "form", pre_auth: @pre_auth, method: :delete, label: "Deny",
+    button_class: "btn-outline-secondary"

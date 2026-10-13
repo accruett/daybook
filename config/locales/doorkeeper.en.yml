@@ -19,6 +19,8 @@ en:
               not_match_configured: "doesn't match those configured on the server."
 
   doorkeeper:
+    scopes:
+      mcp: 'See your trackers and add entries to them'
     applications:
       confirmations:
         destroy: 'Are you sure?'
