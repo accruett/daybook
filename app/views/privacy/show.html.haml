@@ -1,0 +1,24 @@
+- content_for :title, "Privacy policy · Daybook"
+
+%article.container.landing-policy
+  %header.landing-head
+    %p.eyebrow.mb-0 Privacy policy
+    %h1 How Daybook handles your data
+    %p Last updated 14 October 2026.
+
+  %p
+    Daybook is a daily log for habits and finance, made by Accruett. This policy explains what
+    we collect when you use Daybook, why, and what you can do about it. We wrote it to be read,
+    so it's short and plain.
+
+  %h2 Who we are
+  %p
+    Daybook is run by Accruett, an individual based in India. For India's Digital Personal Data
+    Protection Act, 2023, Accruett is the Data Fiduciary for your personal data. You can reach us
+    at
+    = succeed "." do
+      = mail_to "support@accruett.com"
+
+  = render "privacy/data"
+  = render "privacy/storage"
+  = render "privacy/rights"

@@ -13,6 +13,8 @@ Rails.application.routes.draw do
     get "oauth-protected-resource", action: :oauth_protected_resource
     get "oauth-protected-resource/mcp", action: :oauth_protected_resource
   end
+  get "privacy", to: "privacy#show"
+  get "terms", to: "terms#show"
   resource :session
   resource :registration, only: %i[ new create ]
   resources :confirmations, param: :token, only: %i[ new create show ]

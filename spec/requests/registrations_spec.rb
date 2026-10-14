@@ -9,6 +9,12 @@ RSpec.describe "Registrations", type: :request do
       expect(response.body).to include("Create your account")
     end
 
+    it "shows the same panel as sign in" do
+      get new_registration_path
+
+      assert_select ".auth-panel .auth-panel-title", text: /Every day,\s*accounted for\./
+    end
+
     it "sends signed-in users to the dashboard" do
       sign_in(create(:user))
 

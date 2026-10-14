@@ -1,0 +1,33 @@
+%section.landing-section{ "aria-labelledby": "privacy-title" }
+  .container.landing-split
+    .landing-head
+      %p.eyebrow.mb-0 Privacy
+      %h2#privacy-title AI is optional, and you stay in control
+      %p
+        If you do connect an assistant, it works like signing in with an account. You see the
+        request and choose whether to allow it.
+      %p= link_to "Read the privacy policy", privacy_path, class: "fw-bold"
+    %ul.landing-trust
+      %li.is-lead
+        %span.tracker-icon.tint-green{ "aria-hidden": "true" }
+          %i.bi.bi-check-lg
+        %div
+          %h3 Optional, always
+          %p
+            Daybook doesn't send your entries to any AI. Your data reaches an assistant only if
+            you connect one yourself.
+      - points = [ [ "shield-lock", "blue", "You approve access",
+          "Nothing connects until you sign in to Daybook and press Allow." ],
+        [ "eye", "violet", "Only what it needs",
+          "It can see your trackers and add entries. That's all." ],
+        [ "clock", "teal", "Lasts 90 days",
+          "Then you sign in again. We email you before it ends." ],
+        [ "plug", "orange", "Disconnect any time",
+          "Connected apps lists every assistant you've allowed, one click to remove." ] ]
+      - points.each do |icon, color, title, text|
+        %li
+          %span.tracker-icon{ class: "tint-#{color}", "aria-hidden": "true" }
+            %i.bi{ class: "bi-#{icon}" }
+          %div
+            %h3= title
+            %p= text

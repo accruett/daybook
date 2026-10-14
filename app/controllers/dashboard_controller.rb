@@ -1,6 +1,12 @@
 class DashboardController < ApplicationController
+  allow_unauthenticated_access only: :show
+
   def show
-    @week = Trackers::Week.call(user: Current.user, week_of: week_param || Date.current)
+    if authenticated?
+      @week = Trackers::Week.call(user: Current.user, week_of: week_param || Date.current)
+    else
+      render "landing/show", layout: "marketing"
+    end
   end
 
   private

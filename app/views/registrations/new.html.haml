@@ -1,5 +1,4 @@
 - content_for :title, "Create your account · Daybook"
-- content_for :auth_panel, render("layouts/auth/week_panel")
 
 %h1.auth-title Create your account
 %p.text-body-secondary.mb-4 Start your daybook. It takes less than a minute.
@@ -29,6 +28,12 @@
       = field_error(@user, :password_confirmation)
   .form-text.mb-4 Use 8 or more characters.
   = form.submit "Create account", class: "btn btn-primary w-100"
+  %p.form-text.text-center.mt-3.mb-0
+    By creating an account you confirm you're 18 or over and agree to the
+    = link_to "Terms", terms_path
+    and
+    = succeed "." do
+      = link_to "Privacy policy", privacy_path
 
 %p.auth-switch
   Already have an account?

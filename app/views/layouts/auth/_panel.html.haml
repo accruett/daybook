@@ -1,0 +1,35 @@
+:ruby
+  week = [
+           [ "Sleep", %i[ logged logged logged logged future future future ] ],
+           [ "Workout", %i[ logged missed logged logged future future future ] ]
+         ]
+
+.d-flex.flex-column
+  %span.auth-panel-tag Your daily log
+  %h2.auth-panel-title
+    Every day,
+    %br
+    accounted for.
+  %ul.auth-features
+    %li
+      %i.bi.bi-check-lg{ "aria-hidden": "true" }
+      Log a habit in a few taps, or tell your AI assistant
+    %li
+      %i.bi.bi-check-lg{ "aria-hidden": "true" }
+      See your week at a glance, Monday to Sunday
+    %li
+      %i.bi.bi-check-lg{ "aria-hidden": "true" }
+      Know what's left over at the end of the month
+.auth-today{ "aria-hidden": "true" }
+  %span.fw-bold.small This week
+  .auth-mini-week
+    %span
+    - %w[ M T W T F S S ].each_with_index do |day, index|
+      %span.auth-mini-week-day{ class: ("is-today" if index == 3) }= day
+    - week.each do |name, states|
+      %span.auth-mini-week-name= name
+      - states.each do |state|
+        %span.auth-week-cell{ class: state }
+  .auth-left-over
+    %span Left over this month
+    %b ₹23,110

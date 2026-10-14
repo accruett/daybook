@@ -1,0 +1,36 @@
+%h2 Your rights
+%p Under India's Digital Personal Data Protection Act, 2023, you can ask us to:
+%ul
+  %li give you a summary of the personal data we hold about you;
+  %li correct or update it (you can edit your entries in the app yourself);
+  %li delete your account and all its data;
+  %li name someone to exercise these rights for you if you can't.
+%p
+  To do any of these, email
+  = mail_to "support@accruett.com"
+  from the address on your account. We'll reply within 30 days. You can withdraw your consent
+  the same way, by asking us to delete your account, and you can disconnect an AI app yourself
+  at any time. If you're not happy with our answer, you can complain to the Data Protection
+  Board of India.
+
+%h2 Security
+%p
+  Daybook is served only over HTTPS, and passwords and access keys are stored as secure hashes.
+  If a breach ever affects your personal data, we'll tell you and the Data Protection Board as
+  the law requires.
+
+%h2 Age
+%p
+  Daybook is for people aged 18 and over. If we learn that an account belongs to someone
+  younger, we'll delete it.
+
+%h2 Changes to this policy
+%p
+  If we change this policy, we'll update the date at the top. If a change affects how we use
+  your data, we'll email you before it takes effect.
+
+%h2 Contact
+%p
+  Questions or requests about your data:
+  = succeed "." do
+    = mail_to "support@accruett.com"

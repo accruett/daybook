@@ -1,0 +1,56 @@
+!!!
+%html{ lang: "en", "data-bs-theme": "light" }
+  %head
+    %meta{ :content => "text/html; charset=UTF-8", "http-equiv" => "Content-Type" }/
+    %title= content_for(:title) || "Daybook"
+    %meta{ content: "width=device-width,initial-scale=1", name: "viewport" }/
+    %meta{ content: "light", name: "color-scheme" }/
+    %meta{ content: "#f5f1ea", name: "theme-color" }/
+    %meta{ content: "marketing", name: "daybook-layout", "data-turbo-track": "reload" }/
+    %meta{ content: "yes", name: "apple-mobile-web-app-capable" }/
+    %meta{ content: "Daybook", name: "application-name" }/
+    %meta{ content: "yes", name: "mobile-web-app-capable" }/
+    %meta{ content: "Every day, accounted for. " \
+      "Daybook by Accruett is a daily log for habits and finance.", name: "description" }/
+    %meta{ content: "website", property: "og:type" }/
+    %meta{ content: "Daybook by Accruett", property: "og:site_name" }/
+    %meta{ content: content_for(:title) || "Daybook", property: "og:title" }/
+    %meta{ content: "Every day, accounted for. A daily log for habits and finance.",
+      property: "og:description" }/
+    %meta{ content: "#{request.base_url}#{request.path}", property: "og:url" }/
+    %meta{ content: "#{request.base_url}/icon.png", property: "og:image" }/
+    %meta{ content: "summary", name: "twitter:card" }/
+    %link{ href: "#{request.base_url}#{request.path}", rel: "canonical" }/
+    = csrf_meta_tags
+    = csp_meta_tag
+    = yield :head
+    %link{ href: "/icon.png", rel: "icon", type: "image/png" }/
+    %link{ href: "/icon.svg", rel: "icon", type: "image/svg+xml" }/
+    %link{ href: "/apple-touch-icon.png", rel: "apple-touch-icon" }/
+    %link{ href: pwa_manifest_path(format: :json), rel: "manifest" }/
+    = stylesheet_link_tag "bootstrap.min", "bootstrap-icons.min", "data-turbo-track": "reload"
+    = stylesheet_link_tag :app, "data-turbo-track": "reload"
+    = javascript_importmap_tags
+  %body
+    %header.landing-header
+      .container.d-flex.align-items-center.justify-content-between.gap-3
+        = link_to root_path, class: "brand" do
+          = render "shared/logo"
+          %span.brand-name
+            Daybook
+            %span.brand-by by Accruett
+        %nav.d-flex.align-items-center.gap-3{ "aria-label": "Account" }
+          - if authenticated?
+            = link_to "Open Daybook", root_path, class: "btn btn-primary btn-sm"
+          - else
+            = link_to "Sign in", new_session_path, class: "landing-signin"
+            = link_to "Create an account", new_registration_path, class: "btn btn-primary btn-sm"
+    %main
+      = yield
+    %footer.landing-footer
+      .container.d-flex.flex-wrap.justify-content-between.gap-2
+        %span © #{Date.current.year} Accruett. Daybook is an Accruett product.
+        %span.d-flex.gap-3
+          = link_to "Terms", terms_path
+          = link_to "Privacy", privacy_path
+          = link_to "accruett.com", "https://accruett.com"

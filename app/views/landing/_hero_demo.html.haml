@@ -1,0 +1,56 @@
+.landing-demo
+  .landing-ways
+    %figure.card.db-card.landing-way{ "aria-label": "Example: logging a one-hour Gym workout " \
+      "in the app" }
+      .card-header.landing-way-label
+        %b Tap it
+        %span In the app, on phone or laptop
+      .card-body.d-grid.gap-3{ inert: true }
+        .d-flex.align-items-center.gap-3
+          %span.tracker-icon.tint-orange
+            %i.bi.bi-lightning-charge
+          %div
+            .fw-bold Workout
+            .small.text-body-secondary Today
+        .row.g-2
+          - [ [ "Type", "Gym" ], [ "Intensity", "Hard" ] ].each do |label, value|
+            .col-6
+              .form-label.small= label
+              .form-select.form-select-sm= value
+          - [ [ "Hours", "1" ], [ "Minutes", "0" ] ].each do |label, value|
+            .col-6
+              .form-label.small= label
+              .form-control.form-control-sm= value
+        .d-flex.justify-content-end.gap-2
+          %span.btn.btn-sm.btn-outline-secondary Cancel
+          %span.btn.btn-sm.btn-primary Save
+    .landing-or{ "aria-hidden": "true" } or
+    %figure.card.db-card.landing-way.is-ai{ "aria-label": "Example: telling an AI assistant " \
+      "about a ₹640 groceries expense" }
+      .card-header.landing-way-label
+        %b Say it
+        %span In Claude, ChatGPT or another AI app
+      .card-body.landing-chat
+        %p.landing-bubble.is-user ₹640 on groceries via UPI
+        %span.landing-tool Daybook · log_entry
+        %p.landing-bubble.is-ai Done. I logged a ₹640 Groceries expense, paid by UPI.
+  .landing-arrow{ "aria-hidden": "true" }
+    %i.bi.bi-arrow-down
+    Both land in Daybook
+  .landing-result
+    .card.db-card.overflow-hidden
+      .card-header
+        %p.card-title Today's log
+      %ul.list-unstyled.mb-0{ inert: true }
+        %li.log-row.is-new
+          %span.tracker-icon.tint-orange
+            %i.bi.bi-lightning-charge
+          .flex-grow-1.min-w-0
+            .fw-bold Workout
+            .small.text-body-secondary Gym · 1h · Hard
+          %span.landing-new Just now
+    .landing-left-over{ "aria-label": "Left over this month: #{rupees(23_110)}, " \
+      "down #{rupees(640)}" }
+      .finance-total-label Left over this month
+      .finance-total-value= rupees(23_110)
+      .landing-delta −#{rupees(640)} just now

@@ -7,10 +7,47 @@ RSpec.describe "Dashboard", type: :request do
 
   around { |example| travel_to(Time.zone.local(2026, 10, 8, 18)) { example.run } }
 
-  it "redirects guests to sign in" do
-    get root_path
+  describe "for guests" do
+    it "shows the landing page with links to sign in and sign up" do
+      get root_path
 
-    expect(response).to redirect_to(new_session_path)
+      expect(response).to have_http_status(:ok)
+      assert_select "meta[name=daybook-layout][content=marketing]"
+      assert_select "h1", "Tap it in, or just say it."
+      assert_select "a[href=?]", new_session_path, text: "Sign in"
+      assert_select "a[href=?]", new_registration_path, text: "Create an account"
+    end
+
+    it "describes Daybook by Accruett for search and link previews" do
+      get root_path
+
+      assert_select "link[rel=canonical][href=?]", root_url
+      assert_select "meta[property='og:site_name'][content=?]", "Daybook by Accruett"
+      assert_select "meta[property='og:description'][content=?]",
+        "Every day, accounted for. A daily log for habits and finance."
+      assert_select "meta[name=description][content=?]",
+        "Every day, accounted for. Daybook by Accruett is a daily log for habits and finance."
+    end
+
+    it "shows the connector URL for this host" do
+      get root_path
+
+      assert_select "code", "http://www.example.com/mcp"
+    end
+
+    it "previews the month with the Finance summary" do
+      get root_path
+
+      assert_select ".finance-summary .finance-total-value", text: "₹23,110"
+    end
+
+    it "keeps the sample cards out of the page's heading outline" do
+      get root_path
+
+      assert_select "h2", text: "Today's log", count: 0
+      assert_select "h2", text: "This week", count: 0
+      assert_select "h2#lands-title"
+    end
   end
 
   it "greets the user with today's date" do

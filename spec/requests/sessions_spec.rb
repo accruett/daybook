@@ -18,17 +18,18 @@ RSpec.describe "Sessions", type: :request do
         "https://accruett.com")
     end
 
-    it "describes Daybook by Accruett for link previews" do
+    it "leaves search and link preview tags to the landing page" do
       get new_session_path
 
-      expect(response.body).to include(
-        %(<meta content="Daybook by Accruett" property="og:site_name">),
-        %(<meta content="http://www.example.com/icon.png" property="og:image">),
-        %(<meta content="Every day, accounted for. A daily log for habits and finance." ) +
-          %(property="og:description">),
-        %(<meta content="Every day, accounted for. Daybook by Accruett is a daily log ) +
-          %(for habits and finance." name="description">)
-      )
+      assert_select "meta[property='og:description']", false
+      assert_select "meta[name=description]", false
+    end
+
+    it "shows the panel with a sample week and what's left over" do
+      get new_session_path
+
+      assert_select ".auth-panel .auth-mini-week .auth-week-cell", 21
+      assert_select ".auth-panel .auth-left-over", text: /Left over this month/
     end
 
     it "shows the tagline under the logo for phones" do

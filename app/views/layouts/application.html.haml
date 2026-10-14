@@ -53,6 +53,12 @@
               = link_to oauth_authorized_applications_path, class: "dropdown-item" do
                 %i.bi.bi-plug.me-2
                 Connected apps
+              = link_to privacy_path, class: "dropdown-item" do
+                %i.bi.bi-shield-lock.me-2
+                Privacy policy
+              = link_to terms_path, class: "dropdown-item" do
+                %i.bi.bi-file-text.me-2
+                Terms of use
               %hr.dropdown-divider
               = button_to session_path, method: :delete, class: "dropdown-item",
                 form: { data: { turbo: false } } do

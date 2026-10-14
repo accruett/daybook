@@ -1,0 +1,39 @@
+:ruby
+  rows = [ [ "Coding", %i[ logged logged missed today future future future ], "2/4" ],
+           [ "Sleep", %i[ logged logged logged logged future future future ], "4/4" ],
+           [ "Workout", %i[ logged missed logged logged future future future ], "3/4" ],
+           [ "Communication practice", %i[ missed logged missed today future future future ],
+             "1/4" ] ]
+
+%figure.card.db-card.mb-0{ "aria-label": "Example week of four habits, Monday to Sunday" }
+  .card-header
+    %p.card-title This week
+  .table-responsive.px-2.pt-2{ inert: true }
+    %table.week-table
+      %thead
+        %tr
+          %th.tracker-col{ scope: "col" } Tracker
+          - %w[ Mon Tue Wed Thu Fri Sat Sun ].each do |day|
+            %th{ scope: "col" }
+              %span.dayhead{ class: ("is-today" if day == "Thu") }= day
+          %th.days-col{ scope: "col" } Days
+      %tbody
+        - rows.each do |name, states, days|
+          %tr
+            %td.tracker-col= name
+            - states.each do |state|
+              %td
+                %span.week-cell{ class: state }
+                  - if state == :today
+                    %i.bi.bi-plus
+            %td.days-col= days
+  .week-legend
+    %span
+      %i.week-cell.logged
+      Logged
+    %span
+      %i.week-cell.missed
+      Missed
+    %span
+      %i.week-cell.today
+      Today, not yet

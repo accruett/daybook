@@ -78,8 +78,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Hotwire minimal: Turbo Drive default. Add Frames/Streams/Stimulus only when asked.
 - Main nav is Today · Finance · Trackers (`shared/_nav_links`), shown in the navbar from `sm` up
   and as a fixed bottom tab bar (`.app-tabbar`) on phones. Finance always shows, even when off.
-  Account links (Connected apps, Sign out) live in the navbar's account dropdown (the user's name,
-  an icon on phones); add new account-level pages there.
+  Account links (Connected apps, Privacy policy, Terms of use, Sign out) live in the navbar's
+  account dropdown (the user's name, an icon on phones); add new account-level pages there.
 - Entry modal (the one exception so far): the dashboard and Finance page render
   `shared/entry_modal`, a Bootstrap `#entry-modal` around `turbo_frame_tag "entry_modal"`
   (pages using it also set `turbo_refreshes_with(method: :replace, scroll: :preserve)`). New
@@ -121,15 +121,43 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - A redirect that crosses layouts (e.g. sign-out) triggers Turbo's full reload, which loses the
   flash; submit those forms without Turbo (`form: { data: { turbo: false } }`).
 - Mark invalid fields with the `field_class(record, attr)` / `field_error(record, attr)` helpers (Bootstrap `is-invalid` + `invalid-feedback`); Rails' `field_with_errors` wrapper is disabled in `config/initializers/field_error_proc.rb`.
-- Two layouts: `application` (signed-in app, navbar) and `auth` (sign-in/up and password pages, split with the brand panel on the left). Each keeps its **own full `<head>` on purpose** — don't extract a shared head partial; they must be changeable independently.
+- Three layouts: `application` (signed-in app, navbar), `auth` (sign-in/up and password pages,
+  split with the brand panel on the left) and `marketing` (the public landing page). Each keeps its
+  **own full `<head>` on purpose** — don't extract a shared head partial; they must be changeable
+  independently.
+- `/` is `dashboard#show` for everyone: signed-in users get the dashboard, guests get
+  `landing/show` in the `marketing` layout (users open the bookmarked root, so no redirect and no
+  separate dashboard URL). Every other signed-in page still sends guests to sign-in.
+- The landing page's product previews are static HAML built from the app's own classes
+  (`.week-table`, `.log-row`, `.tracker-icon`, and the real `finance/summary` partial fed a
+  literal month), marked `inert`; its own styles are `.landing-*`. It shows both ways to log
+  (tap it in the app, or say it to an AI assistant) and keeps AI optional: name "Claude,
+  ChatGPT or another AI app", never only those two, and keep the "Daybook doesn't send your
+  entries to any AI" promise true by making any new AI feature opt-in.
+- The privacy policy is `/privacy` (`PrivacyController`, `marketing` layout, sections in
+  `app/views/privacy/`), written for India's DPDP Act 2023 with Accruett (an individual in India)
+  as Data Fiduciary, data in AWS Mumbai, requests to support@accruett.com, deletion within 30 days
+  and users 18+. It's linked from the landing and auth footers, the sign-up consent line, the
+  account dropdown, the OAuth consent page and `op_policy_uri` in the auth-server metadata.
+  **Update it (and its "Last updated" date) whenever what we collect, store, share or send to
+  third parties changes**; it promises to email users before changes that affect their data.
+- The terms of use are `/terms` (`TermsController`, `marketing` layout, sections in
+  `app/views/terms/`), linked everywhere the privacy policy is (`op_tos_uri` in the metadata).
+  They limit liability "to the fullest extent the law allows" (capped at what the user paid in
+  the last 12 months), say Finance isn't financial advice, and choose Indian law. They promise
+  30 days' email notice before shutting Daybook down and email before significant changes; if
+  paid plans arrive, update them (and add refund terms) before charging anyone.
+- Search and link-preview meta (description, Open Graph, Twitter, canonical) live only in the
+  `marketing` layout; canonical and `og:url` are the current page's URL. The `auth` layout renders one panel, `layouts/auth/_panel` (tagline,
+  features, a sample week and a Left over tile), on every auth page.
 - Each layout has a `daybook-layout` meta with `data-turbo-track="reload"` and a different value, so Turbo does a full load when crossing layouts (the `<html>` theme attribute would otherwise carry over). Keep it when adding layouts.
 
 ## Styling & theme
 
 - Daybook is an Accruett product, shown as "Daybook by Accruett": "Daybook" leads and "by
   Accruett" is smaller muted text (`.brand-by`), never the accent colour. It appears under the
-  brand in both layouts, in the auth footer, the account dropdown, emails, the auth layout's
-  description/Open Graph tags, the static error pages in `public/` (self-contained HTML with
+  brand in every layout, in the auth and landing footers, the account dropdown, emails, the
+  marketing layout's description/Open Graph tags, the static error pages in `public/` (self-contained HTML with
   inline CSS copying the Ink tokens, since the app may be down) and the MCP server's `title` and
   `resource_name`; MCP tool responses carry no branding.
 - Tagline is "Every day, accounted for." and the descriptor is "A daily log for habits and
@@ -144,7 +172,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - App icons in `public/`: `icon.svg`/`icon.png` (rounded), `icon-maskable.png` (full-bleed, mark
   in the safe zone) and `apple-touch-icon.png` (180px, square). Both layouts link the PWA manifest
   (`app/views/pwa/manifest.json.haml`) and set `theme-color` to the paper colour.
-- Light/dark: the `application` layout follows the OS via an inline head script that sets `data-bs-theme` (Bootstrap 5.3 dark mode). The `auth` layout is always light (`data-bs-theme="light"`, `color-scheme: light`).
+- Light/dark: the `application` layout follows the OS via an inline head script that sets `data-bs-theme` (Bootstrap 5.3 dark mode). The `auth` and `marketing` layouts are always light (`data-bs-theme="light"`, `color-scheme: light`).
 - Every Bootstrap var overridden in the light token block must also be overridden in the `[data-bs-theme="dark"]` block — the light block also matches `:root`, so a missing dark override silently leaks light values into dark mode.
 
 ## Email
@@ -250,6 +278,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - App time zone is Mumbai and weeks start on Monday — use `Time.zone`/`Date.current`, never `Time.now`/`Date.today`.
 - `strong_migrations` is enabled; write migrations that pass its safety checks.
 - Web auth is Rails 8 built-in authentication (`Authentication` concern, `Current`, `Session`; signed `session_id` cookie), not Devise.
+  `resume_session` calls `Session#mark_used`, which touches `updated_at` at most once a day, and
+  `Sessions::Cleanup` (daily, `config/recurring.yml`) deletes sessions unused for 30 days, as
+  the privacy policy promises.
 - Models carry annotaterb schema comments; run `bundle exec annotaterb models` after migrations.
 
 ## Code style

@@ -1,0 +1,17 @@
+- content_for :title, "Terms of use · Daybook"
+
+%article.container.landing-policy
+  %header.landing-head
+    %p.eyebrow.mb-0 Terms of use
+    %h1 The rules for using Daybook
+    %p Last updated 14 October 2026.
+
+  %p
+    These terms are an agreement between you and Accruett, an individual based in India, who
+    runs Daybook. By creating an account or using Daybook you agree to them. If you don't agree,
+    please don't use Daybook. Our
+    = link_to "Privacy policy", privacy_path
+    explains how we handle your data.
+
+  = render "terms/using"
+  = render "terms/liability"

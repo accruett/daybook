@@ -45,6 +45,12 @@ RSpec.describe "OAuth authorizations", type: :request do
         user.email_address, "See your trackers and add entries to them")
     end
 
+    it "links the privacy policy beside the choice" do
+      get oauth_authorization_path(authorize_params)
+
+      assert_select ".auth-card a[href=?]", privacy_path, text: "Privacy policy"
+    end
+
     it "escapes a client name that carries HTML" do
       client.update!(name: "<b>Claude</b>")
 

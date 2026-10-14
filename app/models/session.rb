@@ -20,4 +20,10 @@
 #
 class Session < ApplicationRecord
   belongs_to :user
+
+  scope :unused, -> { where(updated_at: ...30.days.ago) }
+
+  def mark_used
+    touch if updated_at.before?(1.day.ago)
+  end
 end

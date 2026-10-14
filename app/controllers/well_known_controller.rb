@@ -10,7 +10,9 @@ class WellKnownController < ActionController::API
       grant_types_supported: [ "authorization_code", "refresh_token" ],
       code_challenge_methods_supported: [ "S256" ],
       token_endpoint_auth_methods_supported: [ "none" ],
-      scopes_supported: [ "mcp" ]
+      scopes_supported: [ "mcp" ],
+      op_policy_uri: privacy_url,
+      op_tos_uri: terms_url
     }
   end
 
