@@ -35,6 +35,20 @@ RSpec.describe "OAuth client registration", type: :request do
       .to eq([ "https://claude.ai/api/mcp/auth_callback", "http://localhost:6274/callback" ])
   end
 
+  it "accepts loopback IP redirect URIs over http" do
+    post oauth_registration_path, as: :json, params: params.merge(
+      redirect_uris: [ "http://127.0.0.1:33418/callback", "http://[::1]:33418/callback" ]
+    )
+
+    expect(response).to have_http_status(:created)
+  end
+
+  it "shortens a long client name" do
+    post oauth_registration_path, params: params.merge(client_name: "a" * 300), as: :json
+
+    expect(response.parsed_body["client_name"].length).to eq(100)
+  end
+
   it "names a client that sends no name after its redirect host" do
     post oauth_registration_path, params: params.except(:client_name), as: :json
 

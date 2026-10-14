@@ -37,12 +37,21 @@ RSpec.describe "OAuth authorizations", type: :request do
   context "when signed in" do
     before { sign_in(user) }
 
-    it "asks for consent, naming the client, its host and the user" do
+    it "asks for consent, leading with the redirect host, then the client's name and the user" do
       get oauth_authorization_path(authorize_params)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Connect Claude", "(claude.ai)", user.email_address,
-        "See your trackers and add entries to them")
+      expect(response.body).to include("Connect claude.ai", "calling itself “Claude”",
+        user.email_address, "See your trackers and add entries to them")
+    end
+
+    it "escapes a client name that carries HTML" do
+      client.update!(name: "<b>Claude</b>")
+
+      get oauth_authorization_path(authorize_params)
+
+      expect(response.body).to include("&lt;b&gt;Claude&lt;/b&gt;")
+      expect(response.body).not_to include("<b>Claude</b>")
     end
 
     it "redirects back with a code that exchanges for tokens with the right verifier" do
@@ -57,7 +66,7 @@ RSpec.describe "OAuth authorizations", type: :request do
       expect(response.parsed_body).to include("token_type" => "Bearer", "expires_in" => 3600,
         "scope" => "mcp")
       expect(response.parsed_body).to include("access_token", "refresh_token")
-      expect(Doorkeeper::AccessToken.last.resource_owner_id).to eq(user.id)
+      expect(OauthAccessToken.last.resource_owner_id).to eq(user.id)
     end
 
     it "refuses the code with the wrong verifier" do
@@ -90,6 +99,46 @@ RSpec.describe "OAuth authorizations", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["access_token"]).not_to eq(first["access_token"])
       expect(response.parsed_body["refresh_token"]).not_to eq(first["refresh_token"])
+    end
+
+    it "keeps the connection date across refreshes" do
+      post oauth_authorization_path, params: authorize_params
+      exchange_code(redirect_params["code"])
+      OauthAccessToken.last.update!(connected_at: 10.days.ago)
+
+      post oauth_token_path, params: { grant_type: "refresh_token",
+        refresh_token: response.parsed_body["refresh_token"], client_id: client.uid }
+
+      expect(OauthAccessToken.last.connected_at).to be_within(1.second).of(10.days.ago)
+    end
+
+    it "refuses a refresh once the connection is past 90 days, asking to sign in again" do
+      post oauth_authorization_path, params: authorize_params
+      exchange_code(redirect_params["code"])
+      OauthAccessToken.last.update!(connected_at: 91.days.ago)
+
+      expect {
+        post oauth_token_path, params: { grant_type: "refresh_token",
+          refresh_token: response.parsed_body["refresh_token"], client_id: client.uid }
+      }.not_to change(OauthAccessToken, :count)
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.parsed_body).to eq("error" => "invalid_grant", "error_description" =>
+        "This connection to Daybook expired after 90 days. Sign in again to reconnect.")
+    end
+
+    it "ends the earlier connection when the user connects the same client again" do
+      post oauth_authorization_path, params: authorize_params
+      exchange_code(redirect_params["code"])
+      earlier = response.parsed_body
+
+      post oauth_authorization_path, params: authorize_params
+      exchange_code(redirect_params["code"])
+      post oauth_token_path, params: { grant_type: "refresh_token",
+        refresh_token: earlier["refresh_token"], client_id: client.uid }
+
+      expect(response.parsed_body["error"]).to eq("invalid_grant")
+      expect(OauthAccessToken.where(revoked_at: nil).count).to eq(1)
     end
 
     it "redirects back with access_denied when the user denies" do

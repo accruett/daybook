@@ -8,7 +8,7 @@ RSpec.describe "OAuth authorized applications", type: :request do
   end
 
   def connect(application, owner: user)
-    Doorkeeper::AccessToken.create!(application:, resource_owner_id: owner.id,
+    OauthAccessToken.create!(application:, resource_owner_id: owner.id,
       scopes: "mcp", expires_in: 1.hour, use_refresh_token: true)
   end
 

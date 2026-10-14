@@ -1,5 +1,6 @@
 Doorkeeper.configure do
   orm :active_record
+  access_token_class "OauthAccessToken"
   base_controller "ApplicationController"
 
   resource_owner_authenticator { Current.user }
@@ -14,7 +15,7 @@ Doorkeeper.configure do
   access_token_methods :from_bearer_authorization
 
   default_scopes :mcp
-  force_ssl_in_redirect_uri { |uri| uri.host != "localhost" }
+  force_ssl_in_redirect_uri { |uri| %w[ localhost 127.0.0.1 ::1 ].exclude?(uri.hostname) }
 end
 
 Rails.application.config.to_prepare do

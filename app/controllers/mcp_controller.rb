@@ -13,8 +13,21 @@ class McpController < ActionController::API
     def authenticate
       return if doorkeeper_token&.acceptable?([ :mcp ])
 
-      response.headers["WWW-Authenticate"] = %(Bearer resource_metadata="#{resource_metadata_url}")
+      response.headers["WWW-Authenticate"] = bearer_challenge
       head :unauthorized
+    end
+
+    def bearer_challenge
+      challenge = %(Bearer resource_metadata="#{resource_metadata_url}", scope="mcp")
+
+      if doorkeeper_token.nil?
+        challenge
+      elsif doorkeeper_token.connection_expired?
+        message = OauthAccessToken::CONNECTION_EXPIRED_MESSAGE
+        %(#{challenge}, error="invalid_token", error_description="#{message}")
+      else
+        %(#{challenge}, error="invalid_token")
+      end
     end
 
     def resource_metadata_url

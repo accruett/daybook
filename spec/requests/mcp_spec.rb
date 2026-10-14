@@ -7,7 +7,7 @@ RSpec.describe "MCP endpoint", type: :request do
       redirect_uri: "https://claude.ai/api/mcp/auth_callback")
   end
   let(:access_token) do
-    Doorkeeper::AccessToken.create!(application: client, resource_owner_id: user.id,
+    OauthAccessToken.create!(application: client, resource_owner_id: user.id,
       scopes: "mcp", expires_in: 1.hour)
   end
   let(:headers) do
@@ -29,24 +29,39 @@ RSpec.describe "MCP endpoint", type: :request do
 
     expect(response).to have_http_status(:unauthorized)
     expect(response.headers["WWW-Authenticate"]).to eq(
-      'Bearer resource_metadata="http://www.example.com/.well-known/oauth-protected-resource"'
+      'Bearer resource_metadata="http://www.example.com/.well-known/oauth-protected-resource", ' \
+      'scope="mcp"'
     )
   end
 
-  it "refuses an expired token" do
+  it "refuses an expired token as invalid" do
     access_token.update!(created_at: 2.hours.ago)
 
     rpc("initialize", initialize_params)
 
     expect(response).to have_http_status(:unauthorized)
+    expect(response.headers["WWW-Authenticate"]).to end_with('scope="mcp", error="invalid_token"')
   end
 
-  it "refuses a revoked token" do
+  it "refuses a revoked token as invalid" do
     access_token.revoke
 
     rpc("initialize", initialize_params)
 
     expect(response).to have_http_status(:unauthorized)
+    expect(response.headers["WWW-Authenticate"]).to end_with('scope="mcp", error="invalid_token"')
+  end
+
+  it "asks to sign in again once the connection is past 90 days" do
+    access_token.update!(created_at: 2.hours.ago, connected_at: 91.days.ago)
+
+    rpc("initialize", initialize_params)
+
+    expect(response).to have_http_status(:unauthorized)
+    expect(response.headers["WWW-Authenticate"]).to end_with(
+      'error="invalid_token", error_description="This connection to Daybook expired after ' \
+      '90 days. Sign in again to reconnect."'
+    )
   end
 
   it "refuses a token passed in the query string" do

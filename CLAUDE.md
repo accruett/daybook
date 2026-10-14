@@ -168,13 +168,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   PKCE S256 forced, refresh tokens rotated, tokens hashed, 1-hour access tokens from the
   `Authorization` header only, single scope `mcp`. Its `base_controller` is
   `ApplicationController`, so `/oauth/authorize` reuses our cookie sign-in and redirect-back.
+  Plain http redirect URIs are allowed only for loopback (`localhost`, `127.0.0.1`, `::1`).
+- Tokens are `OauthAccessToken < Doorkeeper::AccessToken` (`access_token_class`). A connection
+  lasts 90 days from consent, not from the last refresh: `connected_at` is copied from the
+  previous token on each refresh. A new consent (a token with no previous refresh token)
+  revokes that user's earlier tokens for the same client, so only one connection per client
+  stays live. Past 90 days, `Oauth::TokensController` refuses the refresh with
+  `invalid_grant` and `/mcp` answers 401 `error="invalid_token"` with the same "sign in again"
+  `error_description`, so the client re-runs the OAuth flow.
+- `Oauth::NotifyExpiringConnectionsJob` emails users (`OauthMailer#connection_expiring`) about
+  connections expiring 24–48h from now; run it once a day. `bin/rails oauth:cleanup`
+  (`Oauth::Cleanup`) deletes revoked and expired tokens, unused expired codes, and clients over a
+  day old that were never authorized. Used (revoked) codes are kept as the record that a client
+  was authorized, so its `client_id` keeps working after its tokens are cleaned up.
 - We add what Doorkeeper 5 lacks: `WellKnownController` (RFC 8414 auth-server and RFC 9728
   protected-resource metadata, literal hashes that must match the initializer) and
   `Oauth::RegistrationsController` (RFC 7591 dynamic registration, public clients only, named
   after the redirect host when `client_name` is missing). `/mcp` answers 401 with
   `WWW-Authenticate: Bearer resource_metadata=…` so clients can discover the rest.
 - The consent page is `app/views/doorkeeper/authorizations/new` in the `auth` layout; its forms
-  are `turbo: false` because the response redirects to the client's site.
+  are `turbo: false` because the response redirects to the client's site. It leads with the
+  redirect host, not the self-chosen client name, which is capped at 100 chars.
 - "Connected apps" (`Oauth::AuthorizedApplicationsController`, `/oauth/authorized_applications`)
   lists `Doorkeeper::Application.authorized_for(user)`; Disconnect revokes that user's tokens and
   grants for the app but keeps the client row. OAuth-related web pages go under `Oauth::`.

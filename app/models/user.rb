@@ -20,7 +20,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :access_grants, class_name: "Doorkeeper::AccessGrant",
     foreign_key: :resource_owner_id, dependent: :delete_all
-  has_many :access_tokens, class_name: "Doorkeeper::AccessToken",
+  has_many :access_tokens, class_name: "OauthAccessToken",
     foreign_key: :resource_owner_id, dependent: :delete_all
   has_many :tracker_subscriptions, dependent: :destroy
   has_many :entries, through: :tracker_subscriptions

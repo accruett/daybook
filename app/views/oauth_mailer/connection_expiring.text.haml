@@ -1,0 +1,8 @@
+Hi #{@user.name},
+\
+#{@application.name} has been connected to your Daybook for almost 90 days, so the connection
+expires tomorrow. The next time you use Daybook from #{@application.name}, it will ask you to
+sign in again.
+\
+You can see which apps are connected on your Connected apps page:
+= oauth_authorized_applications_url

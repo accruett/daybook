@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_13_152948) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_051016) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,6 +51,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_152948) do
     t.string "previous_refresh_token", default: "", null: false
     t.datetime "created_at", null: false
     t.datetime "revoked_at"
+    t.datetime "connected_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.index ["application_id"], name: "index_oauth_access_tokens_on_application_id"
     t.index ["refresh_token"], name: "index_oauth_access_tokens_on_refresh_token", unique: true
     t.index ["resource_owner_id"], name: "index_oauth_access_tokens_on_resource_owner_id"

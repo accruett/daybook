@@ -1,10 +1,13 @@
-- content_for :title, "Connect #{@pre_auth.client.name} · Daybook"
+- host = URI(@pre_auth.redirect_uri).host
+- content_for :title, "Connect #{host} · Daybook"
 
-%h1.auth-title Connect #{@pre_auth.client.name}
+%h1.auth-title Connect #{host}
 %p.text-body-secondary.mb-4
-  %strong= @pre_auth.client.name
-  (#{URI(@pre_auth.redirect_uri).host}) wants access to the Daybook of
-  %strong= Current.user.email_address
+  %strong= host
+  (calling itself “#{@pre_auth.client.name}”) wants access to the Daybook of
+  = succeed "." do
+    %strong= Current.user.email_address
+  Only allow this if you started connecting from #{host}.
 
 %p.mb-2 It will be able to:
 %ul.mb-4

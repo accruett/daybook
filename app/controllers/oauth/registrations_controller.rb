@@ -4,7 +4,7 @@ module Oauth
 
     def create
       client = Doorkeeper::Application.new(
-        name: registration_params[:client_name].presence || redirect_host,
+        name: registration_params[:client_name].presence&.truncate(100) || redirect_host,
         redirect_uri: redirect_uris.join("\n"),
         confidential: false
       )
