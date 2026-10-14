@@ -40,7 +40,7 @@
   - @trackers.each do |tracker|
     .finance-tab{ class: ("is-current" if tracker == @tracker) }
       = link_to new_entry_path(tracker_id: tracker.id, date: entry_date),
-        class: "btn finance-tab-add is-#{tracker.key}", data: { turbo_frame: "entry_modal" },
+        class: "btn finance-tab-add tint-#{tracker.color}", data: { turbo_frame: "entry_modal" },
         "aria-label": "Add #{tracker.name.downcase}" do
         %i.bi.bi-plus-square.fs-5.lh-1
       = link_to finance_month_path(@month[:date], tracker.key), class: "finance-tab-link",

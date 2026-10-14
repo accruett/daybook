@@ -129,6 +129,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Look is "Ink": warm paper background, near-black ink, blue accent, Manrope font (vendored in `vendor/assets/stylesheets/fonts`, loaded via `@font-face` in `application.css`).
 - All colours are `--db-*` tokens in `app/assets/stylesheets/application.css`, mapped onto Bootstrap's `--bs-*` vars (including `--bs-primary`/`--bs-danger` and their
   `-rgb`, so `text-bg-*` and `text-danger` use Ink colours). Prefer Bootstrap utilities and these tokens over new hard-coded colours.
+- A tracker's colour is its `tint-*` class (Income green, Expense red, Investment teal); anything
+  standing for a tracker (icons, `+` buttons, summary bars) uses that tint, never a per-key colour.
+- App icons in `public/`: `icon.svg`/`icon.png` (rounded), `icon-maskable.png` (full-bleed, mark
+  in the safe zone) and `apple-touch-icon.png` (180px, square). Both layouts link the PWA manifest
+  (`app/views/pwa/manifest.json.haml`) and set `theme-color` to the paper colour.
 - Light/dark: the `application` layout follows the OS via an inline head script that sets `data-bs-theme` (Bootstrap 5.3 dark mode). The `auth` layout is always light (`data-bs-theme="light"`, `color-scheme: light`).
 - Every Bootstrap var overridden in the light token block must also be overridden in the `[data-bs-theme="dark"]` block — the light block also matches `:root`, so a missing dark override silently leaks light values into dark mode.
 

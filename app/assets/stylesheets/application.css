@@ -851,7 +851,7 @@
 }
 
 .finance-summary .is-spent {
-  background: var(--db-tint-orange);
+  background: var(--db-tint-red);
 }
 .finance-summary .is-invested {
   background: var(--db-tint-teal);
@@ -957,16 +957,7 @@
 
 .finance-tab-add {
   margin: 0.1rem 0 0 0.45rem;
-}
-
-.finance-tab-add.is-income {
-  color: var(--db-tint-blue);
-}
-.finance-tab-add.is-expense {
-  color: var(--db-tint-red);
-}
-.finance-tab-add.is-investment {
-  color: var(--db-tint-green);
+  color: var(--tint);
 }
 
 .finance-tab-link {
