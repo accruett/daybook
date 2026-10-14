@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Registrations", type: :request do
-  describe "GET /registration/new" do
+  describe "GET /register" do
     it "renders the sign-up form" do
       get new_registration_path
 

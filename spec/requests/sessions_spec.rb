@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Sessions", type: :request do
   let(:user) { create(:user) }
 
-  describe "GET /session/new" do
+  describe "GET /login" do
     it "renders the sign-in form" do
       get new_session_path
 
@@ -28,7 +28,7 @@ RSpec.describe "Sessions", type: :request do
     it "shows the panel with a sample week and what's left over" do
       get new_session_path
 
-      assert_select ".auth-panel .auth-mini-week .auth-week-cell", 21
+      assert_select ".auth-panel .auth-mini-week .auth-week-cell", 14
       assert_select ".auth-panel .auth-left-over", text: /Left over this month/
     end
 

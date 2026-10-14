@@ -15,8 +15,13 @@ Rails.application.routes.draw do
   end
   get "privacy", to: "privacy#show"
   get "terms", to: "terms#show"
-  resource :session
-  resource :registration, only: %i[ new create ]
+
+  resource :session, only: %i[ create destroy ]
+  get "login", to: "sessions#new", as: :new_session
+
+  resource :registration, only: %i[ create ]
+  get "register", to: "registrations#new", as: :new_registration
+
   resources :confirmations, param: :token, only: %i[ new create show ]
   resources :passwords, param: :token
   resources :trackers, only: :index do
