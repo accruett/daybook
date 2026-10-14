@@ -34,7 +34,6 @@ class OauthAccessToken < Doorkeeper::AccessToken
   belongs_to :user, foreign_key: :resource_owner_id
 
   before_create :carry_over_connected_at, if: :previous_refresh_token?
-  after_create :revoke_earlier_connections, unless: :previous_refresh_token?
 
   scope :connection_expired, -> { where(connected_at: ...CONNECTION_LIFETIME.ago) }
 
@@ -45,10 +44,5 @@ class OauthAccessToken < Doorkeeper::AccessToken
   private
     def carry_over_connected_at
       self.connected_at = self.class.find_by!(refresh_token: previous_refresh_token).connected_at
-    end
-
-    def revoke_earlier_connections
-      self.class.where(resource_owner_id:, application_id:, revoked_at: nil).where.not(id:)
-        .update_all(revoked_at: Time.current)
     end
 end

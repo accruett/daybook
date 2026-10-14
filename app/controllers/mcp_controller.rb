@@ -2,10 +2,10 @@ class McpController < ActionController::API
   before_action :authenticate
 
   def handle
-    status, headers, body = transport.handle_request(request)
+    status, transport_headers, body = transport.handle_request(request)
 
     self.status = status
-    self.headers.merge!(headers)
+    headers.merge!(transport_headers)
     self.response_body = body
   end
 
@@ -18,20 +18,13 @@ class McpController < ActionController::API
     end
 
     def bearer_challenge
-      challenge = %(Bearer resource_metadata="#{resource_metadata_url}", scope="mcp")
+      challenge = %(Bearer resource_metadata="#{oauth_protected_resource_url}", scope="mcp")
 
       if doorkeeper_token.nil?
         challenge
-      elsif doorkeeper_token.connection_expired?
-        message = OauthAccessToken::CONNECTION_EXPIRED_MESSAGE
-        %(#{challenge}, error="invalid_token", error_description="#{message}")
       else
         %(#{challenge}, error="invalid_token")
       end
-    end
-
-    def resource_metadata_url
-      "#{request.base_url}/.well-known/oauth-protected-resource"
     end
 
     def transport
@@ -50,7 +43,7 @@ class McpController < ActionController::API
         title: "Daybook",
         tools: [ ListTrackersTool, LogEntryTool ],
         server_context: {
-          user: User.find(doorkeeper_token.resource_owner_id)
+          user: doorkeeper_token.user
         }
       )
     end

@@ -171,16 +171,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   Plain http redirect URIs are allowed only for loopback (`localhost`, `127.0.0.1`, `::1`).
 - Tokens are `OauthAccessToken < Doorkeeper::AccessToken` (`access_token_class`). A connection
   lasts 90 days from consent, not from the last refresh: `connected_at` is copied from the
-  previous token on each refresh. A new consent (a token with no previous refresh token)
-  revokes that user's earlier tokens for the same client, so only one connection per client
-  stays live. Past 90 days, `Oauth::TokensController` refuses the refresh with
-  `invalid_grant` and `/mcp` answers 401 `error="invalid_token"` with the same "sign in again"
-  `error_description`, so the client re-runs the OAuth flow.
-- `Oauth::NotifyExpiringConnectionsJob` emails users (`OauthMailer#connection_expiring`) about
-  connections expiring 24–48h from now; run it once a day. `bin/rails oauth:cleanup`
-  (`Oauth::Cleanup`) deletes revoked and expired tokens, unused expired codes, and clients over a
-  day old that were never authorized. Used (revoked) codes are kept as the record that a client
-  was authorized, so its `client_id` keeps working after its tokens are cleaned up.
+  previous token on each refresh. A new consent revokes that user's earlier tokens for the
+  same client (Doorkeeper's `revoke_previous_authorization_code_token`), so only one connection
+  per client stays live. Past 90 days, `Oauth::TokensController` refuses the refresh with
+  `invalid_grant` and a "sign in again" `error_description`, so the client re-runs the OAuth
+  flow. `/mcp` itself only checks the 1-hour access token.
+- Two rake tasks must each run once a day from host cron (nothing in the app schedules them):
+  `bin/rails oauth:notify_expiring` (`Oauth::NotifyExpiringConnections`) emails users
+  (`OauthMailer#connection_expiring`) about connections expiring 24–48h from now, and
+  `bin/rails oauth:cleanup` (`Oauth::Cleanup`) deletes revoked and expired tokens, unused
+  expired codes, and clients over a day old that were never authorized. Used (revoked) codes are
+  kept as the record that a client was authorized, so its `client_id` keeps working after its
+  tokens are cleaned up.
+- Production has no queue backend (Active Job `:async`, in-process), so a job queued from a
+  rake task or runner is lost when the process exits; such tasks set
+  `ActiveJob::Base.queue_adapter = :inline` first.
 - We add what Doorkeeper 5 lacks: `WellKnownController` (RFC 8414 auth-server and RFC 9728
   protected-resource metadata, literal hashes that must match the initializer) and
   `Oauth::RegistrationsController` (RFC 7591 dynamic registration, public clients only, named

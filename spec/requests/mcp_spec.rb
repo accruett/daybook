@@ -52,18 +52,6 @@ RSpec.describe "MCP endpoint", type: :request do
     expect(response.headers["WWW-Authenticate"]).to end_with('scope="mcp", error="invalid_token"')
   end
 
-  it "asks to sign in again once the connection is past 90 days" do
-    access_token.update!(created_at: 2.hours.ago, connected_at: 91.days.ago)
-
-    rpc("initialize", initialize_params)
-
-    expect(response).to have_http_status(:unauthorized)
-    expect(response.headers["WWW-Authenticate"]).to end_with(
-      'error="invalid_token", error_description="This connection to Daybook expired after ' \
-      '90 days. Sign in again to reconnect."'
-    )
-  end
-
   it "refuses a token passed in the query string" do
     post mcp_path(access_token: access_token.plaintext_token), as: :json,
       params: { jsonrpc: "2.0", id: 1, method: "initialize", params: initialize_params }

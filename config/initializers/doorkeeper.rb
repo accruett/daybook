@@ -7,6 +7,7 @@ Doorkeeper.configure do
 
   grant_flows %w[ authorization_code ]
   use_refresh_token
+  revoke_previous_authorization_code_token
   force_pkce
   pkce_code_challenge_methods %w[ S256 ]
 
