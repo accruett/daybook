@@ -35,6 +35,7 @@
   --db-panel-line: #343846;
   --db-panel-card: #1e212a;
   --db-highlight: #8fa2ff;
+  --db-on-highlight: #14161c;
   --db-surface: #fbf9f5;
   --db-surface-2: #efe9de;
   --db-on-accent: #ffffff;
@@ -92,6 +93,7 @@
   --db-panel-line: #3a352b;
   --db-panel-card: #2a261f;
   --db-highlight: #a3b3ff;
+  --db-on-highlight: #14161c;
   --db-surface: #1f1c16;
   --db-surface-2: #29251d;
   --db-on-accent: #ffffff;
@@ -133,13 +135,13 @@
 /* Components */
 
 .btn-primary {
-  --bs-btn-color: #fff;
+  --bs-btn-color: var(--db-on-accent);
   --bs-btn-bg: var(--db-accent);
   --bs-btn-border-color: var(--db-accent);
-  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-color: var(--db-on-accent);
   --bs-btn-hover-bg: var(--db-accent-hover);
   --bs-btn-hover-border-color: var(--db-accent-hover);
-  --bs-btn-active-color: #fff;
+  --bs-btn-active-color: var(--db-on-accent);
   --bs-btn-active-bg: var(--db-accent-hover);
   --bs-btn-active-border-color: var(--db-accent-hover);
   --bs-btn-disabled-bg: var(--db-accent);
@@ -232,7 +234,7 @@
   height: 2rem;
   border-radius: 0.5625rem;
   background: var(--db-accent);
-  color: #fff;
+  color: var(--db-on-accent);
 }
 
 .eyebrow {
@@ -519,25 +521,6 @@
 .form-select:focus {
   border-color: var(--db-accent);
   box-shadow: 0 0 0 0.25rem rgba(var(--db-accent-rgb), 0.15);
-}
-
-/* Prev/next week arrows either side of the week title */
-.week-pager-link {
-  display: inline-flex;
-  color: var(--db-muted);
-  font-size: 1.5rem;
-  line-height: 1;
-  text-decoration: none;
-  transition: color 0.15s;
-}
-
-.week-pager-link:hover {
-  color: var(--db-accent);
-}
-
-.week-pager-link.disabled {
-  color: var(--db-line);
-  cursor: not-allowed;
 }
 
 .week-table {
@@ -867,7 +850,7 @@
   background: var(--db-highlight);
 }
 
-.finance-month {
+.pager {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -877,7 +860,7 @@
   background: var(--db-surface);
 }
 
-.finance-month-step {
+.pager-step {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -888,17 +871,17 @@
   text-decoration: none;
 }
 
-.finance-month-step:hover {
+.pager-step:hover {
   background: var(--db-surface-2);
   color: var(--db-ink);
 }
 
-.finance-month-step.is-disabled {
+.pager-step.is-disabled {
   opacity: 0.35;
   pointer-events: none;
 }
 
-.finance-month-name {
+.pager-label {
   min-width: 8.5rem;
   font-size: 0.92rem;
   font-weight: 700;
@@ -1182,7 +1165,7 @@
   padding: 0.25rem 0.625rem;
   border-radius: 999px;
   background: var(--db-highlight);
-  color: #14161c;
+  color: var(--db-on-highlight);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -1228,7 +1211,7 @@
 .auth-week .is-today .auth-week-day {
   border-color: var(--db-highlight);
   background: var(--db-highlight);
-  color: #14161c;
+  color: var(--db-on-highlight);
 }
 
 @media (min-width: 576px) {

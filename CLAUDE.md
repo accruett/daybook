@@ -91,6 +91,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Page header for top-level pages (Trackers, Finance): `.page-head` with the back link on the
   left via `render "shared/back_link", path:, label:` and the title block on the right in
   `.page-head-title`. Use this partial for every back link; don't hand-roll one.
+- Prev/next paging (the week on Today, the month on Finance) uses the `.pager` pill:
+  `.pager-step` links either side of a `.pager-label`, and a disabled step is a
+  `span.pager-step.is-disabled` with `aria-disabled`.
 - Failed form submits render with `status: :unprocessable_entity`.
 - Flash in the `auth` layout is plain inline Bootstrap alerts at the top of the auth card
   (`layouts/auth/_flash`): notice is `alert-primary` `role="status"`, anything else

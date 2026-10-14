@@ -61,6 +61,14 @@ RSpec.describe "Dashboard", type: :request do
       expect(response.body).to include(root_path(week: "2026-10-05"))
     end
 
+    it "pages between weeks, with no next week from the current one" do
+      get root_path
+
+      assert_select ".pager a[aria-label='Previous week'][href=?]", "/?week=2026-09-28"
+      assert_select ".pager .is-disabled[aria-label='Next week']"
+      assert_select ".pager-label", text: "5–11 Oct"
+    end
+
     it "links Log, today's cell and earlier cells to the entry modal" do
       get root_path
 

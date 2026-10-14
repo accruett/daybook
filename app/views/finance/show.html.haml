@@ -7,18 +7,18 @@
 .page-head
   = render "shared/back_link", path: root_path, label: "Back to today"
   .page-head-title.d-flex.flex-wrap.align-items-center.gap-3
-    .finance-month{ role: "group", "aria-label": "Month" }
+    .pager{ role: "group", "aria-label": "Month" }
       = link_to finance_month_path(@month[:date].prev_month, @tab),
-        class: "finance-month-step", "aria-label": "Previous month" do
+        class: "pager-step", "aria-label": "Previous month" do
         %i.bi.bi-chevron-left
-      %span.finance-month-name= month_name
+      %span.pager-label= month_name
       - if @month[:current]
-        %span.finance-month-step.is-disabled{ "aria-label": "Next month",
+        %span.pager-step.is-disabled{ "aria-label": "Next month",
           "aria-disabled": "true" }
           %i.bi.bi-chevron-right
       - else
         = link_to finance_month_path(@month[:date].next_month, @tab),
-          class: "finance-month-step", "aria-label": "Next month" do
+          class: "pager-step", "aria-label": "Next month" do
           %i.bi.bi-chevron-right
     = link_to new_entry_path(tracker_id: @tracker.id, date: entry_date),
       class: "btn btn-primary", data: { turbo_frame: "entry_modal" } do

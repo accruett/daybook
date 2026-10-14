@@ -66,14 +66,14 @@ RSpec.describe "Finance", type: :request do
     it "pages between months, with no next month from the current one" do
       get finance_path
 
-      assert_select ".finance-month a[aria-label='Previous month'][href=?]",
+      assert_select ".pager a[aria-label='Previous month'][href=?]",
         "/finance?month=2026-09"
-      assert_select ".finance-month .is-disabled[aria-label='Next month']"
-      assert_select ".finance-month-name", text: "October 2026"
+      assert_select ".pager .is-disabled[aria-label='Next month']"
+      assert_select ".pager-label", text: "October 2026"
 
       get finance_path(month: "2026-08", tab: "expense")
 
-      assert_select ".finance-month a[aria-label='Next month'][href=?]",
+      assert_select ".pager a[aria-label='Next month'][href=?]",
         "/finance?month=2026-09&tab=expense"
     end
 
