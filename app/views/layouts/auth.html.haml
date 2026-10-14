@@ -11,6 +11,14 @@
     %meta{ content: "yes", name: "apple-mobile-web-app-capable" }/
     %meta{ content: "Daybook", name: "application-name" }/
     %meta{ content: "yes", name: "mobile-web-app-capable" }/
+    %meta{ content: "Daybook by Accruett: a daily log for habits and money.",
+      name: "description" }/
+    %meta{ content: "website", property: "og:type" }/
+    %meta{ content: "Daybook by Accruett", property: "og:site_name" }/
+    %meta{ content: content_for(:title) || "Daybook", property: "og:title" }/
+    %meta{ content: "A daily log for habits and money.", property: "og:description" }/
+    %meta{ content: "#{request.base_url}/icon.png", property: "og:image" }/
+    %meta{ content: "summary", name: "twitter:card" }/
     = csrf_meta_tags
     = csp_meta_tag
     = yield :head
@@ -33,9 +41,13 @@
           %header
             = link_to root_path, class: "brand" do
               = render "shared/logo"
-              Daybook
+              %span.brand-name
+                Daybook
+                %span.brand-by by Accruett
           %main.auth-content
             .auth-card
               = render "layouts/auth/flash"
               = yield
-          %footer.auth-footer © #{Date.current.year} Daybook
+          %footer.auth-footer
+            %span © #{Date.current.year} Accruett. Daybook is an Accruett product.
+            = link_to "accruett.com", "https://accruett.com"

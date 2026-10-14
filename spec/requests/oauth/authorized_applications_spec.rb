@@ -27,6 +27,12 @@ RSpec.describe "OAuth authorized applications", type: :request do
       expect(response.body).to include(oauth_authorized_applications_path, "Connected apps")
     end
 
+    it "links to Accruett from the account menu" do
+      get root_path
+
+      expect(response.body).to include("by Accruett", "https://accruett.com")
+    end
+
     it "lists only the user's connected apps, with their host and the MCP URL" do
       connect(claude)
       connect(Doorkeeper::Application.create!(name: "Revoked app", confidential: false,

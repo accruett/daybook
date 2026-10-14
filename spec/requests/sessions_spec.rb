@@ -11,6 +11,22 @@ RSpec.describe "Sessions", type: :request do
       expect(response.body).to include("Welcome back")
     end
 
+    it "shows Daybook as an Accruett product" do
+      get new_session_path
+
+      expect(response.body).to include("by Accruett", "Daybook is an Accruett product",
+        "https://accruett.com")
+    end
+
+    it "describes Daybook by Accruett for link previews" do
+      get new_session_path
+
+      expect(response.body).to include(
+        %(<meta content="Daybook by Accruett" property="og:site_name">),
+        %(<meta content="http://www.example.com/icon.png" property="og:image">)
+      )
+    end
+
     it "sends signed-in users to the dashboard" do
       sign_in(user)
 

@@ -40,7 +40,10 @@ class McpController < ActionController::API
     def server
       MCP::Server.new(
         name: "daybook",
-        title: "Daybook",
+        title: "Daybook by Accruett",
+        description: "Daybook, a daily log for habits and money, made by Accruett.",
+        website_url: root_url,
+        icons: [ { src: "#{root_url}icon.png", mime_type: "image/png", sizes: [ "512x512" ] } ],
         tools: [ ListTrackersTool, LogEntryTool ],
         server_context: {
           user: doorkeeper_token.user

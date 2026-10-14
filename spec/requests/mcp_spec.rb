@@ -64,7 +64,8 @@ RSpec.describe "MCP endpoint", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body["result"]).to include("protocolVersion" => "2025-06-18")
-    expect(response.parsed_body.dig("result", "serverInfo")).to include("name" => "daybook")
+    expect(response.parsed_body.dig("result", "serverInfo")).to include("name" => "daybook",
+      "title" => "Daybook by Accruett", "websiteUrl" => "http://www.example.com/")
     expect(response.headers["Mcp-Session-Id"]).to be_nil
   end
 

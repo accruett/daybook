@@ -36,7 +36,9 @@
         .container
           = link_to root_path, class: "brand" do
             = render "shared/logo"
-            Daybook
+            %span.brand-name
+              Daybook
+              %span.brand-by by Accruett
           .app-nav-links.d-none.d-sm-flex
             = render "shared/nav_links", link_class: "app-nav-link"
           .dropdown
@@ -53,6 +55,11 @@
                 form: { data: { turbo: false } } do
                 %i.bi.bi-box-arrow-right.me-2
                 Sign out
+              %hr.dropdown-divider
+              = link_to "https://accruett.com", class: "dropdown-item brand-endorsement" do
+                %strong Daybook
+                by Accruett
+                %i.bi.bi-box-arrow-up-right.ms-1
     = render "shared/flash"
     %main.container.py-5
       = yield

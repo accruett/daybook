@@ -25,6 +25,7 @@ RSpec.describe "Well-known OAuth metadata", type: :request do
 
         expect(response.parsed_body).to eq(
           "resource" => "http://www.example.com/mcp",
+          "resource_name" => "Daybook by Accruett",
           "authorization_servers" => [ "http://www.example.com" ],
           "scopes_supported" => [ "mcp" ],
           "bearer_methods_supported" => [ "header" ]

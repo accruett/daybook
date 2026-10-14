@@ -1,4 +1,4 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: "Daybook <no-reply@accruett.com>"
+  default from: "Daybook by Accruett <no-reply@accruett.com>"
   layout "mailer"
 end

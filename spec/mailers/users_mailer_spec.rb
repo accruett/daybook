@@ -8,7 +8,13 @@ RSpec.describe UsersMailer, type: :mailer do
     it "is addressed to the user" do
       expect(mail.to).to eq([ user.email_address ])
       expect(mail.from).to eq([ "no-reply@accruett.com" ])
+      expect(mail[:from].display_names).to eq([ "Daybook by Accruett" ])
       expect(mail.subject).to eq("Confirm your email for Daybook")
+    end
+
+    it "signs off as Daybook by Accruett in both parts" do
+      expect(mail.html_part.body.decoded).to include("by Accruett", "http://example.com/")
+      expect(mail.text_part.body.decoded).to include("Daybook by Accruett\nhttp://example.com/")
     end
 
     it "links to a working confirmation URL in both parts" do

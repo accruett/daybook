@@ -120,6 +120,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Styling & theme
 
+- Daybook is an Accruett product, shown as "Daybook by Accruett": "Daybook" leads and "by
+  Accruett" is smaller muted text (`.brand-by`), never the accent colour. It appears under the
+  brand in both layouts, in the auth footer, the account dropdown, emails, the auth layout's
+  description/Open Graph tags, the static error pages in `public/` (self-contained HTML with
+  inline CSS copying the Ink tokens, since the app may be down) and the MCP server's `title` and
+  `resource_name`; MCP tool responses carry no branding.
 - Look is "Ink": warm paper background, near-black ink, blue accent, Manrope font (vendored in `vendor/assets/stylesheets/fonts`, loaded via `@font-face` in `application.css`).
 - All colours are `--db-*` tokens in `app/assets/stylesheets/application.css`, mapped onto Bootstrap's `--bs-*` vars (including `--bs-primary`/`--bs-danger` and their
   `-rgb`, so `text-bg-*` and `text-danger` use Ink colours). Prefer Bootstrap utilities and these tokens over new hard-coded colours.
@@ -132,7 +138,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   AWS gem. SMTP credentials live in Rails credentials under `ses.smtp_username` /
   `ses.smtp_password`: SES "IAM SMTP credentials" (username starts `AKIA`), not IAM access
   keys and not "Mail Manager SMTP" credentials (`inp…`), which the standard endpoint rejects.
-- Mail is from `Daybook <no-reply@accruett.com>` (`ApplicationMailer`); `accruett.com` is
+- Mail is from `Daybook by Accruett <no-reply@accruett.com>` (`ApplicationMailer`), and both
+  mailer layouts end with a "Daybook by Accruett" sign-off; `accruett.com` is
   verified in SES as a domain identity with DKIM, so any `@accruett.com` sender works. Development uses `letter_opener`, tests `:test`.
 - Always send with `deliver_later`. Bounce/complaint handling (SNS) isn't set up yet.
 

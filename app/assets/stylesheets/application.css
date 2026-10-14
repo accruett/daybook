@@ -194,6 +194,29 @@
   color: var(--db-ink);
 }
 
+.brand-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  line-height: 1.05;
+}
+
+.brand-by {
+  color: var(--db-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.brand-endorsement {
+  color: var(--db-muted);
+  font-size: 0.8rem;
+}
+
+.brand-endorsement strong {
+  color: var(--bs-body-color);
+}
+
 .brand-mark {
   display: inline-flex;
   align-items: center;
@@ -1065,8 +1088,17 @@
 }
 
 .auth-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
   color: var(--db-muted);
   font-size: 0.8rem;
+}
+
+.auth-footer a {
+  font-weight: 600;
+  text-decoration: none;
 }
 
 /* Content stays a centered, readable-width group however wide the panel is */

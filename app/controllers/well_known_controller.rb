@@ -17,6 +17,7 @@ class WellKnownController < ActionController::API
   def oauth_protected_resource
     render json: {
       resource: "#{request.base_url}/mcp",
+      resource_name: "Daybook by Accruett",
       authorization_servers: [ request.base_url ],
       scopes_supported: [ "mcp" ],
       bearer_methods_supported: [ "header" ]

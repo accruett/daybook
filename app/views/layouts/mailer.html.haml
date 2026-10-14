@@ -3,6 +3,11 @@
   %head
     %meta{ :content => "text/html; charset=utf-8", "http-equiv" => "Content-Type" }/
     :css
-      /* Email styles need to be inline */
+      .signoff { margin-top: 32px; color: #5b6070; font-size: 13px; }
+      .signoff strong { color: #14161c; }
   %body
     = yield
+    %p.signoff
+      %strong Daybook
+      by Accruett ·
+      = link_to root_url, root_url
