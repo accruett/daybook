@@ -13,8 +13,10 @@ RSpec.describe UsersMailer, type: :mailer do
     end
 
     it "signs off as Daybook by Accruett in both parts" do
-      expect(mail.html_part.body.decoded).to include("by Accruett", "http://example.com/")
-      expect(mail.text_part.body.decoded).to include("Daybook by Accruett\nhttp://example.com/")
+      expect(mail.html_part.body.decoded)
+        .to include("by Accruett · Every day, accounted for.", "http://example.com/")
+      expect(mail.text_part.body.decoded)
+        .to include("Daybook by Accruett · Every day, accounted for.\nhttp://example.com/")
     end
 
     it "links to a working confirmation URL in both parts" do

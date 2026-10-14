@@ -23,7 +23,19 @@ RSpec.describe "Sessions", type: :request do
 
       expect(response.body).to include(
         %(<meta content="Daybook by Accruett" property="og:site_name">),
-        %(<meta content="http://www.example.com/icon.png" property="og:image">)
+        %(<meta content="http://www.example.com/icon.png" property="og:image">),
+        %(<meta content="Every day, accounted for. A daily log for habits and finance." ) +
+          %(property="og:description">),
+        %(<meta content="Every day, accounted for. Daybook by Accruett is a daily log ) +
+          %(for habits and finance." name="description">)
+      )
+    end
+
+    it "shows the tagline under the logo for phones" do
+      get new_session_path
+
+      expect(response.body).to include(
+        %(<p class="brand-tagline d-lg-none">Every day, accounted for.</p>)
       )
     end
 

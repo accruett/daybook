@@ -43,7 +43,7 @@ habits = [
 finance = [
   {
     key: "income", name: "Income", icon: "wallet2", color: "green",
-    description: "Money received: salary, freelance work, interest, dividends.",
+    description: "What you receive: salary, freelance work, interest, dividends.",
     fields: [
       { key: "amount", label: "Amount", type: "money", required: true },
       { key: "source", label: "Source", type: "choice", required: true,
@@ -54,7 +54,7 @@ finance = [
   },
   {
     key: "expense", name: "Expense", icon: "receipt", color: "red",
-    description: "Money spent. One entry per purchase or bill.",
+    description: "What you spend. One entry per purchase or bill.",
     fields: [
       { key: "amount", label: "Amount", type: "money", required: true },
       { key: "category", label: "Category", type: "choice", required: true,
@@ -69,7 +69,7 @@ finance = [
   },
   {
     key: "investment", name: "Investment", icon: "graph-up-arrow", color: "teal",
-    description: "Money put into investments or savings.",
+    description: "What you put into investments or savings.",
     fields: [
       { key: "amount", label: "Amount", type: "money", required: true },
       { key: "instrument", label: "Into", type: "choice", required: true,

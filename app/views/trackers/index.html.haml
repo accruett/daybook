@@ -27,6 +27,6 @@
         - if @finance_on
           Finance is on. Manage it from the Finance page.
         - else
-          Money isn't a habit, so it has its own section.
+          Finance isn't a habit, so it has its own section.
     = link_to @finance_on ? "Open Finance" : "Go to Finance", finance_path,
       class: "btn btn-sm #{@finance_on ? "btn-outline-secondary" : "btn-primary"}"

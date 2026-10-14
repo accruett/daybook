@@ -208,6 +208,13 @@
   letter-spacing: 0;
 }
 
+.brand-tagline {
+  margin: 0.75rem 0 0;
+  color: var(--db-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .brand-endorsement {
   color: var(--db-muted);
   font-size: 0.8rem;

@@ -41,7 +41,7 @@ class McpController < ActionController::API
       MCP::Server.new(
         name: "daybook",
         title: "Daybook by Accruett",
-        description: "Daybook, a daily log for habits and money, made by Accruett.",
+        description: "Daybook, a daily log for habits and finance, made by Accruett.",
         website_url: root_url,
         icons: [ { src: "#{root_url}icon.png", mime_type: "image/png", sizes: [ "512x512" ] } ],
         tools: [ ListTrackersTool, LogEntryTool ],

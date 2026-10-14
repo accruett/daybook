@@ -126,6 +126,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   description/Open Graph tags, the static error pages in `public/` (self-contained HTML with
   inline CSS copying the Ink tokens, since the app may be down) and the MCP server's `title` and
   `resource_name`; MCP tool responses carry no branding.
+- Tagline is "Every day, accounted for." and the descriptor is "A daily log for habits and
+  finance." (say "finance", not "money", in copy). Where both fit (meta/OG description, PWA
+  manifest) the tagline leads; emails sign off with the tagline, and the MCP server description
+  uses only the descriptor.
 - Look is "Ink": warm paper background, near-black ink, blue accent, Manrope font (vendored in `vendor/assets/stylesheets/fonts`, loaded via `@font-face` in `application.css`).
 - All colours are `--db-*` tokens in `app/assets/stylesheets/application.css`, mapped onto Bootstrap's `--bs-*` vars (including `--bs-primary`/`--bs-danger` and their
   `-rgb`, so `text-bg-*` and `text-danger` use Ink colours). Prefer Bootstrap utilities and these tokens over new hard-coded colours.
