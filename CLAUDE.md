@@ -90,7 +90,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   by Turbo). Vendored Bootstrap is a UMD build: use `window.bootstrap`, not ES imports.
 - Page header for top-level pages (Trackers, Finance): `.page-head` with the back link on the
   left via `render "shared/back_link", path:, label:` and the title block on the right in
-  `.page-head-title`. Use this partial for every back link; don't hand-roll one.
+  `.page-head-title`. Use this partial for every back link; don't hand-roll one. Its icon is
+  `bi-arrow-left-circle fs-2` inside the bordered `.back-link-ring` on purpose (the circle
+  inside a ring is the intended look); don't swap it for a plain arrow.
 - Prev/next paging (the week on Today, the month on Finance) uses the `.pager` pill:
   `.pager-step` links either side of a `.pager-label`, and a disabled step is a
   `span.pager-step.is-disabled` with `aria-disabled`.
@@ -101,7 +103,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Flash in the `application` layout shows as Bootstrap toasts via `shared/flash` (a `#toasts`
   container aligned to `.container`, `toast-container-sticky` just below the navbar so it never
   covers the nav). Each toast is `shared/_toast` (`type:`, `message:`; colour from
-  `toast_class`), rendered hidden (`.fade`, no `.show`; pre-showing it makes Bootstrap's `show()`
+  `toast_class`: notices are a green-tinted `.toast-notice` with a green border and check,
+  `alert`/`error` `text-bg-danger` with an exclamation icon), rendered hidden (`.fade`, no `.show`; pre-showing it makes Bootstrap's `show()`
   blink it) and faded in by `toast_controller.js` once it sits in `#toasts`; it removes itself
   from the DOM once hidden. Notices are `role="status"` and auto-hide after 3s;
   `alert`/`error` are `role="alert"` and stay until dismissed.
@@ -153,6 +156,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Mail is from `Daybook by Accruett <no-reply@accruett.com>` (`ApplicationMailer`), and both
   mailer layouts end with a "Daybook by Accruett" sign-off; `accruett.com` is
   verified in SES as a domain identity with DKIM, so any `@accruett.com` sender works. Development uses `letter_opener`, tests `:test`.
+- HTML emails share `layouts/mailer`: a white card on paper with a logo header (`/icon.png`)
+  and the sign-off, styled with copied Ink hex values (email can't read CSS variables). Each
+  email greets the user by name and puts its main action in `shared/email_button` (a button plus
+  the link written out); text parts stay plain.
 - Always send with `deliver_later`. Bounce/complaint handling (SNS) isn't set up yet.
 
 ## Deployment

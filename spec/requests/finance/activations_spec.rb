@@ -19,8 +19,10 @@ RSpec.describe "Finance activation", type: :request do
     post finance_activation_path
     follow_redirect!
 
-    assert_select "#flash .toast.text-bg-primary[role=status][data-bs-autohide=true]",
+    assert_select "#flash .toast.toast-notice[role=status][data-bs-autohide=true]",
       text: /Finance is on\./
+    assert_select "#flash .toast-notice .bi-check-circle-fill"
+    assert_select "#flash .toast-notice .btn-close:not(.btn-close-white)"
   end
 
   it "turns finance off" do

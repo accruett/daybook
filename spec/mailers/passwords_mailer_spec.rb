@@ -11,6 +11,15 @@ RSpec.describe PasswordsMailer, type: :mailer do
       expect(mail.subject).to eq("Reset your password")
     end
 
+    it "has a Reset password button with the link written out below it" do
+      html = mail.html_part.body.decoded
+
+      expect(html).to match(
+        %r{<a class="button" href="http://example.com/passwords/[^"]+/edit">Reset password</a>}
+      )
+      expect(html).to include("Button not working?")
+    end
+
     it "links to a working password reset URL in both parts" do
       [ mail.html_part, mail.text_part ].each do |part|
         token = part.body.decoded[%r{/passwords/([^/"\s]+)/edit}, 1]

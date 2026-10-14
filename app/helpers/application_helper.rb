@@ -1,6 +1,6 @@
 module ApplicationHelper
   TOAST_CLASSES = {
-    "notice" => "text-bg-primary", "alert" => "text-bg-danger", "error" => "text-bg-danger"
+    "notice" => "toast-notice", "alert" => "text-bg-danger", "error" => "text-bg-danger"
   }.freeze
 
   def toast_class(type)

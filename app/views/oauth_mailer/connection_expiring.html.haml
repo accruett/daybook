@@ -4,7 +4,6 @@
   #{@application.name} has been connected to your Daybook for almost 90 days, so the connection
   expires tomorrow. The next time you use Daybook from #{@application.name}, it will ask you to
   sign in again.
-%p
-  You can see which apps are connected on your
-  = succeed "." do
-    = link_to "Connected apps page", oauth_authorized_applications_url
+%p You can see which apps are connected on your Connected apps page.
+= render "shared/email_button", label: "See connected apps",
+  url: oauth_authorized_applications_url

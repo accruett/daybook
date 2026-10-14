@@ -19,6 +19,16 @@ RSpec.describe UsersMailer, type: :mailer do
         .to include("Daybook by Accruett · Every day, accounted for.\nhttp://example.com/")
     end
 
+    it "shows the branded header and a Confirm email button" do
+      html = mail.html_part.body.decoded
+
+      expect(html).to include(%(src="http://example.com/icon.png"), "by Accruett")
+      expect(html).to match(
+        %r{<a class="button" href="http://example.com/confirmations/[^"]+">Confirm email</a>}
+      )
+      expect(html).to include("Button not working?")
+    end
+
     it "links to a working confirmation URL in both parts" do
       [ mail.html_part, mail.text_part ].each do |part|
         token = part.body.decoded[%r{/confirmations/([^"\s]+)}, 1]
