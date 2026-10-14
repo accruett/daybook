@@ -82,3 +82,6 @@ gem "strong_migrations", "~> 2.8"
 gem "doorkeeper", "~> 5.8"
 
 gem "mcp", "~> 1.7"
+
+gem "solid_queue", "~> 1.7"
+gem "solid_cache", "~> 1.0"

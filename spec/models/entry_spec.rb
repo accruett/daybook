@@ -3,6 +3,7 @@ require "rails_helper"
 # == Schema Information
 #
 # Table name: entries
+# Database name: primary
 #
 #  id                      :bigint           not null, primary key
 #  data                    :jsonb            not null

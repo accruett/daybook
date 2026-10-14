@@ -6,12 +6,22 @@ default: &default
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
 
 development:
-  <<: *default
-  host: <%= ENV.fetch("DB_HOST") { "localhost" } %>
-  port: <%= ENV.fetch("DB_PORT") { 5434 } %>
-  username: <%= ENV.fetch("DB_USERNAME") { "daybook" } %>
-  password: <%= ENV.fetch("DB_PASSWORD") { "password" } %>
-  database: daybook_development
+  primary: &primary_development
+    <<: *default
+    host: <%= ENV.fetch("DB_HOST") { "localhost" } %>
+    port: <%= ENV.fetch("DB_PORT") { 5434 } %>
+    username: <%= ENV.fetch("DB_USERNAME") { "daybook" } %>
+    password: <%= ENV.fetch("DB_PASSWORD") { "password" } %>
+    database: daybook_development
+  cache:
+    <<: *primary_development
+    database: daybook_development_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_development
+    database: daybook_development_queue
+    migrations_paths: db/queue_migrate
+    max_connections: 5
 
 test:
   <<: *default
@@ -28,3 +38,12 @@ production:
     host: <%= ENV.fetch("DB_HOST") { "localhost" } %>
     username: daybook
     password: <%= ENV["DAYBOOK_DATABASE_PASSWORD"] %>
+  cache:
+    <<: *primary_production
+    database: daybook_app_production_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    database: daybook_app_production_queue
+    migrations_paths: db/queue_migrate
+    max_connections: 5

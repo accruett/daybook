@@ -19,6 +19,7 @@ env:
     - DAYBOOK_DATABASE_PASSWORD
   clear:
     DB_HOST: daybook-db
+    SOLID_QUEUE_IN_PUMA: true
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"

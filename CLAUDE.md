@@ -144,6 +144,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Postgres is the `daybook-db` accessory (`postgres:17`) on the same box; the app's database is
   `daybook_app_production`. `daybook_production` in that container belongs to the retired
   portfolio app — leave it alone.
+- Active Job uses Solid Queue and the cache uses Solid Cache, in development and production,
+  each in its own database next to the primary (`daybook_app_production_queue` / `_cache`,
+  `daybook_development_queue` / `_cache`); `db:prepare` creates them and loads
+  `db/queue_schema.rb` / `db/cache_schema.rb`. They're set once in `config/application.rb`;
+  `test.rb` overrides them (`:test` / `:null_store`, `solid_queue.connects_to = nil`) because
+  test has no queue database.
+- The queue database has its own `max_connections: 5` (worker threads 3 + 2 that Solid Queue
+  needs); raise it if you raise the worker `threads` in `config/queue.yml`.
+- Solid Queue runs inside Puma when `SOLID_QUEUE_IN_PUMA` is set (`deploy.yml`, `Procfile.dev`),
+  so use `bin/dev` locally, not bare `bin/rails server`, or jobs sit in the queue. Recurring
+  tasks live in `config/recurring.yml`; `spec/config/recurring_spec.rb` checks each schedule
+  parses and each command's method exists.
 - `config/credentials.yml.enc` is committed and baked into the image; only `config/master.key` is
   secret, sent as `RAILS_MASTER_KEY` by `.kamal/secrets`. Export `DAYBOOK_DATABASE_PASSWORD`
   (the password Postgres was first initialised with) before running Kamal;
@@ -176,16 +188,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   per client stays live. Past 90 days, `Oauth::TokensController` refuses the refresh with
   `invalid_grant` and a "sign in again" `error_description`, so the client re-runs the OAuth
   flow. `/mcp` itself only checks the 1-hour access token.
-- Two rake tasks must each run once a day from host cron (nothing in the app schedules them):
-  `bin/rails oauth:notify_expiring` (`Oauth::NotifyExpiringConnections`) emails users
-  (`OauthMailer#connection_expiring`) about connections expiring 24–48h from now, and
-  `bin/rails oauth:cleanup` (`Oauth::Cleanup`) deletes revoked and expired tokens, unused
-  expired codes, and clients over a day old that were never authorized. Used (revoked) codes are
-  kept as the record that a client was authorized, so its `client_id` keeps working after its
-  tokens are cleaned up.
-- Production has no queue backend (Active Job `:async`, in-process), so a job queued from a
-  rake task or runner is lost when the process exits; such tasks set
-  `ActiveJob::Base.queue_adapter = :inline` first.
+- Two daily tasks run from Solid Queue's schedule in `config/recurring.yml` (production only):
+  `Oauth::NotifyExpiringConnections` emails users (`OauthMailer#connection_expiring`) about
+  connections expiring 24–48h from now, and `Oauth::Cleanup` deletes revoked and expired tokens,
+  unused expired codes, and clients over a day old that were never authorized. Used (revoked)
+  codes are kept as the record that a client was authorized, so its `client_id` keeps working
+  after its tokens are cleaned up. `bin/rails oauth:notify_expiring` / `oauth:cleanup` run them
+  by hand.
 - We add what Doorkeeper 5 lacks: `WellKnownController` (RFC 8414 auth-server and RFC 9728
   protected-resource metadata, literal hashes that must match the initializer) and
   `Oauth::RegistrationsController` (RFC 7591 dynamic registration, public clients only, named

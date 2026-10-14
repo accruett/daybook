@@ -47,6 +47,7 @@ Rails.application.configure do
 
   # Enqueue jobs (including deliver_later mail) so specs can assert on them.
   config.active_job.queue_adapter = :test
+  config.solid_queue.connects_to = nil
 
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr
