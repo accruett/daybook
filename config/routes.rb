@@ -24,6 +24,9 @@ Rails.application.routes.draw do
 
   resources :confirmations, param: :token, only: %i[ new create show ]
   resources :passwords, param: :token
+  resource :account, only: %i[ show update ] do
+    resource :password, only: :update, module: :accounts
+  end
   resources :trackers, only: :index do
     resource :subscription, only: %i[ create destroy ], module: :trackers
   end

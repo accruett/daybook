@@ -40,7 +40,8 @@ class User < ApplicationRecord
   validates :email_address, presence: true, uniqueness: true,
     format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: 8 }, allow_nil: true
-  validates :password, :password_confirmation, presence: true, on: :password_reset
+  validates :password, :password_confirmation, presence: true,
+    on: %i[ password_reset password_change ]
 
   validate :validate_only_one_admin
 

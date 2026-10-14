@@ -1,0 +1,44 @@
+- content_for :title, "Account settings · Daybook"
+
+= render "settings/header", tab: :account, subtitle: "Your name, email and password."
+
+.row.g-3
+  .col-lg-6
+    .card.db-card.h-100
+      .card-body
+        %h2.h5.fw-bold.mb-3 Profile
+        .mb-3
+          .form-label Email
+          .fw-semibold= @user.email_address
+        = form_with model: @user, url: account_path, method: :patch do |form|
+          .mb-3
+            = form.label :name, class: "form-label"
+            = form.text_field :name, class: field_class(@user, :name), required: true,
+              maxlength: 100, autocomplete: "name"
+            = field_error(@user, :name)
+          = form.submit "Save name", class: "btn btn-primary"
+  .col-lg-6
+    .card.db-card.h-100
+      .card-body
+        %h2.h5.fw-bold.mb-1 Password
+        %p.small.text-body-secondary.mb-3
+          Changing it signs you out on your other devices and disconnects connected apps.
+        = form_with model: @user, url: account_password_path, method: :patch do |form|
+          .mb-3
+            = form.label :password_challenge, "Current password", class: "form-label"
+            = form.password_field :password_challenge, required: true, maxlength: 72,
+              class: field_class(@user, :password_challenge), autocomplete: "current-password"
+            = field_error(@user, :password_challenge)
+          .mb-3
+            = form.label :password, "New password", class: "form-label"
+            = form.password_field :password, class: field_class(@user, :password),
+              required: true, autocomplete: "new-password", placeholder: "8+ characters",
+              minlength: 8, maxlength: 72
+            = field_error(@user, :password)
+          .mb-3
+            = form.label :password_confirmation, "Confirm new password", class: "form-label"
+            = form.password_field :password_confirmation, required: true, maxlength: 72,
+              class: field_class(@user, :password_confirmation), autocomplete: "new-password",
+              placeholder: "Repeat it"
+            = field_error(@user, :password_confirmation)
+          = form.submit "Change password", class: "btn btn-primary"

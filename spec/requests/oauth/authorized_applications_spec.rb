@@ -21,10 +21,13 @@ RSpec.describe "OAuth authorized applications", type: :request do
   context "when signed in" do
     before { sign_in(user) }
 
-    it "links to the page from the account menu" do
-      get root_path
+    it "shows as the Connected apps tab of Settings" do
+      get oauth_authorized_applications_path
 
-      expect(response.body).to include(oauth_authorized_applications_path, "Connected apps")
+      assert_select "h1", text: "Settings"
+      assert_select ".settings-tabs a.active[aria-current=page][href=?]",
+        oauth_authorized_applications_path, text: "Connected apps"
+      assert_select ".settings-tabs a:not(.active)[href=?]", account_path, text: "Account"
     end
 
     it "links to Accruett from the account menu" do

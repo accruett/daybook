@@ -50,9 +50,9 @@
               %i.bi.bi-person-circle.d-sm-none
               %span.d-none.d-sm-inline= Current.user.name
             .dropdown-menu.dropdown-menu-end
-              = link_to oauth_authorized_applications_path, class: "dropdown-item" do
-                %i.bi.bi-plug.me-2
-                Connected apps
+              = link_to account_path, class: "dropdown-item" do
+                %i.bi.bi-gear.me-2
+                Settings
               = link_to privacy_path, class: "dropdown-item" do
                 %i.bi.bi-shield-lock.me-2
                 Privacy policy

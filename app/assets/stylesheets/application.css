@@ -350,6 +350,13 @@
   min-width: 0;
 }
 
+.settings-tabs {
+  --bs-nav-link-color: var(--db-muted);
+  --bs-nav-link-hover-color: var(--db-ink);
+  --bs-nav-link-font-weight: 700;
+  border-bottom: 1px solid var(--db-line);
+}
+
 .back-link {
   display: inline-flex;
   align-items: center;

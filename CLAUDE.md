@@ -78,8 +78,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Hotwire minimal: Turbo Drive default. Add Frames/Streams/Stimulus only when asked.
 - Main nav is Today · Finance · Trackers (`shared/_nav_links`), shown in the navbar from `sm` up
   and as a fixed bottom tab bar (`.app-tabbar`) on phones. Finance always shows, even when off.
-  Account links (Connected apps, Privacy policy, Terms of use, Sign out) live in the navbar's
-  account dropdown (the user's name, an icon on phones); add new account-level pages there.
+  Account links (Settings, Privacy policy, Terms of use, Sign out) live in the navbar's account
+  dropdown (the user's name, an icon on phones). New account-level pages become Settings tabs,
+  not dropdown items.
 - Entry modal (the one exception so far): the dashboard and Finance page render
   `shared/entry_modal`, a Bootstrap `#entry-modal` around `turbo_frame_tag "entry_modal"`
   (pages using it also set `turbo_refreshes_with(method: :replace, scroll: :preserve)`). New
@@ -260,6 +261,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - "Connected apps" (`Oauth::AuthorizedApplicationsController`, `/oauth/authorized_applications`)
   lists `Doorkeeper::Application.authorized_for(user)`; Disconnect revokes that user's tokens and
   grants for the app but keeps the client row. OAuth-related web pages go under `Oauth::`.
+
+## Settings
+
+- Settings is a set of tabs, each its own page and URL: Account (`/account`) and Connected apps
+  (`/oauth/authorized_applications`). Each page starts with `render "settings/header", tab:,
+  subtitle:`, which draws the "Settings" page head and the `.settings-tabs` nav (a
+  `nav-underline` of links, the one matching `tab:` `active` with `aria-current`). The tab is
+  passed explicitly because `current_page?` is false on the failed PATCH that re-renders a page.
+  Add a new tab by adding its link there; don't use Bootstrap JS tabs, so failed submits and
+  deep links land on the right tab.
+- `/account` (`AccountsController`, singular `resource :account`) is the signed-in user's own
+  page; account features (delete, export, devices) go on it, with services under `Accounts::`.
+  Its forms work on a fresh `User.find(Current.user.id)` so a failed submit doesn't change the
+  navbar name.
+- Name: `Accounts::Update`. Password: `Accounts::PasswordsController` → `Accounts::ChangePassword`,
+  which needs the current password (`password_challenge`, saved on context `:password_change`)
+  and signs out every other session, keeping the current one, and revokes all the user's OAuth
+  tokens and grants (connected apps), all in one transaction so a new password never leaves
+  old sessions or tokens live. It's rate limited like sign-in (10 per 3 minutes).
+- Email can't be changed at all yet, by the user or through support; the page shows it as
+  plain text (no input) and doesn't offer a way to change it.
 
 ## API (mobile)
 
