@@ -44,7 +44,8 @@
             = link_to "Open Daybook", root_path, class: "btn btn-primary btn-sm"
           - else
             = link_to "Sign in", new_session_path, class: "landing-signin"
-            = link_to "Create an account", new_registration_path, class: "btn btn-primary btn-sm"
+            = link_to "Create an account", new_registration_path,
+              class: "btn btn-primary btn-sm d-none d-sm-inline-block"
     %main
       = yield
     %footer.landing-footer

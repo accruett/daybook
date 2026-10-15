@@ -1,7 +1,7 @@
 - content_for :title, "Choose a new password · Daybook"
 
 %h1.auth-title Choose a new password
-%p.text-body-secondary.mb-4 You'll be signed out everywhere and can sign in with the new one.
+%p.auth-lead You'll be signed out everywhere and can sign in with the new one.
 
 = form_with url: password_path(params[:token]), method: :put do |form|
   .mb-3

@@ -2,7 +2,7 @@
 - content_for :title, "Connect #{host} · Daybook"
 
 %h1.auth-title Connect #{host}
-%p.text-body-secondary.mb-4
+%p.auth-lead
   %strong= host
   (calling itself “#{@pre_auth.client.name}”) wants access to the Daybook of
   = succeed "." do

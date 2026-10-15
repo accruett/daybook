@@ -1,7 +1,7 @@
 - content_for :title, "Create your account · Daybook"
 
 %h1.auth-title Create your account
-%p.text-body-secondary.mb-4 Start your daybook. It takes less than a minute.
+%p.auth-lead Start your daybook. It takes less than a minute.
 
 = form_with model: @user, url: registration_path do |form|
   .mb-3

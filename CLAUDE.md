@@ -192,6 +192,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Phones (below `sm`) use a 93.75% root size, so rem-based text, spacing and icons all tighten
   together for a more native feel; size new things in `rem` so they follow. Real inputs and
   selects stay at 16px there, because iOS Safari zooms into any field smaller than that.
+- The public layouts follow the same scale: `.auth-title` is 1.6rem on phones like `.page-title`,
+  auth subtitles are `p.auth-lead`, auth fields and the submit button are 44px tall, and the auth
+  form sits at the top on phones (centred from `sm` up). The landing page uses regular `btn`s,
+  not `btn-lg`, and its header shows only Sign in on phones (the hero has Create an account).
 - All colours are `--db-*` tokens in `app/assets/stylesheets/application.css`, mapped onto Bootstrap's `--bs-*` vars (including `--bs-primary`/`--bs-danger` and their
   `-rgb`, so `text-bg-*` and `text-danger` use Ocean colours). Prefer Bootstrap utilities and these tokens over new hard-coded colours.
 - A tracker's colour is its `tint-*` class (Income green, Expense red, Investment teal); anything

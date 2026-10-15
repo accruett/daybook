@@ -8,9 +8,9 @@
       %p.landing-lead
         Daybook is a daily log for habits and finance. Log in a few taps in the app, or connect
         Claude, ChatGPT or another AI app and log with a sentence.
-      .d-flex.flex-wrap.gap-2
-        = link_to "Create an account", new_registration_path, class: "btn btn-primary btn-lg"
-        = link_to "See how it works", "#lands", class: "btn btn-outline-secondary btn-lg"
+      .landing-hero-actions
+        = link_to "Create an account", new_registration_path, class: "btn btn-primary"
+        = link_to "See how it works", "#lands", class: "btn btn-outline-secondary"
       %p.landing-lock
         %i.bi.bi-shield-check{ "aria-hidden": "true" }
         The AI connector is optional. Daybook works fully without it.
@@ -70,7 +70,7 @@
     .landing-cta
       %h2#cta-title Start your daybook.
       %p Create an account and log your first entry today, in a few taps or in a sentence.
-      = link_to "Create an account", new_registration_path, class: "btn btn-lg"
+      = link_to "Create an account", new_registration_path, class: "btn"
       %p
         Already have an account?
         = link_to "Sign in", new_session_path

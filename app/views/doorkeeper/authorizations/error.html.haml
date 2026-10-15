@@ -1,6 +1,6 @@
 - content_for :title, "Can't connect · Daybook"
 
 %h1.auth-title Can't connect
-%p.text-body-secondary.mb-4= error_response.body[:error_description]
+%p.auth-lead= error_response.body[:error_description]
 
 = link_to "Go to Daybook", root_path, class: "btn btn-primary w-100"
