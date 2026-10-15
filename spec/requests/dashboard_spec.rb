@@ -51,15 +51,6 @@ RSpec.describe "Dashboard", type: :request do
     end
   end
 
-  it "greets the user" do
-    sign_in(user)
-
-    get root_path
-
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Good evening")
-  end
-
   it "asks a user without trackers to choose some" do
     sign_in(user)
 
@@ -128,13 +119,13 @@ RSpec.describe "Dashboard", type: :request do
       sign_in(user)
     end
 
-    it "shows the day's log, this week and a link to edit habits" do
+    it "shows the week pager and a link to edit habits in the page head" do
       get root_path
 
       assert_select "h1", "Habits"
-      assert_select "h2", "Thursday, 8 Oct"
-      assert_select "a[href=?]", trackers_path, text: /Edit habits/
-      expect(response.body).to include("This week", "5–11 Oct")
+      assert_select ".page-head .pager .pager-label", "5–11 Oct"
+      assert_select ".page-head a[href=?]", trackers_path, text: /Edit habits/
+      assert_select ".db-card .pager", count: 0
       expect(response.body).to include("Sleep, Tue 6 Oct: missed")
       expect(response.body).not_to include("Choose habits to track")
     end
@@ -154,11 +145,10 @@ RSpec.describe "Dashboard", type: :request do
       assert_select ".pager-label", text: "5–11 Oct"
     end
 
-    it "links Log, today's cell and earlier cells to the entry modal" do
+    it "links today's cell and earlier cells to the entry modal" do
       get root_path
 
       expect(response.body).to include('id="entry-modal"', 'id="entry_modal"')
-      expect(response.body).to include("Not logged yet")
       tracker_id = user.tracker_subscriptions.first.tracker_id
       expect(response.body)
         .to include(new_entry_path(tracker_id: tracker_id, date: "2026-10-08").gsub("&", "&amp;"))
@@ -168,21 +158,33 @@ RSpec.describe "Dashboard", type: :request do
       expect(response.body).not_to include("date=2026-10-09")
     end
 
-    it "lists today's entries with an edit link" do
-      entry = create(:entry, tracker_subscription: user.tracker_subscriptions.first,
-        data: { duration: 95 })
+    it "lists the week's entries by day, newest first, with view, edit and delete" do
+      subscription = user.tracker_subscriptions.first
+      entry = create(:entry, tracker_subscription: subscription, data: { duration: 95 })
+      create(:entry, tracker_subscription: subscription, logged_on: Date.new(2026, 10, 6))
 
       get root_path
 
-      expect(response.body).to include("1h 35m", edit_entry_path(entry))
-      assert_select ".log-row", text: /Not logged yet/, count: 0
+      assert_select ".entry-day-title", count: 2 do |titles|
+        expect(titles.map(&:text)).to eq([ "Thursday, 8 Oct", "Tuesday, 6 Oct" ])
+      end
+      assert_select ".entry-day:first-of-type .log-row", text: /1h 35m/
+      assert_select "a[href=?][data-turbo-frame=entry_modal]", entry_path(entry), text: /View/
+      assert_select "a[href=?][data-turbo-frame=entry_modal]", edit_entry_path(entry)
+      assert_select "form[action=?][data-turbo-confirm] button", entry_path(entry), text: /Delete/
+    end
+
+    it "says when nothing was logged in the week" do
+      get root_path
+
+      assert_select ".card", text: /Nothing logged this week./
     end
 
     it "falls back to this week for an invalid week" do
       get root_path(week: "not-a-date")
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("This week")
+      assert_select ".pager-label", "5–11 Oct"
     end
   end
 end

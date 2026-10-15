@@ -1,0 +1,16 @@
+.dropdown
+  %button.btn.entry-actions{ type: "button", "data-bs-toggle": "dropdown",
+    "aria-expanded": "false", "aria-label": "#{entry.tracker.name} entry options" }
+    %i.bi.bi-three-dots-vertical
+  .dropdown-menu.dropdown-menu-end
+    = link_to entry_path(entry), class: "dropdown-item", data: { turbo_frame: "entry_modal" } do
+      %i.bi.bi-eye.me-2
+      View
+    = link_to edit_entry_path(entry), class: "dropdown-item",
+      data: { turbo_frame: "entry_modal" } do
+      %i.bi.bi-pencil.me-2
+      Edit
+    = button_to entry_path(entry), method: :delete, class: "dropdown-item text-danger",
+      form: { data: { turbo_confirm: "Delete this #{entry.tracker.name} entry?" } } do
+      %i.bi.bi-trash.me-2
+      Delete

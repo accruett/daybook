@@ -1,0 +1,22 @@
+= turbo_frame_tag "entry_modal" do
+  .modal-header
+    %h2.modal-title.h5.d-flex.align-items-center.gap-3#entry-modal-title
+      = tracker_icon(@entry.tracker)
+      %span
+        = @entry.tracker.name
+        %small.d-block.fw-medium.text-body-secondary
+          = l(@entry.logged_on, format: "%A, %-d %B")
+    %button.btn-close{ type: "button", "data-bs-dismiss": "modal", "aria-label": "Close" }
+  .modal-body
+    %dl.entry-details.mb-0
+      - @entry.tracker.fields.each do |field|
+        %dt= field["label"]
+        %dd= entry_field_value(@entry, field) || "—"
+      %dt Note
+      %dd.text-break= @entry.note || "—"
+  .modal-footer
+    = button_to entry_path(@entry), method: :delete, class: "btn btn-outline-danger me-auto",
+      form: { data: { turbo_confirm: "Delete this #{@entry.tracker.name} entry?" } } do
+      %i.bi.bi-trash.me-1
+      Delete
+    = link_to "Edit", edit_entry_path(@entry), class: "btn btn-primary"

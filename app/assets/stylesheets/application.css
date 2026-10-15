@@ -546,34 +546,47 @@
   padding-bottom: 1.1rem;
 }
 
-.entry-list {
-  margin: 0.15rem 0 0;
-  padding: 0;
-  list-style: none;
+.entry-day + .entry-day {
+  border-top: 1px solid var(--db-line);
+}
+
+.entry-day-title {
+  margin: 0;
+  padding: 0.85rem 1.25rem 0.15rem;
   color: var(--db-muted);
-  font-size: 0.875rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.entry-list li {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.entry-edit {
-  display: inline-flex;
-  flex-shrink: 0;
-  padding: 0.15rem 0.35rem;
+.entry-actions {
+  --bs-btn-padding-x: 0.45rem;
+  --bs-btn-padding-y: 0.25rem;
   border-radius: 999px;
   color: var(--db-muted);
-  font-size: 0.8rem;
-  text-decoration: none;
 }
 
-.entry-edit:hover,
-.entry-edit:focus-visible {
+.entry-actions:hover,
+.entry-actions:focus-visible,
+.entry-actions[aria-expanded="true"] {
   background: var(--db-surface-2);
   color: var(--db-accent);
+}
+
+.entry-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.6rem 1.25rem;
+}
+
+.entry-details dt {
+  color: var(--db-muted);
+  font-weight: 600;
+}
+
+.entry-details dd {
+  margin: 0;
 }
 
 #entry-modal .modal-content {
@@ -600,7 +613,7 @@
 
 .week-table {
   width: 100%;
-  min-width: 26rem;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0 0.2rem;
   font-variant-numeric: tabular-nums;
@@ -622,11 +635,13 @@
 }
 
 .week-table .tracker-col {
+  width: 7.5rem;
   padding-left: 0.35rem;
   font-size: 0.85rem;
   font-weight: 600;
+  line-height: 1.2;
   text-align: left;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .week-table .days-col {
@@ -998,6 +1013,15 @@
   margin-left: auto;
 }
 
+.habits-head {
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.habits-head .pager {
+  margin-left: auto;
+}
+
 @media (max-width: 575.98px) {
   .finance-head {
     align-items: center;
@@ -1010,6 +1034,56 @@
 
   .finance-head .pager {
     margin-left: 0;
+  }
+
+  .habits-head .page-title {
+    flex-basis: 100%;
+  }
+
+  .habits-head .pager {
+    margin-left: 0;
+  }
+
+  .week-table .tracker-col {
+    width: 7rem;
+    font-size: 0.74rem;
+  }
+
+  .week-table .days-col {
+    width: 2rem;
+    font-size: 0.72rem;
+  }
+
+  .week-table th,
+  .week-table td {
+    padding: 0.12rem 0.05rem;
+  }
+
+  .week-table thead th {
+    padding-bottom: 0.4rem;
+    font-size: 0.66rem;
+  }
+
+  .dayhead {
+    padding: 0.25rem 0.25rem;
+  }
+
+  .dayhead b {
+    font-size: 0.8rem;
+  }
+
+  .week-cell {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .week-cell > .bi {
+    font-size: 1rem;
+  }
+
+  .week-legend {
+    gap: 0.35rem 0.9rem;
+    font-size: 0.72rem;
   }
 
   .finance-head .pager-step {
@@ -1108,6 +1182,50 @@
   background: var(--db-surface-2);
   color: var(--db-muted);
   font-size: 0.7rem;
+}
+
+@media (max-width: 575.98px) {
+  .finance-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0 0 0.25rem;
+    overflow: visible;
+  }
+
+  .finance-tab {
+    position: relative;
+    padding: 0;
+    border-radius: 1rem;
+  }
+
+  .finance-tab-add {
+    position: absolute;
+    right: 0.35rem;
+    bottom: 0.1rem;
+    margin: 0;
+    padding: 0.2rem;
+  }
+
+  .finance-tab-link {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .finance-tab-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .finance-tab-count {
+    padding: 0;
+    background: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
 }
 
 .finance-day {

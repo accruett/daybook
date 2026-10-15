@@ -89,6 +89,7 @@ RSpec.describe "Finance", type: :request do
       get finance_path(tab: "expense")
 
       assert_select ".finance-tab.is-current .finance-tab-link", text: /Expenses/
+      assert_select ".finance-tab-count", text: /0\s+entries/, count: 3
       trackers.each do |tracker|
         assert_select ".finance-tab a.btn[data-turbo-frame=entry_modal][href=?]",
           new_entry_path(tracker_id: tracker.id, date: "2026-10-09")

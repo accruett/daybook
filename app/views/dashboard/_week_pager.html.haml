@@ -1,0 +1,16 @@
+.pager{ role: "group", "aria-label": "Week" }
+  - if (previous_week = week[:previous_week])
+    = link_to root_path(week: previous_week.iso8601), class: "pager-step",
+      "aria-label": "Previous week" do
+      %i.bi.bi-chevron-left
+  - else
+    %span.pager-step.is-disabled{ "aria-label": "Previous week", "aria-disabled": "true" }
+      %i.bi.bi-chevron-left
+  %span.pager-label= week_range_label(week)
+  - if (next_week = week[:next_week])
+    = link_to root_path(week: next_week.iso8601), class: "pager-step",
+      "aria-label": "Next week" do
+      %i.bi.bi-chevron-right
+  - else
+    %span.pager-step.is-disabled{ "aria-label": "Next week", "aria-disabled": "true" }
+      %i.bi.bi-chevron-right

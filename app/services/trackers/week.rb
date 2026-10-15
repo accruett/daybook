@@ -13,8 +13,10 @@ module Trackers
     def call
       subscriptions = @user.tracker_subscriptions.active
         .eager_load(:tracker).merge(Tracker.habit.ordered).to_a
-      entries = Entry.where(tracker_subscription: subscriptions, logged_on: @days | [ @today ])
-        .chronological.group_by(&:tracker_subscription_id)
+      entries = Entry.includes(:tracker)
+        .where(tracker_subscription: subscriptions, logged_on: @days)
+        .order(logged_on: :desc, created_at: :desc, id: :desc).to_a
+      entries_by_subscription = entries.group_by(&:tracker_subscription_id)
       first_start = subscriptions.map(&:started_on).min
       current = @days.include?(@today)
 
@@ -25,8 +27,9 @@ module Trackers
         previous_week: (@days.first - 1.week if first_start && first_start < @days.first),
         next_week: (@days.first + 1.week unless current),
         trackers: subscriptions.map do |subscription|
-          tracker(subscription, entries.fetch(subscription.id, []))
-        end
+          tracker(subscription, entries_by_subscription.fetch(subscription.id, []))
+        end,
+        entries: entries.group_by(&:logged_on)
       }
     end
 
@@ -42,7 +45,6 @@ module Trackers
 
       {
         tracker: subscription.tracker,
-        today_entries: entries.select { |entry| entry.logged_on == @today },
         days: cells,
         logged: cells.count { |cell| cell[:state] == :logged },
         counted: cells.count { |cell| cell[:state].in?(%i[ logged missed today ]) }

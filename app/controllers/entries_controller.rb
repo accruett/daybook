@@ -1,6 +1,6 @@
 class EntriesController < ApplicationController
   before_action :set_subscription, only: %i[ new create ]
-  before_action :set_entry, only: %i[ edit update ]
+  before_action :set_entry, only: %i[ show edit update destroy ]
   helper_method :finance_trackers
 
   def new
@@ -21,6 +21,9 @@ class EntriesController < ApplicationController
     end
   end
 
+  def show
+  end
+
   def edit
   end
 
@@ -32,6 +35,11 @@ class EntriesController < ApplicationController
     else
       render :edit, status: :unprocessable_entity
     end
+  end
+
+  def destroy
+    @entry.destroy
+    refresh_page notice: "Entry deleted."
   end
 
   private

@@ -12,6 +12,18 @@ module EntriesHelper
     parts.compact_blank.join(" · ").presence || "Logged"
   end
 
+  def entry_field_value(entry, field)
+    value = entry.data[field["key"]]
+    return if value.blank?
+
+    case field["type"]
+    when "datetime" then l(Time.zone.iso8601(value), format: "%-d %b, %H:%M")
+    when "money" then rupees(value)
+    when "text" then value
+    else entry_value(field, value)
+    end
+  end
+
   def entry_problems(entry)
     %i[ tracker_subscription logged_on data ]
       .flat_map { |attribute| entry.errors.full_messages_for(attribute) }

@@ -48,12 +48,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `TrackerSubscription` is a user switching a tracker on. Switching off sets `active: false` —
   never delete the row. Go through `Trackers::Subscribe` / `Trackers::Unsubscribe`; re-subscribing
   resets `started_on` to today so the days it was off don't count as missed.
-- `Trackers::Week.call` is the read model for the dashboard's Monday–Sunday grid and returns a
-  plain Hash: `days`, `today`, `current`, `previous_week`, `next_week`, and `trackers`, each
-  with `tracker`, `today_entries` (even when paging an earlier week), `logged`, `counted` and
-  `days` (`{ date, state, loggable }`). Day states are `:logged`, `:missed`, `:today`, `:future`,
-  `:before_start`. It loads every tracker's entries in one query; views use `week[:today]`
-  rather than `Date.current` so they agree with the day states.
+- `Trackers::Week.call` is the read model for the Habits page (`dashboard#show`) and returns a
+  plain Hash: `days`, `today`, `current`, `previous_week`, `next_week`, `trackers`, each
+  with `tracker`, `logged`, `counted` and `days` (`{ date, state, loggable }`), and `entries`,
+  the shown week's entries grouped by `logged_on` (newest day and entry first). Day states are
+  `:logged`, `:missed`, `:today`, `:future`, `:before_start`. It loads every tracker's entries
+  in one query; views use `week[:today]` rather than `Date.current` so they agree with the day
+  states.
+- The Habits page is, top to bottom: the "Habits" title, the week pager and Edit habits
+  (`.habits-head`: one line from `sm` up, the title on its own line on phones); the week grid
+  (no card header or pager; it fits a phone by wrapping tracker names, so don't give it a
+  min-width); and an "Entries" card listing `week[:entries]` by day,
+  each entry with a `⋯` menu (`entries/_actions`: View, Edit, Delete). Logging is through the
+  grid's cells; there's no separate day's-log card.
 
 ## Domain: entries
 
@@ -67,6 +74,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   integer minutes, time = `"HH:MM"`, datetime = ISO8601 with offset, number = numeric,
   money = numeric above 0 with at most 2 decimals, text ≤ 500 chars, choice = one of `options`. `EntryDataValidator` enforces it; errors land on
   `:"data.<key>"`.
+- `entries#show` (View) and `#edit` open in the entry modal; `#destroy` deletes the entry
+  (after a `turbo_confirm`) and answers like create/update with a toast and a refresh.
 - Go through `Entries::Create` / `Entries::Update`; both run `Entries::CastData`, which turns
   form input (duration `{hours, minutes}`, `datetime-local`, numeric strings) into canonical values
   and passes canonical values through unchanged, so the API can reuse the services.

@@ -217,4 +217,64 @@ RSpec.describe "Entries", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  describe "viewing" do
+    let(:tracker) do
+      create(:tracker, name: "Sleep", fields: [
+        { key: "slept_at", label: "Slept at", type: "datetime", required: true },
+        { key: "quality", label: "Quality", type: "text", required: false },
+        { key: "naps", label: "Naps", type: "number", required: false }
+      ])
+    end
+    let!(:entry) do
+      create(:entry, tracker_subscription: subscription, note: "Woke once",
+        data: { slept_at: "2026-10-07T23:10:00+05:30",
+                quality: "#{"Deep sleep " * 6}until the alarm" })
+    end
+
+    it "shows every field in full, the note and links to edit and delete" do
+      get entry_path(entry)
+
+      expect(response).to have_http_status(:ok)
+      assert_select "turbo-frame#entry_modal" do
+        assert_select "#entry-modal-title", text: /Sleep\s+Thursday, 8 October/
+        assert_select "dt" do |terms|
+          expect(terms.map(&:text)).to eq([ "Slept at", "Quality", "Naps", "Note" ])
+        end
+        assert_select "dd" do |values|
+          expect(values.map(&:text))
+            .to eq([ "7 Oct, 23:10", "#{"Deep sleep " * 6}until the alarm", "—", "Woke once" ])
+        end
+        assert_select "a[href=?]", edit_entry_path(entry), text: "Edit"
+        assert_select "form[action=?][data-turbo-confirm] button", entry_path(entry),
+          text: /Delete/
+      end
+    end
+
+    it "is not found for another user's entry" do
+      get entry_path(create(:entry))
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "deleting" do
+    let!(:entry) { create(:entry, tracker_subscription: subscription) }
+
+    it "deletes the entry, appends a notice and refreshes the page" do
+      expect { delete entry_path(entry), headers: turbo_stream }
+        .to change(Entry, :count).by(-1)
+
+      expect(response.body).to include('action="refresh"')
+      assert_select "turbo-stream[action=append][target=toasts] .toast[role=status]",
+        text: /Entry deleted\./
+    end
+
+    it "is not found for another user's entry" do
+      other = create(:entry)
+
+      expect { delete entry_path(other) }.not_to change(Entry, :count)
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end

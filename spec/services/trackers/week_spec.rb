@@ -92,22 +92,24 @@ RSpec.describe Trackers::Week, type: :service do
       expect(row.values_at(:logged, :counted)).to eq([ 2, 3 ])
     end
 
-    it "lists today's entries in the order they were logged" do
+    it "groups the week's entries by day, newest first" do
+      other = subscribe(create(:tracker))
+      tuesday = log(Date.new(2026, 10, 6))
       first = log(today)
-      second = log(today)
-      log(Date.new(2026, 10, 7))
+      second = log(today, subscription: other)
+      log(Date.new(2026, 10, 2), subscription: other)
 
-      row = described_class.call(user: user, week_of: today)[:trackers].first
+      week = described_class.call(user: user, week_of: today)
 
-      expect(row[:today_entries]).to eq([ first, second ])
+      expect(week[:entries]).to eq(today => [ second, first ], Date.new(2026, 10, 6) => [ tuesday ])
     end
 
-    it "keeps today's entries when showing an earlier week" do
-      entry = log(today)
+    it "lists only the shown week's entries when paging back" do
+      log(today)
 
       week = described_class.call(user: user, week_of: Date.new(2026, 9, 28))
 
-      expect(week[:trackers].first[:today_entries]).to eq([ entry ])
+      expect(week[:entries]).to be_empty
       expect(week[:trackers].first[:logged]).to eq(0)
     end
 

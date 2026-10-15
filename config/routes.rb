@@ -30,7 +30,7 @@ Rails.application.routes.draw do
   resources :trackers, only: :index do
     resource :subscription, only: %i[ create destroy ], module: :trackers
   end
-  resources :entries, only: %i[ new create edit update ]
+  resources :entries, only: %i[ new create show edit update destroy ]
   resource :finance, only: :show, controller: "finance" do
     resource :activation, only: %i[ create destroy ], module: :finance
   end

@@ -45,8 +45,11 @@
         %i.bi.bi-plus-circle-fill.fs-5.lh-1
       = link_to finance_month_path(@month[:date], tracker.key), class: "finance-tab-link",
         "aria-current": ("page" if tracker == @tracker) do
-        = FinanceHelper::TABS[tracker.key]
-        %span.finance-tab-count= @month[tracker.key.to_sym][:entries].size
+        - count = @month[tracker.key.to_sym][:entries].size
+        %span.finance-tab-name= FinanceHelper::TABS[tracker.key]
+        %span.finance-tab-count
+          = count
+          %span.d-sm-none= "entry".pluralize(count)
 
 = render "finance/entries", title: "#{FinanceHelper::TABS[@tab]} · #{month_name}",
   entries: @month[@tab.to_sym][:entries]
