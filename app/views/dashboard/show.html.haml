@@ -12,8 +12,11 @@
 - if @week[:trackers].empty?
   = render "dashboard/empty_state"
 - else
-  .d-flex.flex-column.gap-4
-    = render "dashboard/week", week: @week
-    = render "dashboard/entries", week: @week
+  .row.g-4.align-items-start
+    .col-lg-6
+      = render "dashboard/week", week: @week
+    .col-lg-6
+      = render "dashboard/entries", week: @week
+  -# .d-flex.flex-column.gap-4
 
   = render "shared/entry_modal"
