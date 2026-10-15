@@ -44,19 +44,20 @@ RSpec.describe "Dashboard", type: :request do
     it "keeps the sample cards out of the page's heading outline" do
       get root_path
 
-      assert_select "h2", text: "Today's log", count: 0
+      assert_select "h2", text: "Habits", count: 0
       assert_select "h2", text: "This week", count: 0
+      assert_select ".landing-result .card-title", "Thursday, 8 Oct"
       assert_select "h2#lands-title"
     end
   end
 
-  it "greets the user with today's date" do
+  it "greets the user" do
     sign_in(user)
 
     get root_path
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Good evening", "Thursday, 8 October 2026")
+    expect(response.body).to include("Good evening")
   end
 
   it "asks a user without trackers to choose some" do
@@ -65,6 +66,50 @@ RSpec.describe "Dashboard", type: :request do
     get root_path
 
     expect(response.body).to include("Choose habits to track")
+    assert_select "a[href=?]", trackers_path, text: "Choose habits"
+    assert_select "a", text: /Edit habits/, count: 0
+  end
+
+  it "shows Habits and Finance in the nav" do
+    sign_in(user)
+
+    get root_path
+
+    assert_select ".app-nav-link[aria-current=page]", text: "Habits"
+    assert_select ".app-nav-link[href=?]", finance_path, text: "Finance"
+    assert_select ".app-nav-link", count: 2
+  end
+
+  describe "theme" do
+    before { sign_in(user) }
+
+    it "follows the system theme until the user picks one" do
+      get root_path
+
+      assert_select "html[data-theme-choice=system]:not([data-bs-theme])"
+      assert_select "meta[name=theme-color][media=?]", "(prefers-color-scheme: light)"
+      assert_select "meta[name=theme-color][media=?]", "(prefers-color-scheme: dark)"
+      assert_select ".theme-option[aria-checked=true]", text: "System"
+    end
+
+    it "renders the theme saved in the cookie" do
+      cookies[:theme] = "dark"
+
+      get root_path
+
+      assert_select "html[data-theme-choice=dark][data-bs-theme=dark]"
+      assert_select "meta[name=theme-color][content='#0d1317'][media=all]"
+      assert_select "meta[name=theme-color][content='#ecf1f4'][media='not all']"
+      assert_select ".theme-option[aria-checked=true]", text: "Dark"
+    end
+
+    it "ignores an unknown theme" do
+      cookies[:theme] = "neon"
+
+      get root_path
+
+      assert_select "html[data-theme-choice=system]"
+    end
   end
 
   it "asks a user with only money trackers to choose habits" do
@@ -83,10 +128,13 @@ RSpec.describe "Dashboard", type: :request do
       sign_in(user)
     end
 
-    it "shows today's log and this week" do
+    it "shows the day's log, this week and a link to edit habits" do
       get root_path
 
-      expect(response.body).to include("Today's log", "This week", "5–11 Oct")
+      assert_select "h1", "Habits"
+      assert_select "h2", "Thursday, 8 Oct"
+      assert_select "a[href=?]", trackers_path, text: /Edit habits/
+      expect(response.body).to include("This week", "5–11 Oct")
       expect(response.body).to include("Sleep, Tue 6 Oct: missed")
       expect(response.body).not_to include("Choose habits to track")
     end
@@ -127,7 +175,7 @@ RSpec.describe "Dashboard", type: :request do
       get root_path
 
       expect(response.body).to include("1h 35m", edit_entry_path(entry))
-      expect(response.body).not_to include("Not logged yet")
+      assert_select ".log-row", text: /Not logged yet/, count: 0
     end
 
     it "falls back to this week for an invalid week" do

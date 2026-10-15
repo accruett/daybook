@@ -1,12 +1,16 @@
+- theme = theme_choice
 !!!
-%html{ lang: "en" }
+%html{ lang: "en", "data-theme-choice": theme,
+  "data-bs-theme": (theme unless theme == "system") }
   %head
     %meta{ :content => "text/html; charset=UTF-8", "http-equiv" => "Content-Type" }/
     %title= content_for(:title) || "Daybook"
     %meta{ content: "width=device-width,initial-scale=1", name: "viewport" }/
     %meta{ content: "light dark", name: "color-scheme" }/
-    %meta{ content: "#f5f1ea", name: "theme-color", media: "(prefers-color-scheme: light)" }/
-    %meta{ content: "#16140f", name: "theme-color", media: "(prefers-color-scheme: dark)" }/
+    %meta{ content: "#ecf1f4", name: "theme-color", media: theme_color_media("light", theme),
+      data: { scheme: "light" } }/
+    %meta{ content: "#0d1317", name: "theme-color", media: theme_color_media("dark", theme),
+      data: { scheme: "dark" } }/
     -# Differs per layout so Turbo does a full load when switching layouts (fresh <html> theme).
     %meta{ content: "application", name: "daybook-layout", "data-turbo-track": "reload" }/
     %meta{ content: "yes", name: "apple-mobile-web-app-capable" }/
@@ -14,16 +18,28 @@
     %meta{ content: "yes", name: "mobile-web-app-capable" }/
     = csrf_meta_tags
     = csp_meta_tag
-    -# Follow the OS light/dark setting. Runs before first paint so there is no flash.
+    -# Apply the saved theme, or follow the OS for "system", before first paint (no flash).
     = javascript_tag nonce: true do
       :plain
         (() => {
+          const root = document.documentElement
           const dark = window.matchMedia("(prefers-color-scheme: dark)")
           const apply = () => {
-            document.documentElement.setAttribute("data-bs-theme", dark.matches ? "dark" : "light")
+            const choice = root.dataset.themeChoice
+            const system = dark.matches ? "dark" : "light"
+            root.setAttribute("data-bs-theme", choice == "system" ? system : choice)
+            document.querySelectorAll("meta[name=theme-color]").forEach((meta) => {
+              const scheme = meta.dataset.scheme
+              if (choice == "system") {
+                meta.media = `(prefers-color-scheme: ${scheme})`
+              } else {
+                meta.media = scheme == choice ? "all" : "not all"
+              }
+            })
           }
           apply()
           dark.addEventListener("change", apply)
+          document.addEventListener("theme:change", apply)
         })()
     = yield :head
     %link{ href: "/icon.png", rel: "icon", type: "image/png" }/
@@ -44,33 +60,35 @@
               %span.brand-by by Accruett
           .app-nav-links.d-none.d-sm-flex
             = render "shared/nav_links", link_class: "app-nav-link"
-          .dropdown
-            %button.btn.btn-sm.dropdown-toggle{ type: "button",
-              "data-bs-toggle": "dropdown", "aria-expanded": "false", "aria-label": "Account" }
-              %i.bi.bi-person-circle.d-sm-none
-              %span.d-none.d-sm-inline= Current.user.name
-            .dropdown-menu.dropdown-menu-end
-              = link_to account_path, class: "dropdown-item" do
-                %i.bi.bi-gear.me-2
-                Settings
-              = link_to privacy_path, class: "dropdown-item" do
-                %i.bi.bi-shield-lock.me-2
-                Privacy policy
-              = link_to terms_path, class: "dropdown-item" do
-                %i.bi.bi-file-text.me-2
-                Terms of use
-              %hr.dropdown-divider
-              = button_to session_path, method: :delete, class: "dropdown-item",
-                form: { data: { turbo: false } } do
-                %i.bi.bi-box-arrow-right.me-2
-                Sign out
-              %hr.dropdown-divider
-              = link_to "https://accruett.com", class: "dropdown-item brand-endorsement" do
-                %strong Daybook
-                by Accruett
-                %i.bi.bi-box-arrow-up-right.ms-1
+          .d-flex.align-items-center.gap-2
+            = render "shared/theme_menu", theme:
+            .dropdown
+              %button.btn.btn-sm.dropdown-toggle{ type: "button",
+                "data-bs-toggle": "dropdown", "aria-expanded": "false", "aria-label": "Account" }
+                %i.bi.bi-person-circle.d-sm-none
+                %span.d-none.d-sm-inline= Current.user.name
+              .dropdown-menu.dropdown-menu-end
+                = link_to account_path, class: "dropdown-item" do
+                  %i.bi.bi-gear.me-2
+                  Settings
+                = link_to privacy_path, class: "dropdown-item" do
+                  %i.bi.bi-shield-lock.me-2
+                  Privacy policy
+                = link_to terms_path, class: "dropdown-item" do
+                  %i.bi.bi-file-text.me-2
+                  Terms of use
+                %hr.dropdown-divider
+                = button_to session_path, method: :delete, class: "dropdown-item",
+                  form: { data: { turbo: false } } do
+                  %i.bi.bi-box-arrow-right.me-2
+                  Sign out
+                %hr.dropdown-divider
+                = link_to "https://accruett.com", class: "dropdown-item brand-endorsement" do
+                  %strong Daybook
+                  by Accruett
+                  %i.bi.bi-box-arrow-up-right.ms-1
     = render "shared/flash"
-    %main.container.py-5
+    %main.container.py-md-2
       = yield
     - if authenticated?
       %nav.app-tabbar.d-sm-none{ "aria-label": "Main" }

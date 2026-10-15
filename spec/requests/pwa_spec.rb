@@ -7,7 +7,7 @@ RSpec.describe "PWA manifest", type: :request do
     expect(response).to have_http_status(:ok)
     manifest = response.parsed_body
     expect(manifest).to include("name" => "Daybook by Accruett", "short_name" => "Daybook",
-      "theme_color" => "#f5f1ea",
+      "theme_color" => "#ecf1f4",
       "description" => "Every day, accounted for. A daily log for habits and finance.")
     expect(manifest["icons"].pluck("src", "purpose"))
       .to contain_exactly([ "/icon.png", "any" ], [ "/icon-maskable.png", "maskable" ])

@@ -8,24 +8,28 @@
     <meta name="color-scheme" content="light dark">
     <style>
       :root {
-        --paper: #f5f1ea;
-        --surface: #fbf9f5;
-        --ink: #14161c;
-        --muted: #5b6070;
-        --line: #ddd5c6;
-        --accent: #2f4bdb;
-        --accent-hover: #2439b0;
+        --paper: #ecf1f4;
+        --surface: #fafcfd;
+        --ink: #142028;
+        --muted: #5a6a75;
+        --line: #d5dfe6;
+        --accent: #24597e;
+        --accent-hover: #1b4866;
+        --on-accent: #ffffff;
+        --shadow: 0 0.5rem 1.5rem -0.75rem rgba(20, 50, 70, 0.2), 0 1px 2px rgba(20, 50, 70, 0.05);
       }
 
       @media (prefers-color-scheme: dark) {
         :root {
-          --paper: #16140f;
-          --surface: #1f1c16;
-          --ink: #f1ede4;
-          --muted: #a9a397;
-          --line: #3a352b;
-          --accent: #4a63e8;
-          --accent-hover: #5d74f0;
+          --paper: #0d1317;
+          --surface: #141c22;
+          --ink: #e3ebf0;
+          --muted: #93a5b1;
+          --line: #26323b;
+          --accent: #8cc4e8;
+          --accent-hover: #a8d4f0;
+          --on-accent: #0b1419;
+          --shadow: 0 0 0 1px #1f2a32;
         }
       }
 
@@ -44,7 +48,7 @@
         padding: 2rem 1rem;
         background: var(--paper);
         color: var(--ink);
-        font-family: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
         line-height: 1.5;
       }
 
@@ -62,9 +66,9 @@
         justify-content: center;
         width: 2rem;
         height: 2rem;
-        border-radius: 0.5625rem;
+        border-radius: 50%;
         background: var(--accent);
-        color: #fff;
+        color: var(--on-accent);
       }
 
       .brand-name {
@@ -88,9 +92,9 @@
         width: 100%;
         max-width: 25rem;
         padding: 2rem;
-        border: 1px solid var(--line);
-        border-radius: 1rem;
+        border-radius: 1.375rem;
         background: var(--surface);
+        box-shadow: var(--shadow);
       }
 
       .code {
@@ -117,9 +121,9 @@
         display: block;
         margin-top: 1.5rem;
         padding: 0.75rem;
-        border-radius: 0.625rem;
+        border-radius: 999px;
         background: var(--accent);
-        color: #fff;
+        color: var(--on-accent);
         font-weight: 700;
         text-align: center;
         text-decoration: none;

@@ -1,0 +1,16 @@
+- options = [ [ "light", "Light", "bi-sun" ], [ "dark", "Dark", "bi-moon-stars" ],
+    [ "system", "System", "bi-circle-half" ] ]
+.dropdown{ data: { controller: "theme" } }
+  %button.theme-toggle{ type: "button", "data-bs-toggle": "dropdown", "aria-expanded": "false",
+    "aria-label": "Theme" }
+    %i.bi{ class: options.find { |value, _, _| value == theme }.last,
+      "aria-hidden": "true", data: { theme_target: "icon" } }
+  %ul.dropdown-menu.dropdown-menu-end{ role: "menu", "aria-label": "Theme" }
+    - options.each do |value, label, icon|
+      %li{ role: "none" }
+        %button.dropdown-item.theme-option{ type: "button", role: "menuitemradio",
+          "aria-checked": (value == theme).to_s,
+          data: { action: "theme#choose", theme_target: "option",
+            theme_choice_param: value, theme_icon_param: icon } }
+          %i.bi.me-2{ class: icon, "aria-hidden": "true" }
+          = label

@@ -1,6 +1,6 @@
 .card.db-card
   .card-header
-    %h2.card-title Today's log
+    %h2.card-title= l(week[:today], format: "%A, %-d %b")
   %ul.list-unstyled.mb-0
     - week[:trackers].each do |row|
       %li.log-row
@@ -18,8 +18,5 @@
                     %i.bi.bi-pencil
           - else
             .small.text-body-secondary Not logged yet
-        = link_to "Log", new_entry_path(tracker_id: row[:tracker].id, date: Date.current.iso8601),
+        = link_to "Log", new_entry_path(tracker_id: row[:tracker].id, date: week[:today].iso8601),
           class: "btn btn-primary btn-sm", data: { turbo_frame: "entry_modal" }
-  .card-footer.small.text-body-secondary
-    Want to track something else?
-    = link_to "Manage trackers", trackers_path, class: "fw-semibold"

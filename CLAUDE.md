@@ -19,7 +19,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `Tracker` is a thing a user can log (Coding, Sleep, Workout…). `user_id` is null for the
   built-in catalogue and set for a user-made tracker; use `Tracker.available_to(user)` to scope.
-  `section` is `habit` (shown on Today/dashboard) or `finance` (the Finance page).
+  `section` is `habit` (the Habits page) or `finance` (the Finance page).
 - A tracker's `fields` jsonb defines what an entry captures: a list of
   `{ key, label, type, required, options }`, checked by `TrackerFieldsValidator` (types:
   duration, time, datetime, number, money, text, choice). Entries will store values under each
@@ -33,8 +33,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   the `money` field type (currency is app-wide ₹, no per-field unit). Budgets are planned and
   will key off Expense `category`, so keep those options stable.
 - Finance is opt-in and all-or-nothing: `Finance::Enable` / `Finance::Disable` switch all finance
-  trackers on/off together (`user.finance_on?`). There is no per-tracker switch for them — the
-  Trackers page and `Trackers::SubscriptionsController` handle habits only.
+  trackers on/off together (`user.finance_on?`), from the Finance page itself. There is no
+  per-tracker switch for them — Edit habits (`/trackers`) and `Trackers::SubscriptionsController`
+  handle habits only.
 - `Finance::Month.call` is the read model for the Finance page and returns a plain Hash:
   `date`, `current`, `income`, `expense`, `investment` (each `{ entries:, total: }`, from
   `user.entries.finance`, including switched-off trackers) and `left_over`. Future months clamp
@@ -76,8 +77,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Web (HTML)
 
 - Hotwire minimal: Turbo Drive default. Add Frames/Streams/Stimulus only when asked.
-- Main nav is Today · Finance · Trackers (`shared/_nav_links`), shown in the navbar from `sm` up
-  and as a fixed bottom tab bar (`.app-tabbar`) on phones. Finance always shows, even when off.
+- Main nav is Habits · Finance (`shared/_nav_links`), matching "habits and finance" in the
+  descriptor, shown in the navbar from `sm` up and as a floating pill tab bar (`.app-tabbar`) on
+  phones. Finance always shows, even when off. The two sections work the same way: each owns its
+  logging, review and on/off controls (Edit habits is reached from the Habits page head, Finance
+  turns on/off on its own page), so don't add a third tab for setup.
+- Don't use "Today" as a page, nav or card label: the home page is Habits (`dashboard#show`) and
+  the day's log card is titled with the date.
   Account links (Settings, Privacy policy, Terms of use, Sign out) live in the navbar's account
   dropdown (the user's name, an icon on phones). New account-level pages become Settings tabs,
   not dropdown items.
@@ -89,12 +95,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   fixed. Links target that frame and `entry_modal_controller.js` shows the modal on frame load.
   On success `EntriesController` answers with `turbo_stream.refresh(request_id: nil)` (a refresh carrying the page's own request id is ignored
   by Turbo). Vendored Bootstrap is a UMD build: use `window.bootstrap`, not ES imports.
-- Page header for top-level pages (Trackers, Finance): `.page-head` with the back link on the
-  left via `render "shared/back_link", path:, label:` and the title block on the right in
-  `.page-head-title`. Use this partial for every back link; don't hand-roll one. Its icon is
+- Page header: every page starts with `.page-head`. The nav tabs (Habits, Finance) have no back
+  link: an `h1.page-title` on the left and actions in `.page-head-title` on the right. Sub-pages
+  (Edit habits, Settings) put the back link on the left via
+  `render "shared/back_link", path:, label:` ("Back to habits") and the title block on the right
+  in `.page-head-title`. Use this partial for every back link; don't hand-roll one. Its icon is
   `bi-arrow-left-circle fs-2` inside the bordered `.back-link-ring` on purpose (the circle
   inside a ring is the intended look); don't swap it for a plain arrow.
-- Prev/next paging (the week on Today, the month on Finance) uses the `.pager` pill:
+- Prev/next paging (the week on Habits, the month on Finance) uses the `.pager` pill:
   `.pager-step` links either side of a `.pager-label`, and a disabled step is a
   `span.pager-step.is-disabled` with `aria-disabled`.
 - Failed form submits render with `status: :unprocessable_entity`.
@@ -159,21 +167,36 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   Accruett" is smaller muted text (`.brand-by`), never the accent colour. It appears under the
   brand in every layout, in the auth and landing footers, the account dropdown, emails, the
   marketing layout's description/Open Graph tags, the static error pages in `public/` (self-contained HTML with
-  inline CSS copying the Ink tokens, since the app may be down) and the MCP server's `title` and
+  inline CSS copying the Ocean tokens, since the app may be down) and the MCP server's `title` and
   `resource_name`; MCP tool responses carry no branding.
 - Tagline is "Every day, accounted for." and the descriptor is "A daily log for habits and
   finance." (say "finance", not "money", in copy). Where both fit (meta/OG description, PWA
   manifest) the tagline leads; emails sign off with the tagline, and the MCP server description
   uses only the descriptor.
-- Look is "Ink": warm paper background, near-black ink, blue accent, Manrope font (vendored in `vendor/assets/stylesheets/fonts`, loaded via `@font-face` in `application.css`).
+- Look is "Ocean" in the Sage style: soft blue-grey ground, deep ocean-blue accent (light
+  `#24597e`, dark `#8cc4e8`), Plus Jakarta Sans (vendored in `vendor/assets/stylesheets/fonts`,
+  loaded via `@font-face` in `application.css`). Shapes: `.db-card`s are borderless with
+  `--db-radius-card` (22px) and `--db-shadow`; buttons, pagers, nav links and tabs are pills
+  (`.btn-soft` is the accent-tinted secondary button); tracker icons and week cells are circles.
+  The finance summary is a light card; the dark `--db-panel` is only for the auth panel and
+  landing tiles.
+- Phones (below `sm`) use a 93.75% root size, so rem-based text, spacing and icons all tighten
+  together for a more native feel; size new things in `rem` so they follow. Real inputs and
+  selects stay at 16px there, because iOS Safari zooms into any field smaller than that.
 - All colours are `--db-*` tokens in `app/assets/stylesheets/application.css`, mapped onto Bootstrap's `--bs-*` vars (including `--bs-primary`/`--bs-danger` and their
-  `-rgb`, so `text-bg-*` and `text-danger` use Ink colours). Prefer Bootstrap utilities and these tokens over new hard-coded colours.
+  `-rgb`, so `text-bg-*` and `text-danger` use Ocean colours). Prefer Bootstrap utilities and these tokens over new hard-coded colours.
 - A tracker's colour is its `tint-*` class (Income green, Expense red, Investment teal); anything
   standing for a tracker (icons, `+` buttons, summary bars) uses that tint, never a per-key colour.
 - App icons in `public/`: `icon.svg`/`icon.png` (rounded), `icon-maskable.png` (full-bleed, mark
   in the safe zone) and `apple-touch-icon.png` (180px, square). Both layouts link the PWA manifest
   (`app/views/pwa/manifest.json.haml`) and set `theme-color` to the paper colour.
-- Light/dark: the `application` layout follows the OS via an inline head script that sets `data-bs-theme` (Bootstrap 5.3 dark mode). The `auth` and `marketing` layouts are always light (`data-bs-theme="light"`, `color-scheme: light`).
+- Light/dark: the navbar's theme menu (`shared/_theme_menu`, `theme_controller.js`) offers
+  Light, Dark and System and saves the choice in a `theme` cookie (no cookie = System), read by
+  `theme_choice`. The `application` layout renders `data-theme-choice` (plus `data-bs-theme` for
+  an explicit choice) and two `theme-color` metas whose `media` follows the choice
+  (`theme_color_media`) so there's no flash. Its inline head script is the one place that turns
+  the choice into `data-bs-theme` and meta `media` (System follows the OS; Bootstrap 5.3 dark
+  mode); `theme_controller.js` only saves the choice and dispatches `theme:change`. The `auth` and `marketing` layouts are always light (`data-bs-theme="light"`, `color-scheme: light`).
 - Every Bootstrap var overridden in the light token block must also be overridden in the `[data-bs-theme="dark"]` block — the light block also matches `:root`, so a missing dark override silently leaks light values into dark mode.
 
 ## Email
@@ -186,7 +209,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   mailer layouts end with a "Daybook by Accruett" sign-off; `accruett.com` is
   verified in SES as a domain identity with DKIM, so any `@accruett.com` sender works. Development uses `letter_opener`, tests `:test`.
 - HTML emails share `layouts/mailer`: a white card on paper with a logo header (`/icon.png`)
-  and the sign-off, styled with copied Ink hex values (email can't read CSS variables). Each
+  and the sign-off, styled with copied Ocean hex values (email can't read CSS variables). Each
   email greets the user by name and puts its main action in `shared/email_button` (a button plus
   the link written out); text parts stay plain.
 - Always send with `deliver_later`. Bounce/complaint handling (SNS) isn't set up yet.

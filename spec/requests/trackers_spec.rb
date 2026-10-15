@@ -24,14 +24,16 @@ RSpec.describe "Trackers", type: :request do
     expect(response.body).to include('aria-checked="true"', 'aria-checked="false"')
   end
 
-  it "lists only habits and links to Finance" do
+  it "lists only habits, with a way back to them" do
     create(:tracker, name: "Sleep")
     create(:tracker, :finance, name: "Expense")
     sign_in(user)
 
     get trackers_path
 
-    expect(response.body).to include("Habits", "Sleep", "Go to Finance")
+    assert_select "h1", "Edit habits"
+    assert_select "a[href=?]", root_path, text: /Back to habits/
+    expect(response.body).to include("Sleep")
     expect(response.body).not_to include("Expense")
   end
 end

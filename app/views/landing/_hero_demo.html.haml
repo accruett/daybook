@@ -11,7 +11,7 @@
             %i.bi.bi-lightning-charge
           %div
             .fw-bold Workout
-            .small.text-body-secondary Today
+            .small.text-body-secondary= l(Date.current, format: "%A, %-d %B")
         .row.g-2
           - [ [ "Type", "Gym" ], [ "Intensity", "Hard" ] ].each do |label, value|
             .col-6
@@ -40,7 +40,7 @@
   .landing-result
     .card.db-card.overflow-hidden
       .card-header
-        %p.card-title Today's log
+        %p.card-title= l(Date.current, format: "%A, %-d %b")
       %ul.list-unstyled.mb-0{ inert: true }
         %li.log-row.is-new
           %span.tracker-icon.tint-orange

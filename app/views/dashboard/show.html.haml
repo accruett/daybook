@@ -1,17 +1,22 @@
-- content_for :title, "Today · Daybook"
+- content_for :title, "Habits · Daybook"
 - content_for :head, turbo_refreshes_with(method: :replace, scroll: :preserve)
 
-.mb-4
-  %p.eyebrow.mb-2= greeting
-  %h1.page-title.mb-0= l(Date.current, format: "%A, %-d %B %Y")
+.page-head
+  %div
+    %p.eyebrow.mb-2= greeting
+    %h1.page-title.mb-0 Habits
+  - if @week[:trackers].any?
+    = link_to trackers_path, class: "btn btn-soft" do
+      %i.bi.bi-sliders.me-1
+      Edit habits
 
 - if @week[:trackers].empty?
   = render "dashboard/empty_state"
 - else
   .row.g-4.align-items-start
-    .col-lg-7
+    .col-lg-6
       = render "dashboard/todays_log", week: @week
-    .col-lg-5
+    .col-lg-6
       = render "dashboard/week", week: @week
 
   = render "shared/entry_modal"

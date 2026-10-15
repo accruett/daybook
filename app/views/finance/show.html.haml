@@ -4,26 +4,26 @@
   month_name = l(@month[:date], format: "%B %Y")
   entry_date = finance_entry_date(@month).iso8601
 
-.page-head
-  = render "shared/back_link", path: root_path, label: "Back to today"
-  .page-head-title.d-flex.flex-wrap.align-items-center.gap-3
-    .pager{ role: "group", "aria-label": "Month" }
-      = link_to finance_month_path(@month[:date].prev_month, @tab),
-        class: "pager-step", "aria-label": "Previous month" do
-        %i.bi.bi-chevron-left
-      %span.pager-label= month_name
-      - if @month[:current]
-        %span.pager-step.is-disabled{ "aria-label": "Next month",
-          "aria-disabled": "true" }
-          %i.bi.bi-chevron-right
-      - else
-        = link_to finance_month_path(@month[:date].next_month, @tab),
-          class: "pager-step", "aria-label": "Next month" do
-          %i.bi.bi-chevron-right
+.page-head.finance-head
+  %h1.page-title.mb-0 Finance
+  .pager{ role: "group", "aria-label": "Month" }
+    = link_to finance_month_path(@month[:date].prev_month, @tab),
+      class: "pager-step", "aria-label": "Previous month" do
+      %i.bi.bi-chevron-left
+    %span.pager-label= month_name
+    - if @month[:current]
+      %span.pager-step.is-disabled{ "aria-label": "Next month",
+        "aria-disabled": "true" }
+        %i.bi.bi-chevron-right
+    - else
+      = link_to finance_month_path(@month[:date].next_month, @tab),
+        class: "pager-step", "aria-label": "Next month" do
+        %i.bi.bi-chevron-right
+  .page-head-title.d-flex.align-items-center.gap-2.gap-sm-3
     = link_to new_entry_path(tracker_id: @tracker.id, date: entry_date),
-      class: "btn btn-primary", data: { turbo_frame: "entry_modal" } do
+      class: "btn btn-primary", data: { turbo_frame: "entry_modal" }, "aria-label": "Add entry" do
       %i.bi.bi-plus-lg
-      Add entry
+      %span.d-none.d-sm-inline Add entry
     .dropdown
       %button.btn.btn-outline-secondary{ type: "button", "data-bs-toggle": "dropdown",
         "aria-expanded": "false", "aria-label": "Finance options" }
@@ -42,7 +42,7 @@
       = link_to new_entry_path(tracker_id: tracker.id, date: entry_date),
         class: "btn finance-tab-add tint-#{tracker.color}", data: { turbo_frame: "entry_modal" },
         "aria-label": "Add #{tracker.name.downcase}" do
-        %i.bi.bi-plus-square.fs-5.lh-1
+        %i.bi.bi-plus-circle-fill.fs-5.lh-1
       = link_to finance_month_path(@month[:date], tracker.key), class: "finance-tab-link",
         "aria-current": ("page" if tracker == @tracker) do
         = FinanceHelper::TABS[tracker.key]
