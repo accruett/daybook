@@ -49,13 +49,13 @@
     = stylesheet_link_tag :app, "data-turbo-track": "reload"
     = javascript_importmap_tags
   %body
-    .auth-shell
+    .auth-shell.container
       %aside.auth-panel
         .auth-panel-inner
           = render "layouts/auth/panel"
       .auth-main
         .auth-column
-          %header
+          %header.auth-header
             = link_to root_path, class: "brand" do
               = render "shared/logo"
               %span.brand-name

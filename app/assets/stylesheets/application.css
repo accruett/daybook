@@ -281,7 +281,7 @@
 
 .app-nav {
   border-bottom: 1px solid var(--db-line);
-  padding-block: 0.85rem;
+  padding-block: 0.6rem;
 }
 
 .theme-toggle {
@@ -1314,6 +1314,7 @@ body:has(.agent-fab) main {
 .auth-shell {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .auth-main {
@@ -1336,7 +1337,7 @@ body:has(.agent-fab) main {
 .auth-content {
   display: flex;
   flex: 1 1 auto;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .auth-card {
@@ -1558,10 +1559,6 @@ body:has(.agent-fab) main {
     gap: 2rem;
   }
 
-  .auth-content {
-    align-items: center;
-  }
-
   .auth-card .form-label {
     font-size: 0.9rem;
   }
@@ -1585,6 +1582,7 @@ body:has(.agent-fab) main {
 /* Landing page (marketing layout, always light) */
 
 .landing-header {
+  border-bottom: 1px solid var(--db-line);
   padding: 0.9rem 0;
 }
 
