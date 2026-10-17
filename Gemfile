@@ -70,7 +70,7 @@ gem "haml_lint", "~> 0.78.0", groups: [ :development, :test ]
 gem "shoulda-matchers", "~> 8.0", group: :test
 gem "simplecov", "~> 1.3", group: :test
 gem "capybara", "~> 3.40", group: :test
-gem "selenium-webdriver", "~> 4.50", group: :test
+gem "selenium-webdriver", "~> 4.51", group: :test
 
 gem "bullet", "~> 8.2", groups: [ :development, :test ]
 gem "annotaterb", "~> 4.25", group: :development
