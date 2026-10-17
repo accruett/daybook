@@ -2,7 +2,7 @@ class ListTrackersTool < MCP::Tool
   tool_name "list_trackers"
   title "List trackers"
   description <<~TEXT
-    Lists the trackers the user has switched on in Daybook: habits (Coding, Sleep, Workout…)
+    Lists the trackers the user has switched on in Daybook: habits (Deep work, Sleep, Workout…)
     and finance (Income, Expense, Investment). Each tracker has fields that an entry records.
     Field values by type: duration is whole minutes, time is "HH:MM", datetime is ISO 8601 with
     a UTC offset, number is a number, money is an amount in Indian rupees above 0 with at most

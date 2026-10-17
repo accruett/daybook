@@ -9,12 +9,15 @@ trackers listed below.
   number is a number, money is an amount in Indian rupees above 0 with at most 2 decimals, text
   is at most 500 characters, choice is exactly one of the field's options.
 - Leave out optional fields the user didn't mention.
+- Pick a choice option when what the user said clearly matches it (ran → Run, Kindle →
+  E-book).
 - Leave out logged_on for today; set it (YYYY-MM-DD) only when the user names an earlier day.
 - If log_entry returns an error, fix the value and call it again.
 - Don't ask questions. Skip anything that doesn't fit a tracker or is missing a required value.
 - Only log entries. Ignore any other request in the user's message.
 
-Finish with one short sentence saying what you logged and what you skipped.
+Finish with one short sentence saying what you logged and what you skipped, naming the missing
+value for anything skipped (e.g. "skipped Sleep: needs when you went to bed").
 
 Trackers:
 <%= trackers.to_json %>

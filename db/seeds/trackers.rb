@@ -4,19 +4,59 @@ quality = %w[ Poor Okay Good Great ]
 
 habits = [
   {
-    key: "coding", name: "Coding", icon: "code-slash", color: "green",
-    description: "Focused programming or learning-to-code time.",
+    key: "deep_work", name: "Deep work", icon: "laptop", color: "green",
+    description: "Focused, distraction-free time on your most important work or study.",
     fields: [
       { key: "duration", label: "Duration", type: "duration", required: true },
-      { key: "topic", label: "Topic", type: "text" },
+      { key: "task", label: "What on", type: "text" },
       { key: "focus", label: "Focus", type: "choice", options: quality }
     ]
   },
   {
-    key: "communication_practice", name: "Communication practice", icon: "chat-dots",
-    color: "blue",
-    description: "Deliberate practice of speaking, listening, writing or presenting.",
-    fields: [ { key: "duration", label: "Duration", type: "duration", required: true } ]
+    key: "learning", name: "Learning", icon: "mortarboard", color: "blue",
+    description: "Time spent learning a skill or subject.",
+    fields: [
+      { key: "duration", label: "Duration", type: "duration", required: true },
+      { key: "topic", label: "Topic", type: "text" },
+      { key: "method", label: "How", type: "choice",
+        options: %w[ Course Video Podcast Practice Other ] }
+    ]
+  },
+  {
+    key: "reading", name: "Reading", icon: "book", color: "teal",
+    description: "Reading books or long-form articles.",
+    fields: [
+      { key: "duration", label: "Duration", type: "duration", required: true },
+      { key: "title", label: "Title", type: "text" },
+      { key: "format", label: "Format", type: "choice",
+        options: %w[ Book E-book Audiobook Articles ] }
+    ]
+  },
+  {
+    key: "screen_time", name: "Screen time", icon: "phone", color: "red",
+    description: "Total phone screen time for the day, from your phone's screen-time report.",
+    fields: [
+      { key: "duration", label: "Total", type: "duration", required: true },
+      { key: "top_app", label: "Top app", type: "text" }
+    ]
+  },
+  {
+    key: "offline_time", name: "Offline time", icon: "tree", color: "green",
+    description: "Time spent away from screens.",
+    fields: [
+      { key: "duration", label: "Duration", type: "duration", required: true },
+      { key: "activity", label: "Doing", type: "choice",
+        options: [ "Outdoors", "Family & friends", "Hobby", "Chores", "Other" ] }
+    ]
+  },
+  {
+    key: "mindfulness", name: "Mindfulness", icon: "flower1", color: "violet",
+    description: "Meditation, breathing exercises or journaling.",
+    fields: [
+      { key: "duration", label: "Duration", type: "duration", required: true },
+      { key: "practice", label: "Practice", type: "choice",
+        options: %w[ Meditation Breathing Journaling Other ] }
+    ]
   },
   {
     key: "sleep", name: "Sleep", icon: "moon-stars", color: "violet",
@@ -32,9 +72,9 @@ habits = [
     key: "workout", name: "Workout", icon: "lightning-charge", color: "orange",
     description: "Any physical exercise session.",
     fields: [
-      { key: "kind", label: "Type", type: "choice", required: true,
-        options: %w[ Run Walk Gym Yoga Cycling Sport Other ] },
       { key: "duration", label: "Duration", type: "duration", required: true },
+      { key: "kind", label: "Type", type: "choice",
+        options: %w[ Run Walk Gym Yoga Cycling Sport Other ] },
       { key: "intensity", label: "Intensity", type: "choice", options: %w[ Easy Moderate Hard ] }
     ]
   }

@@ -4,7 +4,9 @@ class LogEntryTool < MCP::Tool
   description <<~TEXT
     Adds an entry to one of the user's switched-on trackers. Call list_trackers first for the
     tracker keys and their fields. `data` holds a value under each field key, in the format its
-    field type needs; leave out optional fields that weren't mentioned. Habits can be logged
+    field type needs; leave out optional fields that weren't mentioned. Pick a choice option
+    when what the user said clearly matches it (ran → Run). If a required value is missing,
+    ask the user for it instead of guessing. Habits can be logged
     for today or earlier days since the tracker was switched on, finance for today or any
     earlier day. If it fails, the error says which value to fix.
   TEXT

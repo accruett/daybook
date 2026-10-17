@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Domain: trackers
 
-- `Tracker` is a thing a user can log (Coding, Sleep, Workout…). `user_id` is null for the
+- `Tracker` is a thing a user can log (Deep work, Sleep, Workout…). `user_id` is null for the
   built-in catalogue and set for a user-made tracker; use `Tracker.available_to(user)` to scope.
   `section` is `habit` (the Habits page) or `finance` (the Finance page).
 - A tracker's `fields` jsonb defines what an entry captures: a list of
@@ -26,7 +26,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   field `key`, so **never rename a field key** once entries exist.
 - The built-in catalogue lives in `db/seeds/trackers.rb` (loaded from `db/seeds.rb`), grouped by
   section; it is idempotent, matching on `key`, and `position` counts within a section. Add or
-  change built-in trackers there.
+  change built-in trackers there. Built-in habits are for a general, screen-heavy audience, not
+  one person's routine, and each requires only the value people naturally say (usually
+  duration; Sleep needs bed and wake times) so one sentence to an AI can log it.
 - Choice options are stored as their display labels (`"Gym"`, `"Mutual fund"`), so like field
   keys **never rename an option** once entries exist.
 - Finance trackers (Income, Expense, Investment) are for managing monthly finances; amounts use

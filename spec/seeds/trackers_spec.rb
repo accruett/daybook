@@ -7,9 +7,9 @@ RSpec.describe "Tracker catalogue seeds", type: :model do
     2.times { load seed_file }
 
     expect(Tracker.built_in.habit.ordered.pluck(:key))
-      .to eq(%w[ coding communication_practice sleep workout ])
+      .to eq(%w[ deep_work learning reading screen_time offline_time mindfulness sleep workout ])
     expect(Tracker.built_in.finance.ordered.pluck(:key)).to eq(%w[ income expense investment ])
-    expect(Tracker.count).to eq(7)
+    expect(Tracker.count).to eq(11)
     expect(Tracker.all).to all(be_valid)
   end
 end
