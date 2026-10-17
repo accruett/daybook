@@ -29,6 +29,22 @@ RSpec.describe "Dashboard", type: :request do
         "Every day, accounted for. Daybook by Accruett is a daily log for habits and finance."
     end
 
+    it "follows the system theme when no theme is saved" do
+      get root_path
+
+      assert_select "html[data-theme-choice=system]:not([data-bs-theme])"
+      assert_select "meta[name=theme-color][media=?]", "(prefers-color-scheme: dark)"
+    end
+
+    it "renders the theme saved in the cookie" do
+      cookies[:theme] = "dark"
+
+      get root_path
+
+      assert_select "html[data-theme-choice=dark][data-bs-theme=dark]"
+      assert_select "meta[name=theme-color][content='#0d1317'][media=all]"
+    end
+
     it "shows the connector URL for this host" do
       get root_path
 

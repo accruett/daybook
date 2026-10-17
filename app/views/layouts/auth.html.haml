@@ -1,12 +1,16 @@
+- theme = theme_choice
 !!!
--# Auth pages are always light, whatever the OS setting.
-%html{ lang: "en", "data-bs-theme": "light" }
+%html{ lang: "en", "data-theme-choice": theme,
+  "data-bs-theme": (theme unless theme == "system") }
   %head
     %meta{ :content => "text/html; charset=UTF-8", "http-equiv" => "Content-Type" }/
     %title= content_for(:title) || "Daybook"
     %meta{ content: "width=device-width,initial-scale=1", name: "viewport" }/
-    %meta{ content: "light", name: "color-scheme" }/
-    %meta{ content: "#ecf1f4", name: "theme-color" }/
+    %meta{ content: "light dark", name: "color-scheme" }/
+    %meta{ content: "#ecf1f4", name: "theme-color", media: theme_color_media("light", theme),
+      data: { scheme: "light" } }/
+    %meta{ content: "#0d1317", name: "theme-color", media: theme_color_media("dark", theme),
+      data: { scheme: "dark" } }/
     -# Differs per layout so Turbo does a full load when switching layouts (fresh <html> theme).
     %meta{ content: "auth", name: "daybook-layout", "data-turbo-track": "reload" }/
     %meta{ content: "yes", name: "apple-mobile-web-app-capable" }/
@@ -14,6 +18,28 @@
     %meta{ content: "yes", name: "mobile-web-app-capable" }/
     = csrf_meta_tags
     = csp_meta_tag
+    -# Apply the saved theme, or follow the OS for "system", before first paint (no flash).
+    = javascript_tag nonce: true do
+      :plain
+        (() => {
+          const root = document.documentElement
+          const dark = window.matchMedia("(prefers-color-scheme: dark)")
+          const apply = () => {
+            const choice = root.dataset.themeChoice
+            const system = dark.matches ? "dark" : "light"
+            root.setAttribute("data-bs-theme", choice == "system" ? system : choice)
+            document.querySelectorAll("meta[name=theme-color]").forEach((meta) => {
+              const scheme = meta.dataset.scheme
+              if (choice == "system") {
+                meta.media = `(prefers-color-scheme: ${scheme})`
+              } else {
+                meta.media = scheme == choice ? "all" : "not all"
+              }
+            })
+          }
+          apply()
+          dark.addEventListener("change", apply)
+        })()
     = yield :head
     %link{ href: "/icon.png", rel: "icon", type: "image/png" }/
     %link{ href: "/icon.svg", rel: "icon", type: "image/svg+xml" }/

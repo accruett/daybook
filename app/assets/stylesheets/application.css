@@ -3,7 +3,7 @@
  * vendor/assets/stylesheets and loaded before this file in the layout.
  *
  * Theme: "Ocean" in the Sage look: soft blue-grey ground, rounded borderless cards lifted by a
- * soft shadow, pill buttons and round week cells. The layout sets data-bs-theme on <html>
+ * soft shadow, pill buttons and round week cells. Every layout sets data-bs-theme on <html>
  * (from the theme cookie, or the OS setting for "System"), so Bootstrap's own dark mode applies.
  * Every Bootstrap colour variable overridden for light must also be overridden for dark.
  */

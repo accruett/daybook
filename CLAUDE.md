@@ -214,7 +214,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   an explicit choice) and two `theme-color` metas whose `media` follows the choice
   (`theme_color_media`) so there's no flash. Its inline head script is the one place that turns
   the choice into `data-bs-theme` and meta `media` (System follows the OS; Bootstrap 5.3 dark
-  mode); `theme_controller.js` only saves the choice and dispatches `theme:change`. The `auth` and `marketing` layouts are always light (`data-bs-theme="light"`, `color-scheme: light`).
+  mode); `theme_controller.js` only saves the choice and dispatches `theme:change`. The `auth` and
+  `marketing` layouts honour the same cookie with their own copy of the head markup and script
+  (no `theme:change` listener), but have no theme menu; their styles use only `--db-*` tokens
+  so they work in both themes.
 - Every Bootstrap var overridden in the light token block must also be overridden in the `[data-bs-theme="dark"]` block — the light block also matches `:root`, so a missing dark override silently leaks light values into dark mode.
 
 ## Email

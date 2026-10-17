@@ -40,6 +40,22 @@ RSpec.describe "Sessions", type: :request do
       )
     end
 
+    it "follows the system theme when no theme is saved" do
+      get new_session_path
+
+      assert_select "html[data-theme-choice=system]:not([data-bs-theme])"
+      assert_select "meta[name=theme-color][media=?]", "(prefers-color-scheme: dark)"
+    end
+
+    it "renders the theme saved in the cookie" do
+      cookies[:theme] = "dark"
+
+      get new_session_path
+
+      assert_select "html[data-theme-choice=dark][data-bs-theme=dark]"
+      assert_select "meta[name=theme-color][content='#0d1317'][media=all]"
+    end
+
     it "sends signed-in users to the dashboard" do
       sign_in(user)
 
