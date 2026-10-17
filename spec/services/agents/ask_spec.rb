@@ -33,6 +33,7 @@ RSpec.describe Agents::Ask, type: :service do
     expect(chat).to have_received(:ask).with("coded for 90 minutes")
     expect(result).to eq(entries: user.entries.to_a, reply: "Logged 1h 30m of Coding.",
       failed: false)
+    expect(result[:entries].sole.source).to eq("agent")
   end
 
   it "keeps the conversation and its usage" do

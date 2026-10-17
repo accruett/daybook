@@ -29,7 +29,7 @@ class LogEntryTool < MCP::Tool
     end
 
     date = logged_on ? Date.iso8601(logged_on) : Date.current
-    entry = Entries::Create.call(subscription:, logged_on: date, data:, note:)
+    entry = Entries::Create.call(subscription:, logged_on: date, data:, source: "mcp", note:)
 
     if entry.persisted?
       success(entry)

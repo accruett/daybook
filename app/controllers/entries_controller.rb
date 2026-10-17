@@ -12,7 +12,7 @@ class EntriesController < ApplicationController
 
   def create
     @entry = Entries::Create.call(subscription: @subscription, logged_on: date_param,
-      data: data_params, note: entry_params[:note])
+      data: data_params, source: "web", note: entry_params[:note])
 
     if @entry.persisted?
       refresh_page notice: "#{@subscription.tracker.name} logged."

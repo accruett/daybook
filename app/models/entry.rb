@@ -7,6 +7,7 @@
 #  data                    :jsonb            not null
 #  logged_on               :date             not null
 #  note                    :text
+#  source                  :string           default("web"), not null
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  tracker_subscription_id :bigint           not null
@@ -24,6 +25,8 @@ class Entry < ApplicationRecord
   has_one :tracker, through: :tracker_subscription
 
   delegate :user, to: :tracker_subscription
+
+  enum :source, { web: "web", mcp: "mcp", agent: "agent" }, validate: true
 
   normalizes :data, with: ->(data) { data.is_a?(Hash) ? data.deep_stringify_keys : data }
   normalizes :note, with: ->(note) { note.strip.presence }

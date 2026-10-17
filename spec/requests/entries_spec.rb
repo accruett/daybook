@@ -59,7 +59,8 @@ RSpec.describe "Entries", type: :request do
       expect(response.body).to include('action="refresh"')
       expect(response.body).not_to include("request-id")
       expect(subscription.entries.last).to have_attributes(
-        logged_on: Date.new(2026, 10, 8), data: { "duration" => 75 }, note: "Deep work"
+        logged_on: Date.new(2026, 10, 8), data: { "duration" => 75 }, note: "Deep work",
+        source: "web"
       )
     end
 

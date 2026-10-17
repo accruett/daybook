@@ -37,7 +37,8 @@ module Agents
       end
 
       date = logged_on ? Date.iso8601(logged_on) : Date.current
-      entry = Entries::Create.call(subscription:, logged_on: date, data:, note:)
+      entry = Entries::Create.call(subscription:, logged_on: date, data:, source: "agent",
+        note:)
 
       if entry.persisted?
         @entries << entry

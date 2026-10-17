@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_17_080922) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_17_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -37,8 +37,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_17_080922) do
     t.text "note"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "source", default: "web", null: false
     t.index ["tracker_subscription_id", "logged_on"], name: "index_entries_on_tracker_subscription_id_and_logged_on"
     t.check_constraint "jsonb_typeof(data) = 'object'::text", name: "entries_data_is_object"
+    t.check_constraint "source::text = ANY (ARRAY['web'::character varying, 'mcp'::character varying, 'agent'::character varying]::text[])", name: "entries_source_valid"
   end
 
   create_table "oauth_access_grants", force: :cascade do |t|

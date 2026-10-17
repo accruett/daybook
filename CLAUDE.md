@@ -67,6 +67,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `Entry` belongs to a `TrackerSubscription` (user > subscription > entries), not to user +
   tracker; reach them via `entry.user` / `entry.tracker` and `user.entries` (has_many through).
   Many entries per tracker per day are allowed.
+- `source` records where an entry was created: `web`, `mcp` (a connected AI app) or `agent`
+  (Tell Daybook); entries from before it existed are `web`. `Entries::Create` requires it and
+  `Entries::Update` never changes it. A new client (the mobile API) adds its own value.
 - `logged_on` is the day it counts for; a day is loggable only when
   `subscription.loggable_on?(date)`: active, and `started_on..Date.current` for habits or any
   day up to today for finance (back-dating ignores `started_on`). Checked on create, not on edit.

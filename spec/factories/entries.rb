@@ -7,6 +7,7 @@
 #  data                    :jsonb            not null
 #  logged_on               :date             not null
 #  note                    :text
+#  source                  :string           default("web"), not null
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  tracker_subscription_id :bigint           not null

@@ -135,7 +135,7 @@ RSpec.describe "MCP endpoint", type: :request do
         "id" => entry.id, "tracker" => "Coding", "logged_on" => Date.current.iso8601,
         "data" => { "duration" => 90 }, "note" => "Rails"
       })
-      expect(entry.data).to eq("duration" => 90)
+      expect(entry).to have_attributes(data: { "duration" => 90 }, source: "mcp")
     end
 
     it "back-dates a finance entry" do
