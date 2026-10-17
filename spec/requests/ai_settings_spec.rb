@@ -1,0 +1,75 @@
+require "rails_helper"
+
+RSpec.describe "AI settings", type: :request do
+  let(:user) { create(:user) }
+
+  before { sign_in(user) }
+
+  describe "GET /settings/ai" do
+    it "shows Tell Daybook off by default" do
+      get ai_setting_path
+
+      expect(response).to have_http_status(:ok)
+      assert_select ".settings-tabs a.active[aria-current=page]", text: "AI"
+      assert_select "input#user_ai_provider_[checked]"
+      assert_select "label[for=user_ai_provider_anthropic]", text: "Claude"
+    end
+
+    it "shows each AI with its logo" do
+      get ai_setting_path
+
+      assert_select "label[for=user_ai_provider_anthropic] i.bi-claude"
+      assert_select "label[for=user_ai_provider_openai] i.bi-openai"
+      assert_select "label[for=user_ai_provider_gemini] i.bi-google"
+    end
+  end
+
+  describe "PATCH /settings/ai" do
+    it "switches Tell Daybook to the chosen AI" do
+      patch ai_setting_path, params: { user: { ai_provider: "gemini" } }
+
+      expect(response).to redirect_to(ai_setting_path)
+      expect(flash[:notice]).to eq("Tell Daybook now uses Gemini.")
+      expect(user.reload.ai_provider).to eq("gemini")
+    end
+
+    it "switches Tell Daybook off" do
+      user.update!(ai_provider: "openai")
+
+      patch ai_setting_path, params: { user: { ai_provider: "" } }
+
+      expect(flash[:notice]).to eq("Tell Daybook is off.")
+      expect(user.reload.ai_provider).to be_nil
+    end
+
+    it "rejects an AI that isn't offered" do
+      patch ai_setting_path, params: { user: { ai_provider: "mistral" } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(user.reload.ai_provider).to be_nil
+    end
+  end
+
+  describe "Tell Daybook button" do
+    before { create(:tracker_subscription, user:) }
+
+    it "shows on Habits only once an AI is chosen" do
+      get root_path
+      assert_select ".agent-fab", count: 0
+
+      user.update!(ai_provider: "anthropic")
+      get root_path
+      assert_select "a.agent-fab[href='#{new_agent_path}'][data-turbo-frame=entry_modal] i.bi-stars"
+      assert_select ".agent-fab-label", text: "Tell Daybook"
+    end
+
+    it "shows on Finance once an AI is chosen" do
+      %w[ income expense investment ].each { |key| create(:tracker, :finance, key:) }
+      Finance::Enable.call(user:)
+      user.update!(ai_provider: "anthropic")
+
+      get finance_path
+      assert_select ".agent-fab"
+    end
+  end
+end

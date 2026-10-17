@@ -1,0 +1,7 @@
+- if Current.user.ai_provider
+  .agent-fab-dock
+    .container.d-flex.justify-content-end
+      = link_to new_agent_path, class: "btn btn-primary agent-fab",
+        data: { turbo_frame: "entry_modal" }, "aria-label": "Tell Daybook" do
+        %i.bi.bi-stars{ "aria-hidden": "true" }
+        %span.agent-fab-label.d-none.d-sm-inline Tell Daybook

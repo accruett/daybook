@@ -82,17 +82,4 @@ class EntriesController < ApplicationController
       end
       hash_param(entry_input[:data]).permit(*permitted).to_h
     end
-
-    def refresh_page(notice:)
-      respond_to do |format|
-        format.turbo_stream do
-          render turbo_stream: [
-            turbo_stream.append("toasts", partial: "shared/toast",
-              locals: { type: :notice, message: notice }),
-            turbo_stream.refresh(request_id: nil)
-          ]
-        end
-        format.html { redirect_to root_path, notice: }
-      end
-    end
 end

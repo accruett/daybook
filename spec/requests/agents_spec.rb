@@ -1,0 +1,149 @@
+require "rails_helper"
+
+RSpec.describe "Agents", type: :request do
+  let(:user) { create(:user, ai_provider: "anthropic") }
+  let(:tracker) { create(:tracker, name: "Coding") }
+  let(:chat) { DaybookAgent.chat(user:, provider: :anthropic, model: "claude-haiku-4-5") }
+  let(:turbo_stream) { { "Accept" => "text/vnd.turbo-stream.html, text/html" } }
+
+  before do
+    create(:tracker_subscription, user:, tracker:)
+    allow(DaybookAgent).to receive(:chat).and_return(chat)
+    sign_in(user)
+  end
+
+  def reply_with(content, log: true)
+    allow(chat).to receive(:ask) do
+      if log
+        chat.tools[:log_entry].call(tracker_id: tracker.id, data: { "duration" => 90 })
+      end
+      chat.add_message(role: :assistant, content:)
+    end
+  end
+
+  describe "GET /agent/new" do
+    it "renders the form in the modal frame" do
+      get new_agent_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('turbo-frame id="entry_modal"', "Tell Daybook",
+        "Claude · 2 requests left today")
+      assert_select "textarea[name=text]:not([disabled])"
+    end
+
+    it "disables the form once today's requests are used" do
+      create_list(:agent_request, 2, user:)
+
+      get new_agent_path
+
+      expect(response.body).to include("Claude · 0 requests left today")
+      assert_select "textarea[name=text][disabled]"
+    end
+
+    it "is not found while Tell Daybook is off" do
+      user.update!(ai_provider: nil)
+
+      get new_agent_path
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "POST /agent" do
+    it "logs what the AI made of the text and refreshes the page" do
+      reply_with("Logged 1h 30m of Coding; skipped the ₹300 expense.")
+
+      expect { post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream }
+        .to change(user.entries, :count).by(1)
+
+      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+      expect(response.body).to include("Logged 1h 30m of Coding; skipped the ₹300 expense.",
+        'action="refresh"')
+      expect(chat).to have_received(:ask).with("coded 90 min")
+    end
+
+    it "names what was logged when the AI gives no reply" do
+      reply_with("")
+
+      post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
+
+      expect(response.body).to include("Logged Coding.", 'action="refresh"')
+    end
+
+    it "sends at most 500 characters" do
+      reply_with("Logged Coding.")
+
+      post agent_path, params: { text: "a" * 600 }, headers: turbo_stream
+
+      expect(chat).to have_received(:ask).with("a" * 500)
+    end
+
+    it "shows the AI's reply when nothing was logged" do
+      reply_with("I couldn't match that to a tracker.", log: false)
+
+      post agent_path, params: { text: "watered the plants" }, headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("I couldn&#39;t match that to a tracker.",
+        "watered the plants", "Claude · 1 request left today")
+    end
+
+    it "says so once today's requests are used" do
+      create_list(:agent_request, 2, user:)
+
+      post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("You&#39;ve used today&#39;s 2 requests.")
+      expect(DaybookAgent).not_to have_received(:chat)
+    end
+
+    it "says so when the AI provider fails" do
+      allow(chat).to receive(:ask).and_raise(RubyLLM::OverloadedError)
+
+      post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Tell Daybook isn&#39;t available right now.")
+    end
+
+    it "says so when the AI provider times out" do
+      allow(chat).to receive(:ask).and_raise(Faraday::TimeoutError)
+
+      post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Tell Daybook isn&#39;t available right now.")
+    end
+
+    it "warns and refreshes when the AI fails after logging something" do
+      allow(chat).to receive(:ask) do
+        chat.tools[:log_entry].call(tracker_id: tracker.id, data: { "duration" => 90 })
+        raise RubyLLM::OverloadedError
+      end
+
+      post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
+
+      expect(response.body).to include("Logged Coding, then Tell Daybook stopped.",
+        "text-bg-danger", 'action="refresh"')
+    end
+
+    it "doesn't ask the AI about a blank message" do
+      post agent_path, params: { text: "   " }, headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Type what should be logged.")
+      expect(DaybookAgent).not_to have_received(:chat)
+      expect(user.agent_requests).to be_empty
+    end
+
+    it "is not found while Tell Daybook is off" do
+      user.update!(ai_provider: nil)
+
+      post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
+
+      expect(response).to have_http_status(:not_found)
+      expect(DaybookAgent).not_to have_received(:chat)
+    end
+  end
+end

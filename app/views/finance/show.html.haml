@@ -54,4 +54,5 @@
 = render "finance/entries", title: "#{FinanceHelper::TABS[@tab]} · #{month_name}",
   entries: @month[@tab.to_sym][:entries]
 
+= render "shared/agent_button"
 = render "shared/entry_modal"

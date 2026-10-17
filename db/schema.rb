@@ -10,9 +10,25 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_051016) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_17_080922) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "agent_requests", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "provider", null: false
+    t.string "model"
+    t.text "message"
+    t.text "reply"
+    t.jsonb "transcript"
+    t.integer "input_tokens"
+    t.integer "output_tokens"
+    t.decimal "cost", precision: 12, scale: 8
+    t.string "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_agent_requests_on_user_id"
+  end
 
   create_table "entries", force: :cascade do |t|
     t.bigint "tracker_subscription_id", null: false
@@ -116,9 +132,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_051016) do
     t.boolean "is_admin", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "ai_provider"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "agent_requests", "users"
   add_foreign_key "entries", "tracker_subscriptions"
   add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_grants", "users", column: "resource_owner_id"

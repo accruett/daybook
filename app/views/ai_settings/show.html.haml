@@ -1,0 +1,38 @@
+- content_for :title, "AI settings · Daybook"
+
+= render "settings/header", tab: :ai, subtitle: "Log entries by typing a sentence."
+
+.row.g-3
+  .col-lg-6
+    .card.db-card.h-100
+      .card-body
+        %h2.h5.fw-bold.mb-1 Tell Daybook
+        %p.small.text-body-secondary.mb-3
+          Type what you did, spent or earned, and AI logs it for you.
+          Up to #{AgentRequest::DAILY_LIMIT} requests a day.
+        = form_with model: @user, url: ai_setting_path, method: :patch do |form|
+          .d-grid.gap-2.mb-3{ role: "radiogroup", "aria-label": "AI to use" }
+            .form-check
+              = form.radio_button :ai_provider, "", checked: @user.ai_provider.nil?,
+                class: "form-check-input"
+              = form.label :ai_provider, "Off", value: "", class: "form-check-label"
+            - AgentRequest::PROVIDERS.each do |key, provider|
+              .form-check
+                = form.radio_button :ai_provider, key, class: "form-check-input"
+                = form.label :ai_provider, value: key, class: "form-check-label" do
+                  %i.bi.me-1{ class: provider[:icon], "aria-hidden": "true" }
+                  = provider[:name]
+            = field_error(@user, :ai_provider)
+          = form.submit "Save", class: "btn btn-primary"
+  .col-lg-6
+    .card.db-card.h-100
+      .card-body
+        %h2.h5.fw-bold.mb-1 What's sent
+        %p.small.text-body-secondary.mb-2
+          When you use Tell Daybook, your message and your switched-on trackers (their names and
+          fields) go to the AI you chose. Your past entries aren't sent. Daybook keeps your
+          message and the AI's reply for 30 days to fix problems, then deletes them.
+        %p.small.text-body-secondary.mb-0
+          AI can get things wrong, so check what it logs. See the
+          = succeed "." do
+            = link_to "privacy policy", privacy_path

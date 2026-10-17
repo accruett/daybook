@@ -150,8 +150,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   (`.week-table`, `.log-row`, `.tracker-icon`, and the real `finance/summary` partial fed a
   literal month), marked `inert`; its own styles are `.landing-*`. It shows both ways to log
   (tap it in the app, or say it to an AI assistant) and keeps AI optional: name "Claude,
-  ChatGPT or another AI app", never only those two, and keep the "Daybook doesn't send your
-  entries to any AI" promise true by making any new AI feature opt-in.
+  ChatGPT or another AI app", never only those two, and keep the "Daybook sends nothing to an AI
+  unless you choose to" promise true by making any new AI feature opt-in.
 - The privacy policy is `/privacy` (`PrivacyController`, `marketing` layout, sections in
   `app/views/privacy/`), written for India's DPDP Act 2023 with Accruett (an individual in India)
   as Data Fiduciary, data in AWS Mumbai, requests to support@accruett.com, deletion within 30 days
@@ -300,8 +300,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Settings
 
-- Settings is a set of tabs, each its own page and URL: Account (`/account`) and Connected apps
-  (`/oauth/authorized_applications`). Each page starts with `render "settings/header", tab:,
+- Settings is a set of tabs, each its own page and URL: Account (`/account`), Connected apps
+  (`/oauth/authorized_applications`) and AI (`/settings/ai`, `AiSettingsController`). Each page starts with `render "settings/header", tab:,
   subtitle:`, which draws the "Settings" page head and the `.settings-tabs` nav (a
   `nav-underline` of links, the one matching `tab:` `active` with `aria-current`). The tab is
   passed explicitly because `current_page?` is false on the failed PATCH that re-renders a page.
@@ -318,6 +318,56 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   old sessions or tokens live. It's rate limited like sign-in (10 per 3 minutes).
 - Email can't be changed at all yet, by the user or through support; the page shows it as
   plain text (no input) and doesn't offer a way to change it.
+
+## AI agent (Tell Daybook)
+
+- A built-in agent that logs entries from a typed sentence, for users who won't connect their
+  own AI app. Code says "agent"; the UI says "Tell Daybook" (Settings tab "AI"; legal copy
+  introduces it as "our built-in AI").
+- Opt-in: `users.ai_provider` (`anthropic` / `openai` / `gemini`, null = off) is chosen in
+  Settings → AI. Daybook pays with its own keys (credentials `anthropic.api_key`,
+  `openai.api_key`, `gemini.api_key`, read in `config/initializers/ruby_llm.rb`). Each provider's
+  name, model and Bootstrap icon live in `AgentRequest::PROVIDERS`; the icon shows only in
+  Settings → AI, because Tell Daybook is Daybook's agent, so its button uses `bi-stars`, never a
+  provider's logo; pick models from ruby_llm's registry.
+- Built on the `ruby_llm` gem: `DaybookAgent < RubyLLM::Agent` (`app/agents/`) declares the
+  `user` input, its instructions (`app/prompts/daybook_agent/instructions.txt.erb`, fed today's
+  date and the user's switched-on trackers) and its tools. There is **one agent**: a new ability
+  (edit, delete…) is a new tool in its `tools` list plus a line in its instructions, not a new
+  agent, so the model picks the right tool itself. `Agents::Ask` refuses blank text, checks the
+  daily limit and records an `AgentRequest` under a lock on the user row (so concurrent submits
+  can't pass the limit; failed calls count too) and runs
+  `DaybookAgent.chat(user:, provider:, model:).ask(text)`, returning
+  `{ entries:, reply:, failed: }`. `entries` come from the tool itself
+  (`chat.tools[:log_entry].entries`), never a `created_at` query, so entries added elsewhere
+  meanwhile aren't credited, and they're returned even when the AI fails partway.
+- Agent tools are `RubyLLM::Tool`s in `app/tools/agents/`, kept separate from the MCP tools in
+  `app/tools/` (no shared wrapper); both call the same services (`Agents::LogEntryTool` →
+  `Entries::Create`). Return recoverable failures as `{ error: "…" }` so the model can retry.
+- `AgentRequest::DAILY_LIMIT` (2) requests per user per day; `user.agent_requests_left`.
+- One job, one turn, no memory: it only adds entries and never asks back. What's sent (the
+  message plus tracker names and fields, never past entries) is in the privacy policy's "Ask
+  AI" section; update it if that changes.
+- Each `AgentRequest` is also the conversation log, for the admin only (read it in the console;
+  there's no admin page): `model`, `message`, `reply`, `transcript` (every one of
+  `chat.messages` as its full `to_h`, unfiltered: each message once, including per-call tokens,
+  `finish_reason` and thinking; a call's input is the messages before it), `input_tokens`,
+  `output_tokens`, `cost`
+  (USD) and `error` (a `RubyLLM::Error` or `Faraday::Error`, since ruby_llm lets timeouts and
+  connection failures through as Faraday's; recorded and returned as `failed: true`, not
+  raised). `Agents::Cleanup` (daily,
+  `config/recurring.yml`; `bin/rails agents:cleanup`) clears the text fields after 30 days,
+  as the privacy policy promises, and keeps the row for usage and cost.
+- UI: the `shared/agent_button` floating `.agent-fab` (in a fixed `.agent-fab-dock` holding a
+  `.container`, so it lines up with the content's right edge; above `.app-tabbar` on phones;
+  a `bi-stars` + "Tell Daybook" pill from `sm` up, icon-only circle on phones) shows on Habits and Finance once a provider is set and opens `AgentsController#new` in the entry
+  modal. Success answers like entries (`refresh_page` in `ApplicationController`), the toast
+  showing the agent's reply so skipped parts are visible; a failure after something was logged
+  refreshes with an alert toast; nothing logged, the limit or a failure re-render the form with
+  a message (422).
+- Specs never call a real API: they stub `DaybookAgent.chat` to return a real chat whose `ask`
+  is faked (adding messages and running the tool); `spec/support/ruby_llm.rb` sets dummy keys
+  so chats can be built.
 
 ## API (mobile)
 

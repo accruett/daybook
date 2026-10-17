@@ -27,6 +27,8 @@ Rails.application.routes.draw do
   resource :account, only: %i[ show update ] do
     resource :password, only: :update, module: :accounts
   end
+  resource :ai_setting, only: %i[ show update ], path: "settings/ai"
+  resource :agent, only: %i[ new create ]
   resources :trackers, only: :index do
     resource :subscription, only: %i[ create destroy ], module: :trackers
   end

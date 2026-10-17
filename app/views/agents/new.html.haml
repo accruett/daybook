@@ -1,0 +1,28 @@
+:ruby
+  provider_name = AgentRequest::PROVIDERS[Current.user.ai_provider][:name]
+  requests_left = Current.user.agent_requests_left
+
+= turbo_frame_tag "entry_modal" do
+  = form_with url: agent_path do |form|
+    .modal-header
+      %h2.modal-title.h5.d-flex.align-items-center.gap-3#entry-modal-title
+        %span.tracker-icon.tint-blue{ "aria-hidden": "true" }
+          %i.bi.bi-stars
+        %span
+          Tell Daybook
+          %small.d-block.fw-medium.text-body-secondary
+            #{provider_name} · #{pluralize(requests_left, "request")} left today
+      %button.btn-close{ type: "button", "data-bs-dismiss": "modal", "aria-label": "Close" }
+    .modal-body
+      - if @message
+        .alert.alert-warning.small= @message
+      = form.label :text, "What should be logged?", class: "form-label"
+      = form.text_area :text, value: @text, rows: 3, maxlength: 500, required: true,
+        disabled: requests_left.zero?, class: "form-control",
+        placeholder: "Slept 7 hours, coded for 2h, spent ₹450 on lunch"
+      %p.small.text-body-secondary.mt-2.mb-0
+        Your message and your trackers go to #{provider_name}. Check what it logs.
+    .modal-footer
+      %button.btn.btn-outline-secondary{ type: "button", "data-bs-dismiss": "modal" } Cancel
+      = form.submit "Log it", class: "btn btn-primary", disabled: requests_left.zero?,
+        data: { turbo_submits_with: "Logging…" }

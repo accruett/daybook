@@ -6,4 +6,18 @@ class ApplicationController < ActionController::Base
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
+
+  private
+    def refresh_page(notice: nil, alert: nil)
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: [
+            turbo_stream.append("toasts", partial: "shared/toast",
+              locals: { type: alert ? :alert : :notice, message: alert || notice }),
+            turbo_stream.refresh(request_id: nil)
+          ]
+        end
+        format.html { redirect_to root_path, notice:, alert: }
+      end
+    end
 end

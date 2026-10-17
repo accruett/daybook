@@ -6,6 +6,7 @@ require 'rails_helper'
 # Database name: primary
 #
 #  id                 :bigint           not null, primary key
+#  ai_provider        :string
 #  email_address      :string           not null
 #  email_confirmed_at :datetime
 #  is_admin           :boolean          default(FALSE)
@@ -24,6 +25,7 @@ RSpec.describe User, type: :model do
   describe "associations" do
     it { is_expected.to have_many(:access_grants).dependent(:delete_all) }
     it { is_expected.to have_many(:access_tokens).dependent(:delete_all) }
+    it { is_expected.to have_many(:agent_requests).dependent(:delete_all) }
   end
 
   describe "validations" do
@@ -34,6 +36,8 @@ RSpec.describe User, type: :model do
     it { is_expected.to allow_value("someone@example.com").for(:email_address) }
     it { is_expected.not_to allow_value("not-an-email").for(:email_address) }
     it { is_expected.to validate_length_of(:password).is_at_least(8) }
+    it { is_expected.to allow_values(nil, "anthropic", "openai", "gemini").for(:ai_provider) }
+    it { is_expected.not_to allow_value("mistral").for(:ai_provider) }
 
     it "does not require a password when updating other attributes" do
       user.save!
@@ -68,6 +72,21 @@ RSpec.describe User, type: :model do
 
       expect(user).to be_email_confirmed
       expect(user.reload.email_confirmed_at).to be_within(1.second).of(confirmed_at)
+    end
+  end
+
+  describe "#agent_requests_left" do
+    let(:user) { create(:user, ai_provider: "anthropic") }
+
+    it "counts down from the daily limit to zero" do
+      expect(user.agent_requests_left).to eq(2)
+
+      create(:agent_request, user:, created_at: 1.day.ago)
+      create(:agent_request, user:)
+      expect(user.agent_requests_left).to eq(1)
+
+      create_list(:agent_request, 2, user:)
+      expect(user.agent_requests_left).to eq(0)
     end
   end
 

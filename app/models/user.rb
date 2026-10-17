@@ -4,6 +4,7 @@
 # Database name: primary
 #
 #  id                 :bigint           not null, primary key
+#  ai_provider        :string
 #  email_address      :string           not null
 #  email_confirmed_at :datetime
 #  is_admin           :boolean          default(FALSE)
@@ -27,6 +28,7 @@ class User < ApplicationRecord
   has_many :entries, through: :tracker_subscriptions
   # Trackers this user made; built-in ones have no owner.
   has_many :trackers, dependent: :destroy
+  has_many :agent_requests, dependent: :delete_all
 
   # Embeds the email and confirmation state, so a link stops working once it's been used
   # or the address changes.
@@ -39,6 +41,7 @@ class User < ApplicationRecord
   validates :name, presence: true, length: { maximum: 100 }
   validates :email_address, presence: true, uniqueness: true,
     format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :ai_provider, inclusion: { in: AgentRequest::PROVIDERS.keys }, allow_nil: true
   validates :password, length: { minimum: 8 }, allow_nil: true
   validates :password, :password_confirmation, presence: true,
     on: %i[ password_reset password_change ]
@@ -51,6 +54,10 @@ class User < ApplicationRecord
 
   def confirm_email!
     update!(email_confirmed_at: Time.current) unless email_confirmed?
+  end
+
+  def agent_requests_left
+    [ AgentRequest::DAILY_LIMIT - agent_requests.today.count, 0 ].max
   end
 
   def finance_on?

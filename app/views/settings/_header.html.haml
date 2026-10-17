@@ -10,3 +10,5 @@
   = link_to "Connected apps", oauth_authorized_applications_path,
     class: class_names("nav-link", active: tab == :connected_apps),
     "aria-current": ("page" if tab == :connected_apps)
+  = link_to "AI", ai_setting_path, class: class_names("nav-link", active: tab == :ai),
+    "aria-current": ("page" if tab == :ai)

@@ -4,6 +4,7 @@
 # Database name: primary
 #
 #  id                 :bigint           not null, primary key
+#  ai_provider        :string
 #  email_address      :string           not null
 #  email_confirmed_at :datetime
 #  is_admin           :boolean          default(FALSE)

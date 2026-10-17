@@ -8,6 +8,9 @@ production:
   sessions_cleanup:
     command: "Sessions::Cleanup.call"
     schedule: every day at 3:30am Asia/Kolkata
+  agents_cleanup:
+    command: "Agents::Cleanup.call"
+    schedule: every day at 4am Asia/Kolkata
   oauth_notify_expiring:
     command: "Oauth::NotifyExpiringConnections.call"
     schedule: every day at 9am Asia/Kolkata
