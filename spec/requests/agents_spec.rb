@@ -15,7 +15,7 @@ RSpec.describe "Agents", type: :request do
   def reply_with(content, log: true)
     allow(chat).to receive(:ask) do
       if log
-        chat.tools[:log_entry].call(tracker_id: tracker.id, data: { "duration" => 90 })
+        chat.tools[:log_entry].call(tracker_key: tracker.key, data: { "duration" => 90 })
       end
       chat.add_message(role: :assistant, content:)
     end
@@ -118,7 +118,7 @@ RSpec.describe "Agents", type: :request do
 
     it "warns and refreshes when the AI fails after logging something" do
       allow(chat).to receive(:ask) do
-        chat.tools[:log_entry].call(tracker_id: tracker.id, data: { "duration" => 90 })
+        chat.tools[:log_entry].call(tracker_key: tracker.key, data: { "duration" => 90 })
         raise RubyLLM::OverloadedError
       end
 

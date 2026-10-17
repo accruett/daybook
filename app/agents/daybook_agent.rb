@@ -4,7 +4,7 @@ class DaybookAgent < RubyLLM::Agent
   instructions trackers: -> {
     subscriptions = user.tracker_subscriptions.active.eager_load(:tracker).merge(Tracker.ordered)
     subscriptions.map do |subscription|
-      subscription.tracker.slice(:id, :name, :description, :section, :fields)
+      subscription.tracker.slice(:key, :name, :description, :section, :fields)
     end
   }
 

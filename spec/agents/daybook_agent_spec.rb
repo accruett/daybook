@@ -13,7 +13,7 @@ RSpec.describe DaybookAgent, type: :model do
   it "tells the model today's date and the user's switched-on trackers" do
     instructions = chat.messages.first.content.to_s
 
-    expect(instructions).to include(Date.current.iso8601, %("id":#{coding.id},"name":"Coding"))
+    expect(instructions).to include(Date.current.iso8601, %("key":"#{coding.key}","name":"Coding"))
     expect(instructions).not_to include("Reading")
   end
 

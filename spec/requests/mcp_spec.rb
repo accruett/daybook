@@ -94,7 +94,7 @@ RSpec.describe "MCP endpoint", type: :request do
       expect(result["isError"]).to be(false)
       expect(trackers.pluck("name")).to eq([ "Expense", "Coding", "Reading" ])
       expect(trackers.first).to eq(
-        "id" => expense.id, "name" => "Expense", "description" => "Something worth tracking.",
+        "key" => expense.key, "name" => "Expense", "description" => "Something worth tracking.",
         "section" => "finance",
         "fields" => [ { "key" => "amount", "label" => "Amount", "type" => "money",
           "required" => true } ]
@@ -126,7 +126,7 @@ RSpec.describe "MCP endpoint", type: :request do
 
     it "logs a habit for today" do
       result = nil
-      expect { result = log_entry(tracker_id: coding.id, data: { duration: 90 }, note: "Rails") }
+      expect { result = log_entry(tracker_key: coding.key, data: { duration: 90 }, note: "Rails") }
         .to change(subscription.entries, :count).by(1)
 
       entry = subscription.entries.last
@@ -142,7 +142,7 @@ RSpec.describe "MCP endpoint", type: :request do
       expense = create(:tracker, :finance, name: "Expense")
       create(:tracker_subscription, user:, tracker: expense)
 
-      result = log_entry(tracker_id: expense.id, data: { amount: 250.5 },
+      result = log_entry(tracker_key: expense.key, data: { amount: 250.5 },
         logged_on: 10.days.ago.to_date.iso8601)
 
       expect(result.dig("structuredContent", "entry"))
@@ -150,27 +150,27 @@ RSpec.describe "MCP endpoint", type: :request do
     end
 
     it "refuses a habit day before the tracker was switched on" do
-      result = log_entry(tracker_id: coding.id, data: { duration: 30 },
+      result = log_entry(tracker_key: coding.key, data: { duration: 30 },
         logged_on: 1.day.ago.to_date.iso8601)
 
       expect(error_text(result)).to eq("logged_on isn't a day you can log")
     end
 
     it "explains invalid data so the AI can retry" do
-      result = log_entry(tracker_id: coding.id, data: { mood: "great" })
+      result = log_entry(tracker_key: coding.key, data: { mood: "great" })
 
       expect(error_text(result)).to include("data.duration", "data has unknown fields: mood")
       expect(subscription.entries).to be_empty
     end
 
     it "refuses a date that doesn't exist" do
-      result = log_entry(tracker_id: coding.id, data: { duration: 30 }, logged_on: "2026-02-30")
+      result = log_entry(tracker_key: coding.key, data: { duration: 30 }, logged_on: "2026-02-30")
 
       expect(error_text(result)).to eq("logged_on 2026-02-30 isn't a real date.")
     end
 
     it "refuses arguments that don't match the schema" do
-      result = log_entry(tracker_id: coding.id, data: { duration: 30 }, logged_on: "today")
+      result = log_entry(tracker_key: coding.key, data: { duration: 30 }, logged_on: "today")
 
       expect(result["isError"]).to be(true)
       expect(subscription.entries).to be_empty
@@ -182,10 +182,10 @@ RSpec.describe "MCP endpoint", type: :request do
       other = create(:tracker_subscription).tracker
 
       [ sleep_tracker, other ].each do |tracker|
-        result = log_entry(tracker_id: tracker.id, data: { duration: 30 })
+        result = log_entry(tracker_key: tracker.key, data: { duration: 30 })
 
         expect(error_text(result)).to eq(
-          "No switched-on tracker has id #{tracker.id}. Call list_trackers for the ids."
+          "No switched-on tracker has key #{tracker.key}. Call list_trackers for keys."
         )
       end
       expect(Entry.count).to eq(0)

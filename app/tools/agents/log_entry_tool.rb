@@ -5,13 +5,13 @@ module Agents
     parameters(
       type: "object",
       properties: {
-        tracker_id: { type: "integer", description: "Tracker id from the instructions" },
+        tracker_key: { type: "string", description: "Tracker key from the instructions" },
         data: { type: "object", description: "Values keyed by the tracker's field keys" },
         logged_on: { type: "string",
           description: "Day the entry counts for, YYYY-MM-DD. Leave out for today." },
         note: { type: "string", description: "Optional note, at most 1000 characters" }
       },
-      required: %w[ tracker_id data ]
+      required: %w[ tracker_key data ]
     )
 
     attr_reader :entries
@@ -25,10 +25,11 @@ module Agents
       "log_entry"
     end
 
-    def execute(tracker_id:, data:, logged_on: nil, note: nil)
-      subscription = @user.tracker_subscriptions.active.find_by(tracker_id:)
+    def execute(tracker_key:, data:, logged_on: nil, note: nil)
+      subscription = @user.tracker_subscriptions.active.joins(:tracker)
+        .find_by(trackers: { key: tracker_key })
       if subscription.nil?
-        return { error: "No tracker has id #{tracker_id}." }
+        return { error: "No tracker has key #{tracker_key}." }
       end
 
       unless data.is_a?(Hash)

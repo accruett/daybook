@@ -267,6 +267,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   call the same services as the web (`log_entry` → `Entries::Create`). Return failures as
   `MCP::Tool::Response.new(…, error: true)` with text the AI can act on; the gem already checks
   arguments against `input_schema`. Specs go through `tools/call` in `spec/requests/mcp_spec.rb`.
+- MCP and agent tools name trackers by `key` (`tracker_key`), never by database id, looked up
+  through the user's active subscriptions.
 - OAuth 2.1 is Doorkeeper 5.x (`config/initializers/doorkeeper.rb`): authorization code only,
   PKCE S256 forced, refresh tokens rotated, tokens hashed, 1-hour access tokens from the
   `Authorization` header only, single scope `mcp`. Its `base_controller` is
@@ -406,9 +408,9 @@ Write the plainest Rails code that works; every line must be easy to follow on f
 
 ## Workflow
 
-- Plan before coding: for a new service, read model or feature, first post a short plan — the
-  files to change, any return value written out as a literal Hash, and what's left out — and
-  wait for approval. Then, before handing over, re-read the diff and simplify anything that
+- Plan before coding, for every change (refactors and small fixes too): first post a short
+  plan — the files to change, any return value written out as a literal Hash, open questions,
+  and what's left out — and wait for approval before editing anything. Then, before handing over, re-read the diff and simplify anything that
   would need explaining.
 - For every change, add or update specs and run `bundle exec rspec` (plus `bin/rubocop`) before calling it done.
 - Leave branching, commits and PRs to the user — don't create branches, commit, or open PRs unless explicitly asked.

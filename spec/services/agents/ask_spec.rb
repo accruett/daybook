@@ -6,7 +6,7 @@ RSpec.describe Agents::Ask, type: :service do
   let(:chat) { DaybookAgent.chat(user:, provider: :gemini, model: "gemini-3.5-flash-lite") }
   let(:tool_call) do
     RubyLLM::ToolCall.new(id: "call_1", name: "log_entry",
-      arguments: { "tracker_id" => tracker.id, "data" => { "duration" => 90 } })
+      arguments: { "tracker_key" => tracker.key, "data" => { "duration" => 90 } })
   end
 
   before do
