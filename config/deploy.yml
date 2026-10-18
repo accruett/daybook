@@ -27,6 +27,11 @@ aliases:
   logs: app logs -f
   dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
 
+logging:
+  options:
+    max-size: 10m
+    max-file: 3
+
 volumes:
   - "daybook_storage:/rails/storage"
 

@@ -37,6 +37,7 @@ module Daybook
     config.beginning_of_week = :monday
     config.cache_store = :solid_cache_store
     config.active_job.queue_adapter = :solid_queue
+    config.active_job.log_arguments = false
     config.solid_queue.connects_to = { database: { writing: :queue } }
     # config.eager_load_paths << Rails.root.join("extras")
 

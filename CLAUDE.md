@@ -258,6 +258,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   so use `bin/dev` locally, not bare `bin/rails server`, or jobs sit in the queue. Recurring
   tasks live in `config/recurring.yml`; `spec/config/recurring_spec.rb` checks each schedule
   parses and each command's method exists.
+- Container logs are capped by the root `logging` in `deploy.yml` (10m × 3 files, app and
+  accessories alike; Docker rotates by size only), meant to cover a few weeks. Logs must not
+  hold secrets or personal content: `filter_parameters` hides passwords, tokens, OAuth codes,
+  emails, names, entry `data`/`note` and Tell Daybook `text` (checked in
+  `spec/config/filter_parameter_logging_spec.rb`), and `active_job.log_arguments` is off so
+  job arguments (e.g. a deleted user's email) aren't logged. Add new sensitive params there.
 - `config/credentials.yml.enc` is committed and baked into the image; only `config/master.key` is
   secret, sent as `RAILS_MASTER_KEY` by `.kamal/secrets`. Export `DAYBOOK_DATABASE_PASSWORD`
   (the password Postgres was first initialised with) before running Kamal;
