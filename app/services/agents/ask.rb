@@ -11,7 +11,7 @@ module Agents
 
     def call
       if @text.empty?
-        return { entries: [], reply: "Type what should be logged.", failed: false }
+        return { entries: [], changed: [], reply: "Type what should be logged.", failed: false }
       end
 
       model = AgentRequest::PROVIDERS[@user.ai_provider][:model]
@@ -21,8 +21,8 @@ module Agents
         end
       end
       if request.nil?
-        return { entries: [], reply: "You've used today's #{AgentRequest::DAILY_LIMIT} " \
-          "requests. Try again tomorrow.", failed: false }
+        return { entries: [], changed: [], reply: "You've used today's " \
+          "#{AgentRequest::DAILY_LIMIT} requests. Try again tomorrow.", failed: false }
       end
 
       # Renders app/prompts/daybook_agent/instructions.txt.erb (found by the agent's class name)
@@ -30,16 +30,17 @@ module Agents
       # every round-trip of the tool loop and saved as the first entry of the transcript.
       chat = DaybookAgent.chat(user: @user, provider: @user.ai_provider.to_sym, model:)
       entries = chat.tools[:log_entry].entries
+      changed = chat.tools[:modify_entry].entries
 
       begin
         response = chat.ask(@text)
       rescue RubyLLM::Error, Faraday::Error => error
         request.update!(error: "#{error.class}: #{error.message}".first(255), **conversation(chat))
-        return { entries:, reply: nil, failed: true }
+        return { entries:, changed:, reply: nil, failed: true }
       end
       request.update!(reply: response.content, **conversation(chat))
 
-      { entries:, reply: response.content, failed: false }
+      { entries:, changed:, reply: response.content, failed: false }
     end
 
     private

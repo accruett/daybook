@@ -17,8 +17,8 @@ RSpec.describe DaybookAgent, type: :model do
     expect(instructions).not_to include("Reading")
   end
 
-  it "gives the model the log_entry and list_entries tools" do
-    expect(chat.tools.values.map(&:name)).to eq([ "log_entry", "list_entries" ])
+  it "gives the model its tools" do
+    expect(chat.tools.values.map(&:name)).to eq([ "log_entry", "list_entries", "modify_entry" ])
   end
 
   it "uses each provider's model" do

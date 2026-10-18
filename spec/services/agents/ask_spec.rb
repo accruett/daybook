@@ -31,9 +31,24 @@ RSpec.describe Agents::Ask, type: :service do
     expect(DaybookAgent).to have_received(:chat)
       .with(user:, provider: :gemini, model: "gemini-3.5-flash-lite")
     expect(chat).to have_received(:ask).with("coded for 90 minutes")
-    expect(result).to eq(entries: user.entries.to_a, reply: "Logged 1h 30m of Coding.",
-      failed: false)
+    expect(result).to eq(entries: user.entries.to_a, changed: [],
+      reply: "Logged 1h 30m of Coding.", failed: false)
     expect(result[:entries].sole.source).to eq("agent")
+  end
+
+  it "returns the entries it changed" do
+    entry = create(:entry, tracker_subscription: user.tracker_subscriptions.sole,
+      data: { duration: 30 })
+    allow(chat).to receive(:ask) do
+      chat.tools[:modify_entry].call(entry_id: entry.id, data: { "duration" => 45 })
+      chat.add_message(role: :assistant, content: "Changed Coding to 45 minutes.")
+    end
+
+    result = described_class.call(user:, text: "make today's coding 45 minutes")
+
+    expect(result).to eq(entries: [], changed: [ entry ],
+      reply: "Changed Coding to 45 minutes.", failed: false)
+    expect(entry.reload.data).to eq("duration" => 45)
   end
 
   it "keeps the conversation and its usage" do
@@ -61,7 +76,7 @@ RSpec.describe Agents::Ask, type: :service do
 
     result = described_class.call(user:, text: "coded for 90 minutes")
 
-    expect(result).to eq(entries: [], reply: nil, failed: true)
+    expect(result).to eq(entries: [], changed: [], reply: nil, failed: true)
     request = user.agent_requests.sole
     expect(request.error).to start_with("RubyLLM::OverloadedError")
     expect(request.reply).to be_nil
@@ -73,7 +88,7 @@ RSpec.describe Agents::Ask, type: :service do
 
     result = described_class.call(user:, text: "coded for 90 minutes")
 
-    expect(result).to eq(entries: [], reply: nil, failed: true)
+    expect(result).to eq(entries: [], changed: [], reply: nil, failed: true)
     expect(user.agent_requests.sole.error).to start_with("Faraday::TimeoutError")
   end
 
@@ -85,7 +100,7 @@ RSpec.describe Agents::Ask, type: :service do
 
     result = described_class.call(user:, text: "coded for 90 minutes")
 
-    expect(result).to eq(entries: user.entries.to_a, reply: nil, failed: true)
+    expect(result).to eq(entries: user.entries.to_a, changed: [], reply: nil, failed: true)
     expect(result[:entries].size).to eq(1)
   end
 
@@ -97,13 +112,14 @@ RSpec.describe Agents::Ask, type: :service do
 
     result = described_class.call(user:, text: "watered the plants")
 
-    expect(result).to eq(entries: [], reply: "Nothing to log.", failed: false)
+    expect(result).to eq(entries: [], changed: [], reply: "Nothing to log.", failed: false)
   end
 
   it "refuses a blank message without asking the AI" do
     result = described_class.call(user:, text: "  \n ")
 
-    expect(result).to eq(entries: [], reply: "Type what should be logged.", failed: false)
+    expect(result).to eq(entries: [], changed: [], reply: "Type what should be logged.",
+      failed: false)
     expect(DaybookAgent).not_to have_received(:chat)
     expect(user.agent_requests).to be_empty
   end
@@ -113,7 +129,8 @@ RSpec.describe Agents::Ask, type: :service do
 
     result = described_class.call(user:, text: "coded for 90 minutes")
 
-    expect(result).to eq(entries: [], reply: "You've used today's 2 requests. Try again tomorrow.",
+    expect(result).to eq(entries: [], changed: [],
+      reply: "You've used today's 2 requests. Try again tomorrow.",
       failed: false)
     expect(DaybookAgent).not_to have_received(:chat)
     expect(user.agent_requests.count).to eq(2)

@@ -289,12 +289,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   the AI can read.
 - MCP and agent tools name trackers by `key` (`tracker_key`), never by database id, looked up
   through the user's active subscriptions.
-- MCP tools: `list_trackers`, `list_entries` and `log_entry`. `list_entries` reads
-  `user.entries` (switched-off trackers included, like the web's edit) for at most 14 days at a
-  time, newest first, optionally one `tracker_key`; its entry `id`s are how a tool refers to an
-  existing entry. The consent scope text, the privacy policy's "AI connectors" section and the
-  landing's "Only what it needs" point all list what a connected app can do; keep them in step
-  when a tool adds a new ability.
+- MCP tools: `list_trackers`, `list_entries`, `log_entry` and `modify_entry`. `list_entries`
+  reads `user.entries` (switched-off trackers included, like the web's edit) for at most 14
+  days at a time, newest first, optionally one `tracker_key`; its entry `id`s are how
+  `modify_entry` names an entry. `modify_entry` goes through `Entries::Update`, so values and
+  the note left out stay as they are and `""` clears them; the tool tells the AI to send only
+  what the user asked to change. The consent scope text, the Connected apps subtitle, the
+  privacy policy's "AI connectors" section, the terms and the landing's "Only what it needs"
+  point all say what a connected app can do; keep them in step when a tool adds a new ability.
 - OAuth 2.1 is Doorkeeper 5.x (`config/initializers/doorkeeper.rb`): authorization code only,
   PKCE S256 forced, refresh tokens rotated, tokens hashed, 1-hour access tokens from the
   `Authorization` header only, single scope `mcp`. Its `base_controller` is
@@ -384,19 +386,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   daily limit and records an `AgentRequest` under a lock on the user row (so concurrent submits
   can't pass the limit; failed calls count too) and runs
   `DaybookAgent.chat(user:, provider:, model:).ask(text)`, returning
-  `{ entries:, reply:, failed: }`. `entries` come from the tool itself
-  (`chat.tools[:log_entry].entries`), never a `created_at` query, so entries added elsewhere
-  meanwhile aren't credited, and they're returned even when the AI fails partway.
+  `{ entries:, changed:, reply:, failed: }`. `entries` (logged) and `changed` come from the
+  tools themselves (`chat.tools[:log_entry].entries`, `chat.tools[:modify_entry].entries`),
+  never a timestamp query, so entries saved elsewhere meanwhile aren't credited, and they're
+  returned even when the AI fails partway.
 - Agent tools are `RubyLLM::Tool`s in `app/tools/agents/`, kept separate from the MCP tools in
   `app/tools/` (no shared wrapper); both call the same services (`Agents::LogEntryTool` →
   `Entries::Create`). Return recoverable failures as `{ error: "…" }` so the model can retry.
 - `AgentRequest::DAILY_LIMIT` (2) requests per user per day; `user.agent_requests_left`.
-- One job, one turn, no memory: it only adds entries and never asks back. Its tools are
-  `log_entry` and `list_entries` (same rules as the MCP one); the instructions allow
-  `list_entries` only when the message refers to earlier entries ("same as yesterday"). What's
-  sent (the message, tracker names and fields, and up to 14 days of entries when it lists them;
-  never the user's name or email) is in the privacy policy's "Tell Daybook" section; update it
-  if that changes.
+- One job, one turn, no memory: it logs and changes entries and never asks back (if it can't
+  tell which entry is meant, it changes nothing and says so). Its tools are `log_entry`,
+  `list_entries` and `modify_entry` (same rules as the MCP ones); the instructions allow
+  `list_entries` only when the message refers to earlier entries ("same as yesterday") or asks
+  to change one. What's sent (the message, tracker names and fields, and up to 14 days of
+  entries when it lists them; never the user's name or email) is in the privacy policy's "Tell
+  Daybook" section and the Settings → AI "What's sent" card; update both if that changes.
 - Each `AgentRequest` is also the conversation log, for the admin only (read it in the console;
   there's no admin page): `model`, `message`, `reply`, `transcript` (every one of
   `chat.messages` as its full `to_h`, unfiltered: each message once, including per-call tokens,
@@ -411,9 +415,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `.container`, so it lines up with the content's right edge; above `.app-tabbar` on phones;
   a `bi-stars` + "Tell Daybook" pill from `sm` up, icon-only circle on phones) shows on Habits and Finance once a provider is set and opens `AgentsController#new` in the entry
   modal. Success answers like entries (`refresh_page` in `ApplicationController`), the toast
-  showing the agent's reply so skipped parts are visible; a failure after something was logged
-  refreshes with an alert toast; nothing logged, the limit or a failure re-render the form with
-  a message (422).
+  showing the agent's reply so skipped parts are visible; a failure after something was saved
+  (logged or changed) refreshes with an alert toast; nothing saved, the limit or a failure
+  re-render the form with a message (422).
 - Specs never call a real API: they stub `DaybookAgent.chat` to return a real chat whose `ask`
   is faked (adding messages and running the tool); `spec/support/ruby_llm.rb` sets dummy keys
   so chats can be built.

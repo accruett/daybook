@@ -16,12 +16,12 @@
     .modal-body
       - if @message
         .alert.alert-warning.small= @message
-      = form.label :text, "What should be logged?", class: "form-label"
+      = form.label :text, "What should be logged or changed?", class: "form-label"
       = form.text_area :text, value: @text, rows: 3, maxlength: 500, required: true,
         disabled: requests_left.zero?, class: "form-control",
         placeholder: "Slept 7 hours, coded for 2h, spent ₹450 on lunch"
       %p.small.text-body-secondary.mt-2.mb-0
-        Your message and your trackers go to #{provider_name}. Check what it logs.
+        Your message and your trackers go to #{provider_name}. Check what it logs or changes.
     .modal-footer
       %button.btn.btn-outline-secondary{ type: "button", "data-bs-dismiss": "modal" } Cancel
       = form.submit "Log it", class: "btn btn-primary", disabled: requests_left.zero?,

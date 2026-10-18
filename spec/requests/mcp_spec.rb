@@ -73,8 +73,9 @@ RSpec.describe "MCP endpoint", type: :request do
     rpc("tools/list")
 
     tools = response.parsed_body.dig("result", "tools")
-    expect(tools.pluck("name")).to eq([ "list_trackers", "list_entries", "log_entry" ])
-    expect(tools.pluck("annotations").pluck("readOnlyHint")).to eq([ true, true, false ])
+    expect(tools.pluck("name"))
+      .to eq([ "list_trackers", "list_entries", "log_entry", "modify_entry" ])
+    expect(tools.pluck("annotations").pluck("readOnlyHint")).to eq([ true, true, false, false ])
   end
 
   describe "list_trackers" do
@@ -276,6 +277,82 @@ RSpec.describe "MCP endpoint", type: :request do
         )
       end
       expect(Entry.count).to eq(0)
+    end
+  end
+
+  describe "modify_entry" do
+    let(:workout) do
+      create(:tracker, name: "Workout", fields: [
+        { key: "duration", label: "Duration", type: "duration", required: true },
+        { key: "place", label: "Place", type: "text", required: false }
+      ])
+    end
+    let(:subscription) do
+      create(:tracker_subscription, user:, tracker: workout, started_on: Date.current - 7)
+    end
+    let!(:entry) do
+      create(:entry, tracker_subscription: subscription, logged_on: Date.current - 1,
+        data: { duration: 30, place: "Park" }, note: "Easy", source: "web")
+    end
+
+    def modify_entry(arguments)
+      rpc("tools/call", { name: "modify_entry", arguments: })
+      response.parsed_body["result"]
+    end
+
+    def error_text(result)
+      expect(result["isError"]).to be(true)
+      result.dig("content", 0, "text")
+    end
+
+    it "changes only the values it's given" do
+      result = modify_entry(entry_id: entry.id, data: { duration: 45 })
+
+      expect(result["isError"]).to be(false)
+      expect(result["structuredContent"]).to eq("entry" => {
+        "id" => entry.id, "tracker" => "Workout", "logged_on" => (Date.current - 1).iso8601,
+        "data" => { "duration" => 45, "place" => "Park" }, "note" => "Easy"
+      })
+      expect(entry.reload).to have_attributes(data: { "duration" => 45, "place" => "Park" },
+        note: "Easy", source: "web", logged_on: Date.current - 1)
+    end
+
+    it "changes only the note" do
+      modify_entry(entry_id: entry.id, note: "Hard")
+
+      expect(entry.reload).to have_attributes(data: { "duration" => 30, "place" => "Park" },
+        note: "Hard")
+    end
+
+    it "clears an optional value and the note when sent blank" do
+      modify_entry(entry_id: entry.id, data: { place: "" }, note: "")
+
+      expect(entry.reload).to have_attributes(data: { "duration" => 30 }, note: nil)
+    end
+
+    it "refuses to clear a required value or store an invalid one" do
+      expect(error_text(modify_entry(entry_id: entry.id, data: { duration: "" })))
+        .to eq("data.duration can't be blank")
+      expect(error_text(modify_entry(entry_id: entry.id, data: { duration: -5 })))
+        .to include("data.duration")
+      expect(entry.reload.data).to eq("duration" => 30, "place" => "Park")
+    end
+
+    it "changes an entry on a switched-off tracker" do
+      subscription.update!(active: false)
+
+      expect(modify_entry(entry_id: entry.id, data: { duration: 45 })["isError"]).to be(false)
+      expect(entry.reload.data["duration"]).to eq(45)
+    end
+
+    it "refuses someone else's entry or an unknown id" do
+      other = create(:entry)
+
+      [ other.id, 0 ].each do |entry_id|
+        expect(error_text(modify_entry(entry_id:, data: { duration: 10 })))
+          .to eq("No entry has id #{entry_id}. Call list_entries for ids.")
+      end
+      expect(other.reload.data).to eq("duration" => 45)
     end
   end
 

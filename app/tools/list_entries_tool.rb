@@ -6,6 +6,7 @@ class ListEntriesTool < MCP::Tool
     at a time. Use it to find an entry the user refers to ("yesterday's workout") or to answer
     questions about what they logged. Each entry has its id, tracker key and name, the day it
     counts for, its data keyed by the tracker's field keys (see list_trackers) and its note.
+    Pass an entry's id to modify_entry to change it.
   TEXT
   input_schema(
     properties: {
