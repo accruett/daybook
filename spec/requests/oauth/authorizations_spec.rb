@@ -42,7 +42,7 @@ RSpec.describe "OAuth authorizations", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Connect claude.ai", "calling itself “Claude”",
-        user.email_address, "See your trackers and entries, and add or change entries")
+        user.email_address, "See your trackers and entries, and add, change or delete entries")
     end
 
     it "links the privacy policy beside the choice" do

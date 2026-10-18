@@ -289,12 +289,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   the AI can read.
 - MCP and agent tools name trackers by `key` (`tracker_key`), never by database id, looked up
   through the user's active subscriptions.
-- MCP tools: `list_trackers`, `list_entries`, `log_entry` and `modify_entry`. `list_entries`
-  reads `user.entries` (switched-off trackers included, like the web's edit) for at most 14
-  days at a time, newest first, optionally one `tracker_key`; its entry `id`s are how
-  `modify_entry` names an entry. `modify_entry` goes through `Entries::Update`, so values and
-  the note left out stay as they are and `""` clears them; the tool tells the AI to send only
-  what the user asked to change. The consent scope text, the Connected apps subtitle, the
+- MCP tools: `list_trackers`, `list_entries`, `log_entry`, `modify_entry` and `delete_entry`.
+  `list_entries` reads `user.entries` (switched-off trackers included, like the web's edit) for
+  at most 14 days at a time, newest first, optionally one `tracker_key`; its entry `id`s are how
+  `modify_entry` and `delete_entry` name an entry. `modify_entry` goes through
+  `Entries::Update`, so values and the note left out stay as they are and `""` clears them; the
+  tool tells the AI to send only what the user asked to change. `delete_entry` calls
+  `entry.destroy` (like the web) and returns the deleted entry, so the AI can say what went or
+  log it again. Tell Daybook can't delete yet. The consent scope text, the Connected apps subtitle, the
   privacy policy's "AI connectors" section, the terms and the landing's "Only what it needs"
   point all say what a connected app can do; keep them in step when a tool adds a new ability.
 - OAuth 2.1 is Doorkeeper 5.x (`config/initializers/doorkeeper.rb`): authorization code only,
