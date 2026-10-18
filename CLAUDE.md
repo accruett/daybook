@@ -296,7 +296,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `Entries::Update`, so values and the note left out stay as they are and `""` clears them; the
   tool tells the AI to send only what the user asked to change. `delete_entry` calls
   `entry.destroy` (like the web) and returns the deleted entry, so the AI can say what went or
-  log it again. Tell Daybook can't delete yet. The consent scope text, the Connected apps subtitle, the
+  log it again. The consent scope text, the Connected apps subtitle, the
   privacy policy's "AI connectors" section, the terms and the landing's "Only what it needs"
   point all say what a connected app can do; keep them in step when a tool adds a new ability.
 - OAuth 2.1 is Doorkeeper 5.x (`config/initializers/doorkeeper.rb`): authorization code only,
@@ -388,19 +388,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   daily limit and records an `AgentRequest` under a lock on the user row (so concurrent submits
   can't pass the limit; failed calls count too) and runs
   `DaybookAgent.chat(user:, provider:, model:).ask(text)`, returning
-  `{ entries:, changed:, reply:, failed: }`. `entries` (logged) and `changed` come from the
-  tools themselves (`chat.tools[:log_entry].entries`, `chat.tools[:modify_entry].entries`),
-  never a timestamp query, so entries saved elsewhere meanwhile aren't credited, and they're
+  `{ entries:, changed:, deleted:, reply:, failed: }`. `entries` (logged), `changed` and
+  `deleted` come from the tools themselves (`chat.tools[:log_entry].entries`, and likewise
+  `:modify_entry` and `:delete_entry`), never a timestamp query, so entries saved elsewhere meanwhile aren't credited, and they're
   returned even when the AI fails partway.
 - Agent tools are `RubyLLM::Tool`s in `app/tools/agents/`, kept separate from the MCP tools in
   `app/tools/` (no shared wrapper); both call the same services (`Agents::LogEntryTool` →
   `Entries::Create`). Return recoverable failures as `{ error: "…" }` so the model can retry.
 - `AgentRequest::DAILY_LIMIT` (2) requests per user per day; `user.agent_requests_left`.
-- One job, one turn, no memory: it logs and changes entries and never asks back (if it can't
-  tell which entry is meant, it changes nothing and says so). Its tools are `log_entry`,
-  `list_entries` and `modify_entry` (same rules as the MCP ones); the instructions allow
-  `list_entries` only when the message refers to earlier entries ("same as yesterday") or asks
-  to change one. What's sent (the message, tracker names and fields, and up to 14 days of
+- One job, one turn, no memory: it logs, changes and deletes entries and never asks back (if it
+  can't tell which entry is meant, it changes or deletes nothing and says so). Its tools are
+  `log_entry`, `list_entries`, `modify_entry` and `delete_entry` (same rules as the MCP ones);
+  the instructions allow `list_entries` only when the message refers to earlier entries ("same
+  as yesterday") or asks to change or delete one. What's sent (the message, tracker names and fields, and up to 14 days of
   entries when it lists them; never the user's name or email) is in the privacy policy's "Tell
   Daybook" section and the Settings → AI "What's sent" card; update both if that changes.
 - Each `AgentRequest` is also the conversation log, for the admin only (read it in the console;
@@ -417,9 +417,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `.container`, so it lines up with the content's right edge; above `.app-tabbar` on phones;
   a `bi-stars` + "Tell Daybook" pill from `sm` up, icon-only circle on phones) shows on Habits and Finance once a provider is set and opens `AgentsController#new` in the entry
   modal. Success answers like entries (`refresh_page` in `ApplicationController`), the toast
-  showing the agent's reply so skipped parts are visible; a failure after something was saved
-  (logged or changed) refreshes with an alert toast; nothing saved, the limit or a failure
-  re-render the form with a message (422).
+  showing the agent's reply (or "Updated <trackers>." when it gives none) so skipped parts are
+  visible; a failure after something was logged, changed or deleted refreshes with an alert
+  toast; nothing done, the limit or a failure re-render the form with a message (422).
 - Specs never call a real API: they stub `DaybookAgent.chat` to return a real chat whose `ask`
   is faked (adding messages and running the tool); `spec/support/ruby_llm.rb` sets dummy keys
   so chats can be built.

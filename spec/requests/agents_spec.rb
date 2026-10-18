@@ -67,7 +67,7 @@ RSpec.describe "Agents", type: :request do
 
       post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
 
-      expect(response.body).to include("Saved Coding.", 'action="refresh"')
+      expect(response.body).to include("Updated Coding.", 'action="refresh"')
     end
 
     it "refreshes the page when the AI only changed an entry" do
@@ -80,8 +80,21 @@ RSpec.describe "Agents", type: :request do
 
       post agent_path, params: { text: "make today's coding 45 minutes" }, headers: turbo_stream
 
-      expect(response.body).to include("Saved Coding.", 'action="refresh"')
+      expect(response.body).to include("Updated Coding.", 'action="refresh"')
       expect(entry.reload.data).to eq("duration" => 45)
+    end
+
+    it "refreshes the page when the AI only deleted an entry" do
+      entry = create(:entry, tracker_subscription: user.tracker_subscriptions.sole)
+      allow(chat).to receive(:ask) do
+        chat.tools[:delete_entry].call(entry_id: entry.id)
+        chat.add_message(role: :assistant, content: "")
+      end
+
+      post agent_path, params: { text: "delete today's coding" }, headers: turbo_stream
+
+      expect(response.body).to include("Updated Coding.", 'action="refresh"')
+      expect(Entry.exists?(entry.id)).to be(false)
     end
 
     it "sends at most 500 characters" do
@@ -138,7 +151,7 @@ RSpec.describe "Agents", type: :request do
 
       post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
 
-      expect(response.body).to include("Saved Coding, then Tell Daybook stopped.",
+      expect(response.body).to include("Updated Coding, then Tell Daybook stopped.",
         "text-bg-danger", 'action="refresh"')
     end
 

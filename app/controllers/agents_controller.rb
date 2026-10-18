@@ -7,19 +7,19 @@ class AgentsController < ApplicationController
   def create
     @text = params[:text].to_s.first(500)
     result = Agents::Ask.call(user: Current.user, text: @text)
-    saved = result[:entries] + result[:changed]
-    trackers = saved.map { |entry| entry.tracker.name }.uniq.to_sentence
+    updated = result[:entries] + result[:changed] + result[:deleted]
+    trackers = updated.map { |entry| entry.tracker.name }.uniq.to_sentence
 
     if result[:failed] && trackers.present?
-      refresh_page alert: "Saved #{trackers}, then Tell Daybook stopped. " \
+      refresh_page alert: "Updated #{trackers}, then Tell Daybook stopped. " \
         "Check your entries before trying again."
     elsif result[:failed]
       @message = "Tell Daybook isn't available right now. Try again in a while."
       render :new, status: :unprocessable_entity
     elsif trackers.present?
-      refresh_page notice: result[:reply].presence || "Saved #{trackers}."
+      refresh_page notice: result[:reply].presence || "Updated #{trackers}."
     else
-      @message = result[:reply].presence || "Nothing was logged or changed."
+      @message = result[:reply].presence || "Nothing was logged, changed or deleted."
       render :new, status: :unprocessable_entity
     end
   end
