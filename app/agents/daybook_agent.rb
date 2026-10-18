@@ -8,5 +8,5 @@ class DaybookAgent < RubyLLM::Agent
     end
   }
 
-  tools { [ Agents::LogEntryTool.new(user:) ] }
+  tools { [ Agents::LogEntryTool.new(user:), Agents::ListEntriesTool.new(user:) ] }
 end

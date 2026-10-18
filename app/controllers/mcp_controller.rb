@@ -59,7 +59,7 @@ class McpController < ActionController::API
         description: "Daybook, a daily log for habits and finance, made by Accruett.",
         website_url: root_url,
         icons: [ { src: "#{root_url}icon.png", mime_type: "image/png", sizes: [ "512x512" ] } ],
-        tools: [ ListTrackersTool, LogEntryTool ],
+        tools: [ ListTrackersTool, ListEntriesTool, LogEntryTool ],
         server_context: {
           user: doorkeeper_token.user
         }

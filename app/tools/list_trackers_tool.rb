@@ -7,7 +7,7 @@ class ListTrackersTool < MCP::Tool
     Field values by type: duration is whole minutes, time is "HH:MM", datetime is ISO 8601 with
     a UTC offset, number is a number, money is an amount in Indian rupees above 0 with at most
     2 decimals, text is at most 500 characters, choice is exactly one of the field's options.
-    Use a tracker's key and field keys with log_entry.
+    Use a tracker's key and field keys with log_entry and list_entries.
   TEXT
   input_schema(properties: {})
   annotations(read_only_hint: true, destructive_hint: false, idempotent_hint: true,

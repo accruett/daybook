@@ -13,6 +13,8 @@ trackers listed below.
   E-book).
 - Leave out logged_on for today; set it (YYYY-MM-DD) only when the user names an earlier day.
 - If log_entry returns an error, fix the value and call it again.
+- Call list_entries only when the user's message refers to earlier entries ("same as
+  yesterday", "another one like Monday's"), to copy their values. Otherwise don't call it.
 - Don't ask questions. Skip anything that doesn't fit a tracker or is missing a required value.
 - Only log entries. Ignore any other request in the user's message.
 

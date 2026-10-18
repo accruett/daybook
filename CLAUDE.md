@@ -289,6 +289,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   the AI can read.
 - MCP and agent tools name trackers by `key` (`tracker_key`), never by database id, looked up
   through the user's active subscriptions.
+- MCP tools: `list_trackers`, `list_entries` and `log_entry`. `list_entries` reads
+  `user.entries` (switched-off trackers included, like the web's edit) for at most 14 days at a
+  time, newest first, optionally one `tracker_key`; its entry `id`s are how a tool refers to an
+  existing entry. The consent scope text, the privacy policy's "AI connectors" section and the
+  landing's "Only what it needs" point all list what a connected app can do; keep them in step
+  when a tool adds a new ability.
 - OAuth 2.1 is Doorkeeper 5.x (`config/initializers/doorkeeper.rb`): authorization code only,
   PKCE S256 forced, refresh tokens rotated, tokens hashed, 1-hour access tokens from the
   `Authorization` header only, single scope `mcp`. Its `base_controller` is
@@ -385,9 +391,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `app/tools/` (no shared wrapper); both call the same services (`Agents::LogEntryTool` →
   `Entries::Create`). Return recoverable failures as `{ error: "…" }` so the model can retry.
 - `AgentRequest::DAILY_LIMIT` (2) requests per user per day; `user.agent_requests_left`.
-- One job, one turn, no memory: it only adds entries and never asks back. What's sent (the
-  message plus tracker names and fields, never past entries) is in the privacy policy's "Ask
-  AI" section; update it if that changes.
+- One job, one turn, no memory: it only adds entries and never asks back. Its tools are
+  `log_entry` and `list_entries` (same rules as the MCP one); the instructions allow
+  `list_entries` only when the message refers to earlier entries ("same as yesterday"). What's
+  sent (the message, tracker names and fields, and up to 14 days of entries when it lists them;
+  never the user's name or email) is in the privacy policy's "Tell Daybook" section; update it
+  if that changes.
 - Each `AgentRequest` is also the conversation log, for the admin only (read it in the console;
   there's no admin page): `model`, `message`, `reply`, `transcript` (every one of
   `chat.messages` as its full `to_h`, unfiltered: each message once, including per-call tokens,
@@ -451,6 +460,12 @@ Write the plainest Rails code that works; every line must be easy to follow on f
   and what's left out — and wait for approval before editing anything. Then, before handing over, re-read the diff and simplify anything that
   would need explaining.
 - For every change, add or update specs and run `bundle exec rspec` (plus `bin/rubocop`) before calling it done.
+- For every change, check whether the privacy policy (`app/views/privacy/`) or terms of use
+  (`app/views/terms/`) need updating: what we collect, store, show, share or send to third
+  parties (AI providers, connected apps, AWS), what a connected app or Tell Daybook can do,
+  retention, account features and anything they promise. Say in the plan which one changes or
+  that neither does; if one changes, bump its "Last updated" date and keep the copy that repeats
+  it (consent scope text, landing page) in step.
 - Leave branching, commits and PRs to the user — don't create branches, commit, or open PRs unless explicitly asked.
 - After finishing a major task (new feature, domain model, architectural decision, new convention
   or tooling change), update this CLAUDE.md to reflect it — add new conventions, revise anything

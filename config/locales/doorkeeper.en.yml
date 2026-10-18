@@ -1,4 +1,4 @@
 en:
   doorkeeper:
     scopes:
-      mcp: 'See your trackers and add entries to them'
+      mcp: 'See your trackers and entries, and add entries'
