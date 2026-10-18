@@ -191,4 +191,62 @@ RSpec.describe "MCP endpoint", type: :request do
       expect(Entry.count).to eq(0)
     end
   end
+
+  describe "rate limit" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    let(:store) { ActiveSupport::Cache::MemoryStore.new }
+
+    before do
+      allow(McpController.cache_store).to receive(:increment) do |*args, **options|
+        store.increment(*args, **options)
+      end
+    end
+
+    def headers_for(token)
+      headers.merge("Authorization" => "Bearer #{token.plaintext_token}")
+    end
+
+    it "refuses the 61st request in a minute, then resets" do
+      60.times { rpc("ping") }
+      expect(response).to have_http_status(:ok)
+
+      rpc("ping")
+
+      expect(response).to have_http_status(:too_many_requests)
+      expect(response.headers["Retry-After"]).to eq("60")
+      expect(response.parsed_body).to eq(
+        "jsonrpc" => "2.0", "id" => nil,
+        "error" => {
+          "code" => -32000,
+          "message" => "Rate limit reached: 60 requests per minute. Wait a minute, then try again."
+        }
+      )
+
+      travel 1.minute + 1.second
+      rpc("ping")
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "counts every token of a user together, but not other users" do
+      second_token = OauthAccessToken.create!(application: client, resource_owner_id: user.id,
+        scopes: "mcp", expires_in: 1.hour)
+      other_token = OauthAccessToken.create!(application: client,
+        resource_owner_id: create(:user).id, scopes: "mcp", expires_in: 1.hour)
+      60.times { rpc("ping") }
+
+      rpc("ping", headers: headers_for(second_token))
+      expect(response).to have_http_status(:too_many_requests)
+
+      rpc("ping", headers: headers_for(other_token))
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "limits requests without a token by IP" do
+      61.times { rpc("ping", headers: { "Accept" => "application/json" }) }
+
+      expect(response).to have_http_status(:too_many_requests)
+    end
+  end
 end

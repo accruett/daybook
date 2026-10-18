@@ -1,4 +1,7 @@
 class McpController < ActionController::API
+  rate_limit to: 60, within: 1.minute,
+    by: -> { doorkeeper_token&.resource_owner_id || request.remote_ip },
+    with: -> { render_rate_limited }
   before_action :authenticate
 
   def handle
@@ -15,6 +18,18 @@ class McpController < ActionController::API
 
       response.headers["WWW-Authenticate"] = bearer_challenge
       head :unauthorized
+    end
+
+    def render_rate_limited
+      response.headers["Retry-After"] = "60"
+      render status: :too_many_requests, json: {
+        jsonrpc: "2.0",
+        id: nil,
+        error: {
+          code: -32000,
+          message: "Rate limit reached: 60 requests per minute. Wait a minute, then try again."
+        }
+      }
     end
 
     def bearer_challenge

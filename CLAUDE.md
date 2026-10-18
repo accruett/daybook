@@ -284,6 +284,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   call the same services as the web (`log_entry` → `Entries::Create`). Return failures as
   `MCP::Tool::Response.new(…, error: true)` with text the AI can act on; the gem already checks
   arguments against `input_schema`. Specs go through `tools/call` in `spec/requests/mcp_spec.rb`.
+- `/mcp` is rate limited to 60 requests a minute per user (all their tokens together; by IP
+  before authentication). Over the limit it answers 429 with `Retry-After` and a JSON-RPC error
+  the AI can read.
 - MCP and agent tools name trackers by `key` (`tracker_key`), never by database id, looked up
   through the user's active subscriptions.
 - OAuth 2.1 is Doorkeeper 5.x (`config/initializers/doorkeeper.rb`): authorization code only,
