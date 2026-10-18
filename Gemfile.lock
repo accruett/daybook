@@ -521,6 +521,7 @@ DEPENDENCIES
   thruster
   turbo-rails
   tzinfo-data
+  useragent (~> 0.16)
   web-console
 
 CHECKSUMS

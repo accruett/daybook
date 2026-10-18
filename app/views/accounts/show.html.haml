@@ -1,6 +1,6 @@
 - content_for :title, "Account settings · Daybook"
 
-= render "settings/header", tab: :account, subtitle: "Your name, email and password."
+= render "settings/header", tab: :account, subtitle: "Your name, email, password and devices."
 
 .row.g-3
   .col-lg-6
@@ -42,6 +42,22 @@
               placeholder: "Repeat it"
             = field_error(@user, :password_confirmation)
           = form.submit "Change password", class: "btn btn-primary"
+  .col-12
+    .card.db-card
+      .card-body
+        - other_sessions = @user.sessions.where.not(id: Current.session.id).order(created_at: :desc)
+        .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-3
+          %div
+            %h2.h5.fw-bold.mb-1 Devices
+            %p.small.text-body-secondary.mb-0 Where you're signed in to Daybook.
+          - if other_sessions.any?
+            = button_to "Sign out all other devices", account_other_sessions_path,
+              method: :delete, class: "btn btn-outline-danger btn-sm",
+              form: { data: { turbo_confirm: "Sign out of all your other devices?" } }
+        .d-grid.gap-3
+          = render "accounts/device", device: Current.session, current: true
+          - other_sessions.each do |device|
+            = render "accounts/device", device:, current: false
   .col-12
     .card.db-card
       .card-body.d-flex.flex-wrap.align-items-center.justify-content-between.gap-3

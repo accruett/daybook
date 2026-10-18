@@ -39,6 +39,29 @@ RSpec.describe "Accounts", type: :request do
       assert_select ".dropdown-menu a[href=?]", account_path, text: "Settings"
       assert_select ".dropdown-menu a[href=?]", oauth_authorized_applications_path, false
     end
+
+    it "lists signed-in devices and marks this one" do
+      other_session = user.sessions.create!(ip_address: "203.0.113.9",
+        user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) " \
+          "Gecko/20100101 Firefox/131.0")
+      sign_in(user)
+
+      get account_path
+
+      assert_select ".badge", text: "This device", count: 1
+      expect(response.body).to include("Firefox on Windows", "203.0.113.9")
+      assert_select "form[action=?]", account_session_path(other_session)
+      assert_select "form[action=?]", account_session_path(user.sessions.last), false
+      assert_select "form[action=?]", account_other_sessions_path
+    end
+
+    it "hides Sign out all other devices when there are none" do
+      sign_in(user)
+
+      get account_path
+
+      assert_select "form[action=?]", account_other_sessions_path, false
+    end
   end
 
   describe "PATCH /account" do

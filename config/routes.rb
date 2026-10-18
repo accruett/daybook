@@ -26,6 +26,8 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
   resource :account, only: %i[ show update destroy ] do
     resource :password, only: :update, module: :accounts
+    resources :sessions, only: :destroy, module: :accounts
+    resource :other_sessions, only: :destroy, module: :accounts
   end
   resource :ai_setting, only: %i[ show update ], path: "settings/ai"
   resource :agent, only: %i[ new create ]

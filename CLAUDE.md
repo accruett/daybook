@@ -338,6 +338,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   and signs out every other session, keeping the current one, and revokes all the user's OAuth
   tokens and grants (connected apps), all in one transaction so a new password never leaves
   old sessions or tokens live. It's rate limited like sign-in (10 per 3 minutes).
+- Devices: the account page lists the user's sessions (`accounts/_device`, named by
+  `device_name` from the `useragent` gem), this device first with a "This device" badge and no
+  Sign out of its own (the navbar's Sign out covers it). `Accounts::SessionsController#destroy`
+  and `Accounts::OtherSessionsController#destroy` scope through
+  `Current.user.sessions.where.not(id: Current.session.id)`, so the current session and other
+  users' sessions answer 404.
 - Email can't be changed at all yet, by the user or through support; the page shows it as
   plain text (no input) and doesn't offer a way to change it.
 - Delete account: `AccountsController#destroy` → `Accounts::Destroy`, confirmed by the current
