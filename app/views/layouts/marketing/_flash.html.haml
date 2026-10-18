@@ -1,0 +1,7 @@
+- if flash.any?
+  .container.pt-3
+    - flash.each do |type, message|
+      - if type.to_s == "notice"
+        .alert.alert-primary.mb-0{ role: "status" }= message
+      - else
+        .alert.alert-danger.mb-0{ role: "alert" }= message

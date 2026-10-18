@@ -74,6 +74,7 @@
             = link_to "Create an account", new_registration_path,
               class: "btn btn-primary btn-sm d-none d-sm-inline-block"
     %main
+      = render "layouts/marketing/flash"
       = yield
     %footer.landing-footer
       .container.d-flex.flex-wrap.justify-content-between.gap-2

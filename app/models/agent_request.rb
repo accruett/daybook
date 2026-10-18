@@ -15,7 +15,7 @@
 #  transcript    :jsonb
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
-#  user_id       :bigint           not null
+#  user_id       :bigint
 #
 # Indexes
 #
@@ -33,7 +33,7 @@ class AgentRequest < ApplicationRecord
     "gemini" => { name: "Gemini", model: "gemini-3.5-flash-lite", icon: "bi-google" }
   }.freeze
 
-  belongs_to :user
+  belongs_to :user, optional: true
 
   validates :provider, inclusion: { in: PROVIDERS.keys }
 

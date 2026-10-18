@@ -1,4 +1,6 @@
 class AccountsController < ApplicationController
+  DELETE_ATTEMPTS = 3
+
   before_action :set_user
 
   def show
@@ -10,6 +12,21 @@ class AccountsController < ApplicationController
     if @user.errors.none?
       redirect_to account_path, notice: "Your name is saved."
     else
+      render :show, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    attempts = cache_store.increment("account-delete:#{@user.id}", 1, expires_in: 1.hour).to_i
+
+    if attempts > DELETE_ATTEMPTS
+      redirect_to account_path, alert: "Too many attempts to delete your account. " \
+        "Try again in an hour."
+    elsif Accounts::Destroy.call(user: @user, password: params[:current_password]).destroyed?
+      cookies.delete(:session_id)
+      redirect_to root_path, status: :see_other, notice: "Your Daybook account is deleted."
+    else
+      @delete_attempts_left = DELETE_ATTEMPTS - attempts
       render :show, status: :unprocessable_entity
     end
   end

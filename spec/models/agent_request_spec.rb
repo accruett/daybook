@@ -17,7 +17,7 @@ require "rails_helper"
 #  transcript    :jsonb
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
-#  user_id       :bigint           not null
+#  user_id       :bigint
 #
 # Indexes
 #
@@ -30,7 +30,7 @@ require "rails_helper"
 RSpec.describe AgentRequest, type: :model do
   include ActiveSupport::Testing::TimeHelpers
 
-  it { is_expected.to belong_to(:user) }
+  it { is_expected.to belong_to(:user).optional }
   it { is_expected.to validate_inclusion_of(:provider).in_array(%w[ anthropic openai gemini ]) }
 
   describe ".today" do

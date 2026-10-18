@@ -37,4 +37,19 @@ RSpec.describe UsersMailer, type: :mailer do
       end
     end
   end
+
+  describe "#account_deleted" do
+    let(:mail) { described_class.account_deleted("Asha Rao", "asha@example.com") }
+
+    it "is addressed to the deleted account's email" do
+      expect(mail.to).to eq([ "asha@example.com" ])
+      expect(mail.subject).to eq("Your Daybook account was deleted")
+    end
+
+    it "greets by name and points to support in both parts" do
+      [ mail.html_part, mail.text_part ].each do |part|
+        expect(part.body.decoded).to include("Hi Asha Rao,", "support@accruett.com")
+      end
+    end
+  end
 end

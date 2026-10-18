@@ -120,6 +120,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `.pager-step` links either side of a `.pager-label`, and a disabled step is a
   `span.pager-step.is-disabled` with `aria-disabled`.
 - Failed form submits render with `status: :unprocessable_entity`.
+- Flash in the `marketing` layout (e.g. after deleting an account) is the same inline alerts in
+  a `.container` at the top of `%main` (`layouts/marketing/_flash`).
 - Flash in the `auth` layout is plain inline Bootstrap alerts at the top of the auth card
   (`layouts/auth/_flash`): notice is `alert-primary` `role="status"`, anything else
   `alert-danger` `role="alert"`. No toasts on signed-out pages.
@@ -329,6 +331,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   old sessions or tokens live. It's rate limited like sign-in (10 per 3 minutes).
 - Email can't be changed at all yet, by the user or through support; the page shows it as
   plain text (no input) and doesn't offer a way to change it.
+- Delete account: `AccountsController#destroy` → `Accounts::Destroy`, confirmed by the current
+  password (`current_password`, its own error key so the Password card isn't marked). It deletes
+  the user at once (no grace period) through the `dependent:` associations, keeps their
+  `agent_requests` anonymised (`user_id` nulled, text cleared, usage and cost kept), emails
+  `UsersMailer#account_deleted` with the name and address as plain strings (the job can't load a
+  deleted user), and redirects to the landing page (`turbo: false`, so `turbo_confirm` can't
+  work; `confirm_controller.js` asks with `window.confirm` on submit instead). The form lives in
+  the `#delete-account-modal` Bootstrap modal, opened from the card's button; after a failed
+  submit `modal_controller.js` reopens it (`data-modal-open-value`), and closing it resets the
+  form and clears the field error. Attempts are capped at 3 per
+  user per hour by a `cache_store` counter in the controller (not `rate_limit`, so the page can
+  show attempts left).
 
 ## AI agent (Tell Daybook)
 

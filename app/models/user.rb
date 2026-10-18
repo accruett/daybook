@@ -28,7 +28,7 @@ class User < ApplicationRecord
   has_many :entries, through: :tracker_subscriptions
   # Trackers this user made; built-in ones have no owner.
   has_many :trackers, dependent: :destroy
-  has_many :agent_requests, dependent: :delete_all
+  has_many :agent_requests, dependent: :nullify
 
   # Embeds the email and confirmation state, so a link stops working once it's been used
   # or the address changes.

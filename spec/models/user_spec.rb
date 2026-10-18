@@ -25,7 +25,7 @@ RSpec.describe User, type: :model do
   describe "associations" do
     it { is_expected.to have_many(:access_grants).dependent(:delete_all) }
     it { is_expected.to have_many(:access_tokens).dependent(:delete_all) }
-    it { is_expected.to have_many(:agent_requests).dependent(:delete_all) }
+    it { is_expected.to have_many(:agent_requests).dependent(:nullify) }
   end
 
   describe "validations" do

@@ -74,4 +74,89 @@ RSpec.describe "Accounts", type: :request do
       expect(user.reload.email_address).to eq("asha@example.com")
     end
   end
+
+  describe "DELETE /account" do
+    before { sign_in(user) }
+
+    def delete_account(password: "password")
+      delete account_path, params: { current_password: password }
+    end
+
+    it "opens a closed modal with the Delete account form, which leaves Turbo out" do
+      get account_path
+
+      assert_select "button[data-bs-toggle=modal][data-bs-target=?]", "#delete-account-modal",
+        text: "Delete account"
+      assert_select "#delete-account-modal[data-modal-open-value]", false
+      assert_select "#delete-account-modal[data-controller=modal]" do
+        assert_select "form[action=?][data-turbo=false]", account_path do
+          assert_select "input[name=_method][value=delete]"
+          assert_select "input[type=password][name=current_password]"
+          assert_select "input[type=submit][value=Delete]"
+        end
+      end
+    end
+
+    it "asks for confirmation before submitting" do
+      get account_path
+
+      assert_select "form[action=?][data-controller=confirm]" \
+        "[data-action=?][data-confirm-message-value=?]", account_path, "submit->confirm#ask",
+        "Delete your Daybook account? This can't be undone."
+    end
+
+    it "deletes the account, signs out and shows a notice on the landing page" do
+      delete_account
+
+      expect(response).to redirect_to(root_path)
+      expect(User.exists?(user.id)).to be(false)
+
+      follow_redirect!
+
+      assert_select "meta[name=daybook-layout][content=marketing]"
+      assert_select ".alert.alert-primary[role=status]", "Your Daybook account is deleted."
+      get account_path
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    it "keeps the account and reopens the modal with the error when the password is wrong" do
+      delete_account(password: "wrong")
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(User.exists?(user.id)).to be(true)
+      assert_select "#delete-account-modal[data-modal-open-value]" do
+        assert_select "#current_password.is-invalid"
+        assert_select ".invalid-feedback", "Current password is incorrect"
+      end
+      assert_select "#user_password_challenge.is-invalid", false
+      assert_select ".settings-tabs a.active[aria-current=page][href=?]", account_path
+    end
+
+    it "shows how many attempts are left" do
+      allow(AccountsController.cache_store).to receive(:increment).and_return(1)
+
+      delete_account(password: "wrong")
+
+      assert_select ".form-text", "2 attempts left this hour."
+    end
+
+    it "counts attempts per user for an hour" do
+      allow(AccountsController.cache_store).to receive(:increment).and_return(1)
+
+      delete_account(password: "wrong")
+
+      expect(AccountsController.cache_store).to have_received(:increment)
+        .with("account-delete:#{user.id}", 1, expires_in: 1.hour)
+    end
+
+    it "stops after 3 attempts in an hour, even with the right password" do
+      allow(AccountsController.cache_store).to receive(:increment).and_return(4)
+
+      delete_account
+
+      expect(response).to redirect_to(account_path)
+      expect(flash[:alert]).to eq("Too many attempts to delete your account. Try again in an hour.")
+      expect(User.exists?(user.id)).to be(true)
+    end
+  end
 end
