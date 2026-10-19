@@ -5,12 +5,13 @@
 #
 #  id                 :bigint           not null, primary key
 #  ai_provider        :string
-#  email_address      :string           not null
+#  email_address      :string
 #  email_confirmed_at :datetime
 #  is_admin           :boolean          default(FALSE)
 #  last_active_at     :datetime
 #  name               :string           not null
 #  password_digest    :string           not null
+#  username           :string
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #
@@ -18,6 +19,7 @@
 #
 #  index_users_on_email_address   (email_address) UNIQUE
 #  index_users_on_last_active_at  (last_active_at)
+#  index_users_on_username        (username) UNIQUE
 #
 class User < ApplicationRecord
   has_secure_password
@@ -39,10 +41,13 @@ class User < ApplicationRecord
   end
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
+  normalizes :username, with: ->(u) { u.strip.downcase }
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :email_address, presence: true, uniqueness: true,
-    format: { with: URI::MailTo::EMAIL_REGEXP }
+    format: { with: URI::MailTo::EMAIL_REGEXP }, if: -> { username.blank? }
+  validates :username, uniqueness: true, format: { with: /\A[a-z]+-[a-z]+-\d{4}\z/ },
+    allow_nil: true
   validates :ai_provider, inclusion: { in: AgentRequest::PROVIDERS.keys }, allow_nil: true
   validates :password, length: { minimum: 8 }, allow_nil: true
   validates :password, :password_confirmation, presence: true,

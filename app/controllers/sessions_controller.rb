@@ -3,15 +3,18 @@ class SessionsController < ApplicationController
   require_unauthenticated_access only: %i[ new create ]
   rate_limit to: 10, within: 3.minutes, only: :create,
     with: -> { redirect_to new_session_path, alert: "Try again later." }
+  rate_limit to: 10, within: 15.minutes, only: :create, name: "per_login",
+    by: -> { params[:login].to_s.strip.downcase },
+    with: -> { redirect_to new_session_path, alert: "Try again later." }
 
   def new
   end
 
   def create
-    if (user = User.authenticate_by(params.permit(:email_address, :password))).nil?
-      flash.now[:alert] = "Try another email address or password."
+    if (user = authenticate).nil?
+      flash.now[:alert] = "Try another email, username or password."
       render :new, status: :unprocessable_entity
-    elsif !user.email_confirmed?
+    elsif user.email_address && !user.email_confirmed?
       @unconfirmed = true
       flash.now[:alert] = "Please confirm your email address before signing in."
       render :new, status: :unprocessable_entity
@@ -25,4 +28,10 @@ class SessionsController < ApplicationController
     terminate_session
     redirect_to new_session_path, status: :see_other, notice: "You've signed out."
   end
+
+  private
+    def authenticate
+      User.authenticate_by(email_address: params[:login], password: params[:password]) ||
+        User.authenticate_by(username: params[:login], password: params[:password])
+    end
 end

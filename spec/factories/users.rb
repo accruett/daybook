@@ -5,12 +5,13 @@
 #
 #  id                 :bigint           not null, primary key
 #  ai_provider        :string
-#  email_address      :string           not null
+#  email_address      :string
 #  email_confirmed_at :datetime
 #  is_admin           :boolean          default(FALSE)
 #  last_active_at     :datetime
 #  name               :string           not null
 #  password_digest    :string           not null
+#  username           :string
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #
@@ -18,6 +19,7 @@
 #
 #  index_users_on_email_address   (email_address) UNIQUE
 #  index_users_on_last_active_at  (last_active_at)
+#  index_users_on_username        (username) UNIQUE
 #
 FactoryBot.define do
   factory :user do
@@ -27,6 +29,13 @@ FactoryBot.define do
     email_confirmed_at { Time.current }
 
     trait :unconfirmed do
+      email_confirmed_at { nil }
+    end
+
+    trait :no_email do
+      email_address { nil }
+      sequence(:username) { |n| format("calm-otter-%04d", n) }
+      name { username }
       email_confirmed_at { nil }
     end
   end

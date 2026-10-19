@@ -25,12 +25,13 @@ RSpec.describe "log filtering" do
 
   it "filters secrets and personal details" do
     params = { "password" => "x", "code" => "x", "code_verifier" => "x", "refresh_token" => "x",
-               "email_address" => "x", "text" => "x", "user" => { "name" => "x" } }
+               "email_address" => "x", "login" => "x", "username" => "x", "text" => "x",
+               "user" => { "name" => "x" } }
 
     expect(filter.filter(params)).to eq(
       "password" => "[FILTERED]", "code" => "[FILTERED]", "code_verifier" => "[FILTERED]",
-      "refresh_token" => "[FILTERED]", "email_address" => "[FILTERED]", "text" => "[FILTERED]",
-      "user" => { "name" => "[FILTERED]" }
+      "refresh_token" => "[FILTERED]", "email_address" => "[FILTERED]", "login" => "[FILTERED]",
+      "username" => "[FILTERED]", "text" => "[FILTERED]", "user" => { "name" => "[FILTERED]" }
     )
   end
 

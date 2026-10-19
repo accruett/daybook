@@ -11,8 +11,8 @@ module Accounts
     def call
       {
         exported_at: Time.current,
-        account: @user.slice(:name, :email_address, :email_confirmed_at, :ai_provider,
-          :last_active_at, :created_at),
+        account: @user.slice(:name, :email_address, :username, :email_confirmed_at,
+          :ai_provider, :last_active_at, :created_at),
         trackers: @user.tracker_subscriptions.includes(:tracker).order(:id)
           .map { |subscription| tracker(subscription) },
         entries: @user.entries.includes(:tracker).order(:logged_on, :created_at)

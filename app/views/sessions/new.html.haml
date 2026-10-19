@@ -7,13 +7,14 @@
   %p.small.mb-4
     Didn't get the email?
     = link_to "Resend confirmation link",
-      new_confirmation_path(email_address: params[:email_address]), class: "link-strong"
+      new_confirmation_path(email_address: params[:login]), class: "link-strong"
 
 = form_with url: session_path do |form|
   .mb-3
-    = form.label :email_address, "Email", class: "form-label"
-    = form.email_field :email_address, class: "form-control", required: true, autofocus: true,
-      autocomplete: "username", placeholder: "you@example.com", value: params[:email_address]
+    = form.label :login, "Email or username", class: "form-label"
+    = form.text_field :login, class: "form-control", required: true, autofocus: true,
+      autocomplete: "username", autocapitalize: "none", spellcheck: false,
+      placeholder: "Your email or username", value: params[:login]
   .mb-4
     .d-flex.justify-content-between.align-items-baseline
       = form.label :password, class: "form-label"

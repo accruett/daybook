@@ -7,12 +7,13 @@ require 'rails_helper'
 #
 #  id                 :bigint           not null, primary key
 #  ai_provider        :string
-#  email_address      :string           not null
+#  email_address      :string
 #  email_confirmed_at :datetime
 #  is_admin           :boolean          default(FALSE)
 #  last_active_at     :datetime
 #  name               :string           not null
 #  password_digest    :string           not null
+#  username           :string
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #
@@ -20,6 +21,7 @@ require 'rails_helper'
 #
 #  index_users_on_email_address   (email_address) UNIQUE
 #  index_users_on_last_active_at  (last_active_at)
+#  index_users_on_username        (username) UNIQUE
 #
 RSpec.describe User, type: :model do
   subject(:user) { build(:user) }
@@ -40,6 +42,29 @@ RSpec.describe User, type: :model do
     it { is_expected.to validate_length_of(:password).is_at_least(8) }
     it { is_expected.to allow_values(nil, "anthropic", "openai", "gemini").for(:ai_provider) }
     it { is_expected.not_to allow_value("mistral").for(:ai_provider) }
+
+    context "without an email" do
+      subject(:user) { build(:user, :no_email) }
+
+      it { is_expected.to be_valid }
+      it { is_expected.to validate_uniqueness_of(:username).ignoring_case_sensitivity }
+      it { is_expected.to allow_value("calm-otter-4821").for(:username) }
+      it { is_expected.not_to allow_values("calm-otter", "calm_otter_4821").for(:username) }
+    end
+
+    it "can't have both an email and a username in the database" do
+      user.save!
+
+      expect { user.update_columns(username: "calm-otter-4821") }
+        .to raise_error(ActiveRecord::StatementInvalid, /users_email_or_username/)
+    end
+
+    it "can't have neither an email nor a username in the database" do
+      user.save!
+
+      expect { user.update_columns(email_address: nil) }
+        .to raise_error(ActiveRecord::StatementInvalid, /users_email_or_username/)
+    end
 
     it "does not require a password when updating other attributes" do
       user.save!
@@ -131,11 +156,17 @@ RSpec.describe User, type: :model do
     end
   end
 
-  describe "email normalization" do
+  describe "normalization" do
     it "strips and downcases the email address" do
       user.email_address = "  Someone@Example.COM "
 
       expect(user.email_address).to eq("someone@example.com")
+    end
+
+    it "strips and downcases the username" do
+      user.username = " Calm-Otter-4821 "
+
+      expect(user.username).to eq("calm-otter-4821")
     end
   end
 end

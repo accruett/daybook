@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_19_073004) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_19_090413) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -138,7 +138,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_19_073004) do
 
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
-    t.string "email_address", null: false
+    t.string "email_address"
     t.string "password_digest", null: false
     t.datetime "email_confirmed_at"
     t.boolean "is_admin", default: false
@@ -146,8 +146,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_19_073004) do
     t.datetime "updated_at", null: false
     t.string "ai_provider"
     t.datetime "last_active_at"
+    t.string "username"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["last_active_at"], name: "index_users_on_last_active_at"
+    t.index ["username"], name: "index_users_on_username", unique: true
+    t.check_constraint "num_nonnulls(email_address, username) = 1", name: "users_email_or_username"
   end
 
   add_foreign_key "agent_requests", "users"

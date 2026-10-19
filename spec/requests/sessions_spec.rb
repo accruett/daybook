@@ -11,6 +11,13 @@ RSpec.describe "Sessions", type: :request do
       expect(response.body).to include("Welcome back")
     end
 
+    it "asks for an email or username" do
+      get new_session_path
+
+      assert_select "label[for=login]", text: "Email or username"
+      assert_select "input#login[type=text][autocomplete=username][autocapitalize=none]"
+    end
+
     it "shows Daybook as an Accruett product" do
       get new_session_path
 
@@ -79,18 +86,34 @@ RSpec.describe "Sessions", type: :request do
       expect(user.reload.last_active_at).to be_within(1.second).of(Time.current)
     end
 
+    it "signs in an account without an email by its username, in any case" do
+      no_email = create(:user, :no_email, username: "calm-otter-4821")
+
+      post session_path, params: { login: " Calm-Otter-4821 ", password: "password" }
+
+      expect(response).to redirect_to(root_url)
+      expect(no_email.sessions.count).to eq(1)
+    end
+
     it "re-renders the form when the password is wrong" do
       sign_in(user, password: "wrong-password")
 
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.body).to include("Try another email address or password.")
+      expect(response.body).to include("Try another email, username or password.")
+    end
+
+    it "refuses a wrong password for a username" do
+      sign_in(create(:user, :no_email), password: "wrong-password")
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(cookies[:session_id]).to be_blank
     end
 
     it "shows the error as an inline alert" do
       sign_in(user, password: "wrong-password")
 
       assert_select ".auth-card .alert.alert-danger[role=alert]",
-        text: /Try another email address or password\./
+        text: /Try another email, username or password\./
     end
 
     it "refuses an unconfirmed user and offers to resend the confirmation" do
@@ -108,8 +131,44 @@ RSpec.describe "Sessions", type: :request do
     it "does not reveal confirmation status when the password is wrong" do
       sign_in(create(:user, :unconfirmed), password: "wrong-password")
 
-      expect(response.body).to include("Try another email address or password.")
+      expect(response.body).to include("Try another email, username or password.")
       expect(response.body).not_to include("confirm your email")
+    end
+
+    describe "rate limit" do
+      let(:store) { ActiveSupport::Cache::MemoryStore.new }
+
+      before do
+        allow(SessionsController.cache_store).to receive(:increment) do |*args, **options|
+          store.increment(*args, **options)
+        end
+      end
+
+      it "refuses the 11th attempt at one login, even from different addresses" do
+        10.times do |n|
+          post session_path, params: { login: user.email_address, password: "wrong" },
+            headers: { "REMOTE_ADDR" => "203.0.113.#{n}" }
+        end
+
+        post session_path, params: { login: user.email_address.upcase, password: "password" },
+          headers: { "REMOTE_ADDR" => "203.0.113.99" }
+
+        expect(response).to redirect_to(new_session_path)
+        expect(flash[:alert]).to eq("Try again later.")
+        expect(cookies[:session_id]).to be_blank
+      end
+
+      it "counts each login separately" do
+        10.times do |n|
+          post session_path, params: { login: "someone-else@example.com", password: "wrong" },
+            headers: { "REMOTE_ADDR" => "203.0.113.#{n}" }
+        end
+
+        post session_path, params: { login: user.email_address, password: "password" },
+          headers: { "REMOTE_ADDR" => "203.0.113.99" }
+
+        expect(response).to redirect_to(root_url)
+      end
     end
   end
 

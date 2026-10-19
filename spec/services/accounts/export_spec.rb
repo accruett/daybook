@@ -35,8 +35,15 @@ RSpec.describe Accounts::Export, type: :service do
 
   it "includes the account" do
     expect(export[:account]).to include("name" => "Asha Rao",
-      "email_address" => "asha@example.com", "ai_provider" => "anthropic",
+      "email_address" => "asha@example.com", "username" => nil, "ai_provider" => "anthropic",
       "last_active_at" => Time.zone.local(2026, 10, 18, 9))
+  end
+
+  it "includes the username of an account without an email" do
+    no_email = create(:user, :no_email, username: "calm-otter-4821")
+
+    expect(described_class.call(no_email)[:account])
+      .to include("username" => "calm-otter-4821", "email_address" => nil)
   end
 
   it "includes every subscribed tracker, with fields only for the user's own" do
