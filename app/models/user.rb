@@ -40,6 +40,8 @@ class User < ApplicationRecord
     [ email_address, email_confirmed_at ]
   end
 
+  scope :with_email, -> { where.not(email_address: nil) }
+
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :username, with: ->(u) { u.strip.downcase }
 

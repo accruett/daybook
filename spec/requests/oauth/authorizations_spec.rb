@@ -34,6 +34,15 @@ RSpec.describe "OAuth authorizations", type: :request do
     expect(response).to redirect_to(oauth_authorization_url(authorize_params))
   end
 
+  it "names a no-email user by their username on the consent page" do
+    no_email_user = create(:user, :no_email)
+    sign_in(no_email_user)
+
+    get oauth_authorization_path(authorize_params)
+
+    expect(response.body).to include(no_email_user.username)
+  end
+
   context "when signed in" do
     before { sign_in(user) }
 

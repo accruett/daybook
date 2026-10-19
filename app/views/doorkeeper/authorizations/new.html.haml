@@ -6,7 +6,7 @@
   %strong= host
   (calling itself “#{@pre_auth.client.name}”) wants access to the Daybook of
   = succeed "." do
-    %strong= Current.user.email_address
+    %strong= Current.user.email_address || Current.user.username
   Only allow this if you started connecting from #{host}.
 
 %p.mb-2 It will be able to:

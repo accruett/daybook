@@ -19,6 +19,17 @@ RSpec.describe "Accounts", type: :request do
       expect(response.body).to include("Asha Rao", "asha@example.com")
     end
 
+    it "shows a no-email user's username, with no name form" do
+      sign_in(create(:user, :no_email, username: "calm-otter-4821"))
+
+      get account_path
+
+      expect(response.body).to include("Your username, password, devices and data.")
+      assert_select ".form-label", text: "Username"
+      assert_select ".fw-semibold", text: "calm-otter-4821"
+      assert_select "input[name='user[name]']", count: 0
+    end
+
     it "shows as the Account tab of Settings" do
       sign_in(user)
 

@@ -69,6 +69,15 @@ RSpec.describe Accounts::Destroy, type: :service do
       .to have_enqueued_mail(UsersMailer, :account_deleted).with("Asha Rao", "asha@example.com")
   end
 
+  it "deletes a no-email account without sending an email" do
+    no_email_user = create(:user, :no_email)
+
+    described_class.call(user: no_email_user, password: "password")
+
+    expect(User.exists?(no_email_user.id)).to be(false)
+    expect(enqueued_jobs).to be_empty
+  end
+
   it "keeps everything when the password is wrong" do
     result = destroy_account(password: "wrong")
 

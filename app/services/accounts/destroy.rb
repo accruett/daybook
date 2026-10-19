@@ -15,7 +15,9 @@ module Accounts
           @user.agent_requests.update_all(message: nil, reply: nil, transcript: nil, error: nil)
           @user.destroy!
         end
-        UsersMailer.account_deleted(@user.name, @user.email_address).deliver_later
+        if @user.email_address.present?
+          UsersMailer.account_deleted(@user.name, @user.email_address).deliver_later
+        end
       else
         @user.errors.add(:current_password, "is incorrect")
       end

@@ -27,4 +27,10 @@ RSpec.describe Oauth::NotifyExpiringConnections, type: :model do
 
     expect { described_class.call }.not_to have_enqueued_mail(OauthMailer, :connection_expiring)
   end
+
+  it "skips no-email accounts, which see the expiry on Connected apps" do
+    connect(connected_at: 88.days.ago - 12.hours, owner: create(:user, :no_email))
+
+    expect { described_class.call }.not_to have_enqueued_mail(OauthMailer, :connection_expiring)
+  end
 end

@@ -1,23 +1,15 @@
 - content_for :title, "Account settings · Daybook"
 
-= render "settings/header", tab: :account,
-  subtitle: "Your name, email, password, devices and data."
+- if @user.username
+  = render "settings/header", tab: :account,
+    subtitle: "Your username, password, devices and data."
+- else
+  = render "settings/header", tab: :account,
+    subtitle: "Your name, email, password, devices and data."
 
 .row.g-3
   .col-lg-6
-    .card.db-card.h-100
-      .card-body
-        %h2.h5.fw-bold.mb-3 Profile
-        .mb-3
-          .form-label Email
-          .fw-semibold= @user.email_address
-        = form_with model: @user, url: account_path, method: :patch do |form|
-          .mb-3
-            = form.label :name, class: "form-label"
-            = form.text_field :name, class: field_class(@user, :name), required: true,
-              maxlength: 100, autocomplete: "name"
-            = field_error(@user, :name)
-          = form.submit "Save name", class: "btn btn-primary"
+    = render "accounts/profile", user: @user
   .col-lg-6
     .card.db-card.h-100
       .card-body
