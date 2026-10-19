@@ -24,6 +24,8 @@ Rails.application.routes.draw do
 
   resources :confirmations, param: :token, only: %i[ new create show ]
   resources :passwords, param: :token
+  resource :recovery, only: :create, path: "recover"
+  get "recover", to: "recoveries#new", as: :new_recovery
   resource :account, only: %i[ show update destroy ] do
     resource :password, only: :update, module: :accounts
     resources :sessions, only: :destroy, module: :accounts

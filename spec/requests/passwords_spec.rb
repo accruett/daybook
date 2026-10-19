@@ -10,6 +10,12 @@ RSpec.describe "Passwords", type: :request do
 
       expect(response).to have_http_status(:ok)
     end
+
+    it "links to recovery codes for accounts without an email" do
+      get new_password_path
+
+      expect(response.body).to include(new_recovery_path)
+    end
   end
 
   describe "PUT /passwords/:token" do

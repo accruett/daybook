@@ -10,6 +10,10 @@
       autocomplete: "username", placeholder: "you@example.com", value: params[:email_address]
   = form.submit "Email reset instructions", class: "btn btn-primary w-100"
 
+%p.small.mt-3.mb-0.text-center
+  No email on your account?
+  = link_to "Use a recovery code", new_recovery_path, class: "link-strong"
+
 %p.auth-switch
   Remembered it?
   = link_to "Back to sign in", new_session_path
