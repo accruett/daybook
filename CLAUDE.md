@@ -458,6 +458,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `resume_session` calls `Session#mark_used`, which touches `updated_at` at most once a day, and
   `Sessions::Cleanup` (daily, `config/recurring.yml`) deletes sessions unused for 30 days, as
   the privacy policy promises.
+- `users.last_active_at` survives that cleanup: `User#mark_active` touches it at most once a
+  day, from `Session#mark_used`, `start_new_session_for` and `McpController#authenticate` (so
+  people who only log through an AI app count as active). It's `nil` for users from before it.
 - Models carry annotaterb schema comments; run `bundle exec annotaterb models` after migrations.
 
 ## Code style

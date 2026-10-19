@@ -12,7 +12,7 @@ module Accounts
       {
         exported_at: Time.current,
         account: @user.slice(:name, :email_address, :email_confirmed_at, :ai_provider,
-          :created_at),
+          :last_active_at, :created_at),
         trackers: @user.tracker_subscriptions.includes(:tracker).order(:id)
           .map { |subscription| tracker(subscription) },
         entries: @user.entries.includes(:tracker).order(:logged_on, :created_at)

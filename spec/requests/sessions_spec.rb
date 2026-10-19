@@ -73,6 +73,12 @@ RSpec.describe "Sessions", type: :request do
       expect(cookies[:session_id]).to be_present
     end
 
+    it "marks the user active" do
+      sign_in(user)
+
+      expect(user.reload.last_active_at).to be_within(1.second).of(Time.current)
+    end
+
     it "re-renders the form when the password is wrong" do
       sign_in(user, password: "wrong-password")
 

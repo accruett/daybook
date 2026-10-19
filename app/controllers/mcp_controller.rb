@@ -14,10 +14,12 @@ class McpController < ActionController::API
 
   private
     def authenticate
-      return if doorkeeper_token&.acceptable?([ :mcp ])
-
-      response.headers["WWW-Authenticate"] = bearer_challenge
-      head :unauthorized
+      if doorkeeper_token&.acceptable?([ :mcp ])
+        doorkeeper_token.user.mark_active
+      else
+        response.headers["WWW-Authenticate"] = bearer_challenge
+        head :unauthorized
+      end
     end
 
     def render_rate_limited

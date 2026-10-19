@@ -10,6 +10,7 @@ require 'rails_helper'
 #  email_address      :string           not null
 #  email_confirmed_at :datetime
 #  is_admin           :boolean          default(FALSE)
+#  last_active_at     :datetime
 #  name               :string           not null
 #  password_digest    :string           not null
 #  created_at         :datetime         not null
@@ -17,7 +18,8 @@ require 'rails_helper'
 #
 # Indexes
 #
-#  index_users_on_email_address  (email_address) UNIQUE
+#  index_users_on_email_address   (email_address) UNIQUE
+#  index_users_on_last_active_at  (last_active_at)
 #
 RSpec.describe User, type: :model do
   subject(:user) { build(:user) }
@@ -72,6 +74,30 @@ RSpec.describe User, type: :model do
 
       expect(user).to be_email_confirmed
       expect(user.reload.email_confirmed_at).to be_within(1.second).of(confirmed_at)
+    end
+  end
+
+  describe "#mark_active" do
+    it "sets last_active_at when it's empty" do
+      user = create(:user, last_active_at: nil)
+
+      user.mark_active
+
+      expect(user.reload.last_active_at).to be_within(1.second).of(Time.current)
+    end
+
+    it "moves last_active_at to now when it's over a day old" do
+      user = create(:user, last_active_at: 2.days.ago)
+
+      user.mark_active
+
+      expect(user.reload.last_active_at).to be_within(1.second).of(Time.current)
+    end
+
+    it "leaves last_active_at alone when it's under a day old" do
+      user = create(:user, last_active_at: 2.hours.ago)
+
+      expect { user.mark_active }.not_to change { user.reload.last_active_at }
     end
   end
 

@@ -8,6 +8,7 @@
 #  email_address      :string           not null
 #  email_confirmed_at :datetime
 #  is_admin           :boolean          default(FALSE)
+#  last_active_at     :datetime
 #  name               :string           not null
 #  password_digest    :string           not null
 #  created_at         :datetime         not null
@@ -15,7 +16,8 @@
 #
 # Indexes
 #
-#  index_users_on_email_address  (email_address) UNIQUE
+#  index_users_on_email_address   (email_address) UNIQUE
+#  index_users_on_last_active_at  (last_active_at)
 #
 class User < ApplicationRecord
   has_secure_password
@@ -54,6 +56,10 @@ class User < ApplicationRecord
 
   def confirm_email!
     update!(email_confirmed_at: Time.current) unless email_confirmed?
+  end
+
+  def mark_active
+    touch(:last_active_at) if last_active_at.nil? || last_active_at.before?(1.day.ago)
   end
 
   def agent_requests_left

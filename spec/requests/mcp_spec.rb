@@ -59,6 +59,20 @@ RSpec.describe "MCP endpoint", type: :request do
     expect(response).to have_http_status(:unauthorized)
   end
 
+  it "marks the user active on an authenticated call" do
+    rpc("initialize", initialize_params)
+
+    expect(user.reload.last_active_at).to be_within(1.second).of(Time.current)
+  end
+
+  it "leaves the user alone when the token is refused" do
+    access_token.revoke
+
+    rpc("initialize", initialize_params)
+
+    expect(user.reload.last_active_at).to be_nil
+  end
+
   it "initializes with a valid token" do
     rpc("initialize", initialize_params)
 

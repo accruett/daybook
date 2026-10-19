@@ -25,6 +25,7 @@ class Session < ApplicationRecord
 
   def mark_used
     touch if updated_at.before?(1.day.ago)
+    user.mark_active
   end
 
   def device_name

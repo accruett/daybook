@@ -49,6 +49,7 @@ module Authentication
     end
 
     def start_new_session_for(user)
+      user.mark_active
       user.sessions.create!(
         user_agent: request.user_agent, ip_address: request.remote_ip
       ).tap do |session|

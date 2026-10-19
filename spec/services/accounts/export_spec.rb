@@ -2,7 +2,8 @@ require "rails_helper"
 
 RSpec.describe Accounts::Export, type: :service do
   let(:user) do
-    create(:user, name: "Asha Rao", email_address: "asha@example.com", ai_provider: "anthropic")
+    create(:user, name: "Asha Rao", email_address: "asha@example.com", ai_provider: "anthropic",
+      last_active_at: Time.zone.local(2026, 10, 18, 9))
   end
   let(:other_user) { create(:user) }
   let(:application) do
@@ -34,7 +35,8 @@ RSpec.describe Accounts::Export, type: :service do
 
   it "includes the account" do
     expect(export[:account]).to include("name" => "Asha Rao",
-      "email_address" => "asha@example.com", "ai_provider" => "anthropic")
+      "email_address" => "asha@example.com", "ai_provider" => "anthropic",
+      "last_active_at" => Time.zone.local(2026, 10, 18, 9))
   end
 
   it "includes every subscribed tracker, with fields only for the user's own" do

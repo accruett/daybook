@@ -37,6 +37,14 @@ RSpec.describe Session, type: :model do
 
       expect { session.mark_used }.not_to change { session.reload.updated_at }
     end
+
+    it "marks the user active" do
+      session = user.sessions.create!
+
+      session.mark_used
+
+      expect(user.reload.last_active_at).to be_within(1.second).of(Time.current)
+    end
   end
 
   describe "#device_name" do
