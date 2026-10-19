@@ -11,3 +11,9 @@ if (email = ENV["SEED_USER_EMAIL"]).present?
 end
 
 load Rails.root.join("db/seeds/trackers.rb")
+
+# Announcement
+# Announcement.create!(
+#   title: "New: Finance", body: %(Try the <a href="/finance">Finance page</a>.),
+#   starts_at: Time.current, ends_at: 2.weeks.from_now
+# )

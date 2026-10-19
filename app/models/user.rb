@@ -60,6 +60,10 @@ class User < ApplicationRecord
     [ AgentRequest::DAILY_LIMIT - agent_requests.today.count, 0 ].max
   end
 
+  def connected_at(application)
+    access_tokens.where(application:, revoked_at: nil).maximum(:connected_at)
+  end
+
   def finance_on?
     tracker_subscriptions.active.joins(:tracker).merge(Tracker.finance).exists?
   end

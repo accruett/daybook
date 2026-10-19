@@ -89,6 +89,8 @@
                   by Accruett
                   %i.bi.bi-box-arrow-up-right.ms-1
     = render "shared/flash"
+    - if authenticated?
+      = render "shared/announcements"
     %main.container.py-md-2
       = yield
     - if authenticated?

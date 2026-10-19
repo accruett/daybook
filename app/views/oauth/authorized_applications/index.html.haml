@@ -12,7 +12,10 @@
             %i.bi.bi-robot
           .flex-grow-1.min-w-0
             .fw-bold= application.name
-            .small.text-body-secondary= URI(application.redirect_uri.split.first).host
+            .small.text-body-secondary
+              = URI(application.redirect_uri.split.first).host
+              ·
+              = connection_expiry(Current.user.connected_at(application))
           = button_to "Disconnect", oauth_authorized_application_path(application),
             method: :delete, class: "btn btn-outline-danger btn-sm",
             form: { data: { turbo_confirm: "Disconnect #{application.name} from Daybook?" } }

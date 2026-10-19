@@ -50,6 +50,17 @@ RSpec.describe "OAuth authorized applications", type: :request do
       expect(response.body).not_to include("Revoked app", "Someone else&#39;s")
     end
 
+    it "says when each connection expires" do
+      connect(claude).update!(connected_at: 48.days.ago)
+      chatgpt = Doorkeeper::Application.create!(name: "ChatGPT", confidential: false,
+        redirect_uri: "https://chatgpt.com/cb")
+      connect(chatgpt).update!(connected_at: 89.days.ago)
+
+      get oauth_authorized_applications_path
+
+      expect(response.body).to include("Expires in 42 days", "Expires in 1 day")
+    end
+
     it "says when nothing is connected" do
       get oauth_authorized_applications_path
 

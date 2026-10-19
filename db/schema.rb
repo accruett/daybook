@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_18_081242) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_19_070139) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -30,6 +30,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_081242) do
     t.index ["user_id"], name: "index_agent_requests_on_user_id"
   end
 
+  create_table "announcements", force: :cascade do |t|
+    t.string "title", null: false
+    t.text "body", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["starts_at", "ends_at"], name: "index_announcements_on_starts_at_and_ends_at"
+  end
+
   create_table "entries", force: :cascade do |t|
     t.bigint "tracker_subscription_id", null: false
     t.date "logged_on", null: false
@@ -40,7 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_18_081242) do
     t.string "source", default: "web", null: false
     t.index ["tracker_subscription_id", "logged_on"], name: "index_entries_on_tracker_subscription_id_and_logged_on"
     t.check_constraint "jsonb_typeof(data) = 'object'::text", name: "entries_data_is_object"
-    t.check_constraint "source::text = ANY (ARRAY['web'::character varying, 'mcp'::character varying, 'agent'::character varying]::text[])", name: "entries_source_valid"
+    t.check_constraint "source::text = ANY (ARRAY['web'::character varying::text, 'mcp'::character varying::text, 'agent'::character varying::text])", name: "entries_source_valid"
   end
 
   create_table "oauth_access_grants", force: :cascade do |t|

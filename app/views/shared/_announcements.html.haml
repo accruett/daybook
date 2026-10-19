@@ -1,0 +1,11 @@
+- announcements = live_announcements
+- if announcements.any?
+  .container.pt-3
+    - announcements.each do |announcement|
+      .alert.alert-primary.alert-dismissible.fade.show{ role: "status",
+        data: { controller: "announcement", announcement_id_value: announcement.id } }
+        .fw-bold.mb-1= announcement.title
+        = simple_format(announcement.body, { class: "mb-0" },
+          sanitize_options: { tags: %w[ p br a ], attributes: %w[ href ] })
+        %button.btn-close{ type: "button", "aria-label": "Dismiss",
+          data: { bs_dismiss: "alert", action: "announcement#dismiss" } }

@@ -51,9 +51,7 @@ module Accounts
       end
 
       def connected_app(application)
-        { name: application.name,
-          connected_at: @user.access_tokens.where(application:, revoked_at: nil)
-            .maximum(:connected_at) }
+        { name: application.name, connected_at: @user.connected_at(application) }
       end
   end
 end

@@ -143,6 +143,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   notice:` normally; a turbo_stream response (the entry modal) instead appends the toast itself,
   `turbo_stream.append("toasts", partial: "shared/toast", locals: { type:, message: })`, so it
   doesn't depend on which request reads the flash next.
+- Announcements (in-app notices to every signed-in user) are `Announcement` rows created from
+  the console (`title`, `body`, `starts_at`, `ends_at`, all required; no admin page). The
+  `application` layout shows the `live` ones as dismissible `.alert-primary`s under the navbar
+  (`shared/_announcements`). The body is plain text with line breaks and may hold `<a href>`
+  links to the page it's about; everything else is stripped. Dismissing one adds its id to the
+  `dismissed_announcements` cookie (`announcement_controller.js`), read by
+  `live_announcements`.
 - A redirect that crosses layouts (e.g. sign-out) triggers Turbo's full reload, which loses the
   flash; submit those forms without Turbo (`form: { data: { turbo: false } }`).
 - Mark invalid fields with the `field_class(record, attr)` / `field_error(record, attr)` helpers (Bootstrap `is-invalid` + `invalid-feedback`); Rails' `field_with_errors` wrapper is disabled in `config/initializers/field_error_proc.rb`.
@@ -327,7 +334,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   are `turbo: false` because the response redirects to the client's site. It leads with the
   redirect host, not the self-chosen client name, which is capped at 100 chars.
 - "Connected apps" (`Oauth::AuthorizedApplicationsController`, `/oauth/authorized_applications`)
-  lists `Doorkeeper::Application.authorized_for(user)`; Disconnect revokes that user's tokens and
+  lists `Doorkeeper::Application.authorized_for(user)`, each with "Expires in N days"
+  (`connection_expiry(user.connected_at(application))`); Disconnect revokes that user's tokens and
   grants for the app but keeps the client row. OAuth-related web pages go under `Oauth::`.
 
 ## Settings
