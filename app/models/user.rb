@@ -57,6 +57,8 @@ class User < ApplicationRecord
     format: { with: URI::MailTo::EMAIL_REGEXP }, if: -> { username.blank? }
   validates :username, uniqueness: true, format: { with: /\A[a-z]+-[a-z]+-\d{4}\z/ },
     allow_nil: true
+  validates :no_email_warning, acceptance: { allow_nil: false, message: "must be ticked" },
+    if: :username?, on: :create
   validates :ai_provider, inclusion: { in: AgentRequest::PROVIDERS.keys }, allow_nil: true
   validates :password, length: { minimum: 8 }, allow_nil: true
   validates :password, :password_confirmation, presence: true,

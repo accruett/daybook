@@ -1389,6 +1389,85 @@ body:has(.agent-fab) main {
   text-decoration: none;
 }
 
+.auth-step {
+  margin-bottom: 0.25rem;
+  color: var(--db-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.no-email-username.form-control {
+  border-color: transparent;
+  background: var(--db-accent-soft);
+  color: var(--db-accent);
+  font-family: var(--bs-font-monospace);
+  font-weight: 600;
+}
+
+.no-email-warning {
+  border-radius: 0.875rem;
+  padding: 0.75rem 0.875rem 0.75rem 2.4rem;
+  background: var(--db-tint-orange-bg);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.recovery-sheet {
+  border-radius: 1.125rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--db-panel);
+  color: var(--db-panel-text);
+}
+
+.recovery-sheet-username {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--db-panel-line);
+  padding-bottom: 0.75rem;
+  color: var(--db-highlight);
+  font-weight: 600;
+}
+
+.recovery-sheet-label {
+  color: var(--db-panel-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.recovery-sheet-code {
+  color: var(--db-panel-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.recovery-sheet-actions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media print {
+  body:has(.recovery-sheet) * {
+    visibility: hidden;
+  }
+
+  .recovery-sheet,
+  .recovery-sheet * {
+    visibility: visible;
+    color: #000;
+  }
+
+  .recovery-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border: 1px solid #000;
+    background: #fff;
+  }
+}
+
 .auth-footer {
   display: flex;
   flex-wrap: wrap;

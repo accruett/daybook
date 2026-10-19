@@ -7,7 +7,15 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
+  before_action :require_saved_recovery_codes
+
   private
+    def require_saved_recovery_codes
+      if authenticated? && Current.user.username? && Current.user.recovery_codes_saved_at.nil?
+        redirect_to no_email_recovery_codes_path
+      end
+    end
+
     def refresh_page(notice: nil, alert: nil)
       respond_to do |format|
         format.turbo_stream do

@@ -15,4 +15,13 @@ RSpec.describe Accounts::Update, type: :service do
     expect(result.errors).to include(:name)
     expect(user.reload.name).to eq("Asha Rao")
   end
+
+  it "keeps a no-email account's name as its username" do
+    no_email = create(:user, :no_email, username: "calm-otter-4821")
+
+    result = described_class.call(user: no_email, name: "Asha Rao")
+
+    expect(result.errors[:name]).to eq([ "can't be changed on a no-email account" ])
+    expect(no_email.reload.name).to eq("calm-otter-4821")
+  end
 end

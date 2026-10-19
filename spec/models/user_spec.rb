@@ -68,6 +68,18 @@ RSpec.describe User, type: :model do
       it { is_expected.to validate_uniqueness_of(:username).ignoring_case_sensitivity }
       it { is_expected.to allow_value("calm-otter-4821").for(:username) }
       it { is_expected.not_to allow_values("calm-otter", "calm-otter-48a1").for(:username) }
+      it { is_expected.not_to allow_values(nil, "0").for(:no_email_warning) }
+
+      it "only checks the warning when the account is created" do
+        user.save!
+        reloaded = described_class.find(user.id)
+
+        expect(reloaded.update(recovery_codes_saved_at: Time.current)).to be(true)
+      end
+    end
+
+    it "doesn't ask an account with an email to tick the no-email warning" do
+      expect(build(:user, no_email_warning: nil)).to be_valid
     end
 
     it "can't have both an email and a username in the database" do

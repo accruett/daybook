@@ -21,6 +21,10 @@ Rails.application.routes.draw do
 
   resource :registration, only: %i[ create ]
   get "register", to: "registrations#new", as: :new_registration
+  get "register/no_email", to: "no_email_registrations#new", as: :new_no_email_registration
+  post "register/no_email", to: "no_email_registrations#create", as: :no_email_registration
+  resource :no_email_recovery_codes, only: %i[ show update ], path: "register/no_email/codes",
+    controller: "no_email_registrations/recovery_codes"
 
   resources :confirmations, param: :token, only: %i[ new create show ]
   resources :passwords, param: :token

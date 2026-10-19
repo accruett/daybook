@@ -34,3 +34,4 @@ en:
       user:
         password_challenge: "Current password"
         recovery_codes_password: "Current password"
+        no_email_warning: "This box"

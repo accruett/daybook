@@ -10,7 +10,11 @@ module Accounts
     end
 
     def call
-      @user.update(name: @name)
+      if @user.username?
+        @user.errors.add(:name, "can't be changed on a no-email account")
+      else
+        @user.update(name: @name)
+      end
       @user
     end
   end

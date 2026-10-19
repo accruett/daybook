@@ -38,6 +38,8 @@ FactoryBot.define do
       sequence(:username) { |n| format("calm-otter-%04d", n) }
       name { username }
       email_confirmed_at { nil }
+      no_email_warning { "1" }
+      recovery_codes_saved_at { Time.current }
     end
   end
 end

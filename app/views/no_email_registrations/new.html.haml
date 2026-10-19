@@ -1,0 +1,46 @@
+- content_for :title, "Create a no-email account · Daybook"
+
+%p.auth-step Step 1 of 2
+%h1.auth-title Create a no-email account
+%p.auth-lead No name or email needed. We'll give you a username to sign in with.
+
+= form_with model: @user, url: no_email_registration_path do |form|
+  .mb-3
+    %label.form-label{ for: "username" } Your username
+    .d-flex.gap-2
+      %input.form-control.no-email-username#username{ value: @user.username, readonly: true,
+        autocomplete: "username" }
+      = link_to new_no_email_registration_path, class: "btn btn-soft flex-shrink-0",
+        aria: { label: "Give me another username" } do
+        %i.bi.bi-arrow-repeat
+        Another
+    .form-text Write it down. You'll sign in with it, and it can't be changed.
+  .mb-3
+    = form.label :password, class: "form-label"
+    = form.password_field :password, class: field_class(@user, :password), required: true,
+      autofocus: true, autocomplete: "new-password", placeholder: "8+ characters",
+      minlength: 8, maxlength: 72
+    = field_error(@user, :password)
+  .mb-3
+    = form.label :password_confirmation, "Confirm password", class: "form-label"
+    = form.password_field :password_confirmation, required: true, maxlength: 72,
+      class: field_class(@user, :password_confirmation), autocomplete: "new-password",
+      placeholder: "Repeat it"
+    = field_error(@user, :password_confirmation)
+  .form-check.no-email-warning.mb-4
+    = form.check_box :no_email_warning, required: true, class: class_names("form-check-input",
+      "is-invalid": @user.errors.include?(:no_email_warning))
+    = form.label :no_email_warning, class: "form-check-label" do
+      I understand Daybook can't help if I lose my password and recovery codes, and inactive
+      accounts are deleted after 6 months.
+    = field_error(@user, :no_email_warning)
+  = form.submit "Create account", class: "btn btn-primary w-100"
+  %p.form-text.text-center.mt-3.mb-0
+    By creating an account you confirm you're 18 or over and agree to the
+    = link_to "Terms", terms_path
+    and
+    = succeed "." do
+      = link_to "Privacy policy", privacy_path
+
+%p.auth-switch
+  = link_to "Back", new_registration_path
