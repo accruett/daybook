@@ -28,7 +28,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   section; it is idempotent, matching on `key`, and `position` counts within a section. Add or
   change built-in trackers there. Built-in habits are for a general, screen-heavy audience, not
   one person's routine, and each requires only the value people naturally say (usually
-  duration; Sleep needs bed and wake times) so one sentence to an AI can log it.
+  duration; Sleep needs bed and wake times) so one sentence to an AI can log it. Each built-in
+  also has a `suggestion`, a sentence that gives every required value ("Spent ₹450 on lunch"),
+  offered as a "Try one" chip in Tell Daybook; keep it in step when a tracker's required fields
+  change (user-made trackers have none).
 - Choice options are stored as their display labels (`"Gym"`, `"Mutual fund"`), so like field
   keys **never rename an option** once entries exist.
 - Finance trackers (Income, Expense, Investment) are for managing monthly finances; amounts use
@@ -468,13 +471,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   raised). `Agents::Cleanup` (daily,
   `config/recurring.yml`; `bin/rails agents:cleanup`) clears the text fields after 30 days,
   as the privacy policy promises, and keeps the row for usage and cost.
-- UI: the `shared/agent_button` floating `.agent-fab` (in a fixed `.agent-fab-dock` holding a
-  `.container`, so it lines up with the content's right edge; above `.app-tabbar` on phones;
-  a `bi-stars` + "Tell Daybook" pill from `sm` up, icon-only circle on phones) shows on Habits and Finance once a provider is set and opens `AgentsController#new` in the entry
-  modal. Success answers like entries (`refresh_page` in `ApplicationController`), the toast
-  showing the agent's reply (or "Updated <trackers>." when it gives none) so skipped parts are
-  visible; a failure after something was logged, changed or deleted refreshes with an alert
-  toast; nothing done, the limit or a failure re-render the form with a message (422).
+- UI: `shared/agent_panel` renders the floating `.agent-fab` (in a fixed `.agent-fab-dock`
+  holding a `.container`, so it lines up with the content's right edge; above `.app-tabbar` on
+  phones; a `bi-stars` + "Tell Daybook" pill from `sm` up, icon-only circle on phones) on Habits
+  and Finance once a provider is set, plus the chat panel it opens: `agents/panel`, a Bootstrap
+  offcanvas `#agent-panel` with a static backdrop, inside a fixed `#agent-panel-dock` holding a
+  `.container` (a card on the container's right edge from `sm` up, full screen on phones). The
+  dock is `data-turbo-permanent`, so the panel, its thread and Bootstrap's backdrop (which
+  offcanvas puts in its parent) survive the page refresh; CSS locks body scroll while it's open.
+  `agent_panel_controller.js` shows the user's bubble on submit, scrolls, grows the textarea,
+  sends on Enter from `sm` up and empties the thread on close (no memory yet, said in the
+  panel). `AgentsController#create` answers only with Turbo Streams, no toast: append
+  `agents/reply` (the reply or an error, with chips for entries logged, changed or deleted) to
+  `#agent-messages`, replace `#agent-status` and `#agent-composer` (the form, or the limit once
+  requests are used), and `refresh` when something changed; nothing done is 422 and keeps
+  the typed text.
 - Specs never call a real API: they stub `DaybookAgent.chat` to return a real chat whose `ask`
   is faked (adding messages and running the tool); `spec/support/ruby_llm.rb` sets dummy keys
   so chats can be built.

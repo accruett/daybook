@@ -1,0 +1,15 @@
+.agent-bubble.agent-bubble-reply{ class: ("is-error" if error), role: ("alert" if error),
+  data: { agent_panel_target: "message" } }
+  - if error
+    %i.bi.bi-exclamation-circle.me-1{ "aria-hidden": "true" }
+  = reply
+  - if updated.any? || deleted.any?
+    .agent-chips
+      - updated.each do |entry|
+        %span.agent-chip{ class: "tint-#{entry.tracker.color}" }
+          = tracker_icon(entry.tracker)
+          #{entry.tracker.name} · #{entry_summary(entry, entry.tracker)}
+      - deleted.each do |entry|
+        %span.agent-chip.is-deleted
+          = tracker_icon(entry.tracker)
+          %s #{entry.tracker.name} · #{l(entry.logged_on, format: "%a %-d %b")}

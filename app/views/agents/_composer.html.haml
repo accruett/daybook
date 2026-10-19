@@ -1,0 +1,19 @@
+- provider_name = AgentRequest::PROVIDERS[Current.user.ai_provider][:name]
+
+#agent-composer
+  - if Current.user.agent_requests_left.zero?
+    .agent-limit
+      .fw-semibold You've used today's #{AgentRequest::DAILY_LIMIT} requests.
+      .small.text-body-secondary
+        Tell Daybook is back tomorrow. You can still log from the page.
+  - else
+    = form_with url: agent_path, class: "agent-form" do |form|
+      = form.text_area :text, value: text, rows: 1, maxlength: 500, required: true,
+        class: "form-control agent-input", placeholder: "What did you do?",
+        "aria-label": "What should be logged, changed or deleted?",
+        data: { agent_panel_target: "input",
+          action: "input->agent-panel#resize keydown.enter->agent-panel#submit" }
+      %button.btn.btn-primary.agent-send{ type: "submit", "aria-label": "Send" }
+        %i.bi.bi-arrow-up{ "aria-hidden": "true" }
+    %p.agent-disclosure
+      Your message and your trackers go to #{provider_name}. Check what it does.

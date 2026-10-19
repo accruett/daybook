@@ -1,7 +1,9 @@
 - if Current.user.ai_provider && !Current.user.agent_unlocks_on
   .agent-fab-dock
     .container.d-flex.justify-content-end
-      = link_to new_agent_path, class: "btn btn-primary agent-fab",
-        data: { turbo_frame: "entry_modal" }, "aria-label": "Tell Daybook" do
+      %button.btn.btn-primary.agent-fab{ type: "button", "aria-label": "Tell Daybook",
+        "aria-controls": "agent-panel",
+        data: { bs_toggle: "offcanvas", bs_target: "#agent-panel" } }
         %i.bi.bi-stars{ "aria-hidden": "true" }
         %span.agent-fab-label.d-none.d-sm-inline Tell Daybook
+  = render "agents/panel"

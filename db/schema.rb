@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_19_105225) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_19_135206) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,7 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_19_105225) do
     t.string "source", default: "web", null: false
     t.index ["tracker_subscription_id", "logged_on"], name: "index_entries_on_tracker_subscription_id_and_logged_on"
     t.check_constraint "jsonb_typeof(data) = 'object'::text", name: "entries_data_is_object"
-    t.check_constraint "source::text = ANY (ARRAY['web'::character varying::text, 'mcp'::character varying::text, 'agent'::character varying::text])", name: "entries_source_valid"
+    t.check_constraint "source::text = ANY (ARRAY['web'::character varying, 'mcp'::character varying, 'agent'::character varying]::text[])", name: "entries_source_valid"
   end
 
   create_table "oauth_access_grants", force: :cascade do |t|
@@ -140,6 +140,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_19_105225) do
     t.jsonb "fields", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "suggestion"
     t.index ["user_id", "key"], name: "index_trackers_on_user_id_and_key", unique: true, nulls_not_distinct: true
     t.check_constraint "color::text = ANY (ARRAY['green'::character varying::text, 'blue'::character varying::text, 'violet'::character varying::text, 'orange'::character varying::text, 'red'::character varying::text, 'teal'::character varying::text])", name: "trackers_color_valid"
     t.check_constraint "jsonb_typeof(fields) = 'array'::text", name: "trackers_fields_is_array"

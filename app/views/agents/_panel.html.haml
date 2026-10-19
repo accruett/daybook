@@ -1,0 +1,37 @@
+- suggestions = agent_suggestions(Current.user)
+
+.agent-panel-dock#agent-panel-dock{ data: { turbo_permanent: true } }
+  .container.h-100.position-relative
+    .offcanvas.offcanvas-end.agent-panel#agent-panel{ tabindex: "-1",
+      "aria-labelledby": "agent-panel-title",
+      data: { bs_backdrop: "static", controller: "agent-panel",
+        action: "shown.bs.offcanvas->agent-panel#focus hidden.bs.offcanvas->agent-panel#clear " \
+          "turbo:submit-start->agent-panel#send" } }
+      .agent-panel-head
+        %span.tracker-icon.tint-blue{ "aria-hidden": "true" }
+          %i.bi.bi-stars
+        .flex-grow-1
+          %h2.h5.mb-0#agent-panel-title Tell Daybook
+          = render "agents/status"
+        %button.btn-close{ type: "button", "data-bs-dismiss": "offcanvas", "aria-label": "Close" }
+      .agent-thread{ role: "log", "aria-live": "polite", data: { agent_panel_target: "thread" } }
+        .agent-bubble.agent-bubble-reply
+          Tell me what you did and I'll log it. I can also change or delete an entry.
+        - if suggestions.any?
+          .agent-suggestions
+            .small.fw-semibold.text-body-secondary.mb-2 Try one
+            .d-flex.flex-wrap.gap-2
+              - suggestions.each do |suggestion|
+                %button.btn.btn-sm.btn-soft{ type: "button",
+                  data: { action: "agent-panel#suggest", agent_panel_text_param: suggestion } }
+                  = suggestion
+        .agent-messages#agent-messages{ data: { agent_panel_target: "messages" } }
+        .agent-typing{ "aria-hidden": "true" }
+          %span
+          %span
+          %span
+      .agent-panel-foot
+        %p.agent-note Each message is handled on its own.
+        = render "agents/composer", text: nil
+      %template{ data: { agent_panel_target: "template" } }
+        .agent-bubble.agent-bubble-user{ data: { agent_panel_target: "message" } }

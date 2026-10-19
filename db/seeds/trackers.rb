@@ -6,6 +6,7 @@ habits = [
   {
     key: "deep_work", name: "Deep work", icon: "laptop", color: "green",
     description: "Focused, distraction-free time on your most important work or study.",
+    suggestion: "Did 2 hours of deep work",
     fields: [
       { key: "duration", label: "Duration", type: "duration", required: true },
       { key: "task", label: "What on", type: "text" },
@@ -15,6 +16,7 @@ habits = [
   {
     key: "learning", name: "Learning", icon: "mortarboard", color: "blue",
     description: "Time spent learning a skill or subject.",
+    suggestion: "Learnt Spanish for 30 min",
     fields: [
       { key: "duration", label: "Duration", type: "duration", required: true },
       { key: "topic", label: "Topic", type: "text" },
@@ -25,6 +27,7 @@ habits = [
   {
     key: "reading", name: "Reading", icon: "book", color: "teal",
     description: "Reading books or long-form articles.",
+    suggestion: "Read for 20 minutes",
     fields: [
       { key: "duration", label: "Duration", type: "duration", required: true },
       { key: "title", label: "Title", type: "text" },
@@ -35,6 +38,7 @@ habits = [
   {
     key: "screen_time", name: "Screen time", icon: "phone", color: "red",
     description: "Total phone screen time for the day, from your phone's screen-time report.",
+    suggestion: "4h 30m screen time today",
     fields: [
       { key: "duration", label: "Total", type: "duration", required: true },
       { key: "top_app", label: "Top app", type: "text" }
@@ -43,6 +47,7 @@ habits = [
   {
     key: "offline_time", name: "Offline time", icon: "tree", color: "green",
     description: "Time spent away from screens.",
+    suggestion: "Went for a walk without my phone for an hour",
     fields: [
       { key: "duration", label: "Duration", type: "duration", required: true },
       { key: "activity", label: "Doing", type: "choice",
@@ -52,6 +57,7 @@ habits = [
   {
     key: "mindfulness", name: "Mindfulness", icon: "flower1", color: "violet",
     description: "Meditation, breathing exercises or journaling.",
+    suggestion: "Meditated for 10 minutes",
     fields: [
       { key: "duration", label: "Duration", type: "duration", required: true },
       { key: "practice", label: "Practice", type: "choice",
@@ -62,6 +68,7 @@ habits = [
     key: "sleep", name: "Sleep", icon: "moon-stars", color: "violet",
     description: "Night sleep, logged on the day you wake up. " \
                  "Duration is derived from bed and wake times.",
+    suggestion: "Slept from 11 pm to 6:30 am",
     fields: [
       { key: "slept_at", label: "Went to bed", type: "datetime", required: true },
       { key: "woke_at", label: "Woke up", type: "datetime", required: true },
@@ -71,6 +78,7 @@ habits = [
   {
     key: "workout", name: "Workout", icon: "lightning-charge", color: "orange",
     description: "Any physical exercise session.",
+    suggestion: "45 min at the gym",
     fields: [
       { key: "duration", label: "Duration", type: "duration", required: true },
       { key: "kind", label: "Type", type: "choice",
@@ -84,6 +92,7 @@ finance = [
   {
     key: "income", name: "Income", icon: "wallet2", color: "green",
     description: "What you receive: salary, freelance work, interest, dividends.",
+    suggestion: "Got my ₹50,000 salary",
     fields: [
       { key: "amount", label: "Amount", type: "money", required: true },
       { key: "source", label: "Source", type: "choice", required: true,
@@ -95,6 +104,7 @@ finance = [
   {
     key: "expense", name: "Expense", icon: "receipt", color: "red",
     description: "What you spend. One entry per purchase or bill.",
+    suggestion: "Spent ₹450 on lunch",
     fields: [
       { key: "amount", label: "Amount", type: "money", required: true },
       { key: "category", label: "Category", type: "choice", required: true,
@@ -110,6 +120,7 @@ finance = [
   {
     key: "investment", name: "Investment", icon: "graph-up-arrow", color: "teal",
     description: "What you put into investments or savings.",
+    suggestion: "Put ₹5,000 in a mutual fund",
     fields: [
       { key: "amount", label: "Amount", type: "money", required: true },
       { key: "instrument", label: "Into", type: "choice", required: true,

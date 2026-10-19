@@ -39,7 +39,7 @@ Rails.application.routes.draw do
     resource :recovery_codes, only: :create, module: :accounts
   end
   resource :ai_setting, only: %i[ show update ], path: "settings/ai"
-  resource :agent, only: %i[ new create ]
+  resource :agent, only: :create
   resources :trackers, only: :index do
     resource :subscription, only: %i[ create destroy ], module: :trackers
   end

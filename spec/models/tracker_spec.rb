@@ -14,6 +14,7 @@ require "rails_helper"
 #  name        :string           not null
 #  position    :integer          default(0), not null
 #  section     :string           default("habit"), not null
+#  suggestion  :string
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
 #  user_id     :bigint

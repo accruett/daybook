@@ -23,34 +23,6 @@ RSpec.describe "Agents", type: :request do
     end
   end
 
-  describe "GET /agent/new" do
-    it "renders the form in the modal frame" do
-      get new_agent_path
-
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include('turbo-frame id="entry_modal"', "Tell Daybook",
-        "Claude · 2 requests left today")
-      assert_select "textarea[name=text]:not([disabled])"
-    end
-
-    it "disables the form once today's requests are used" do
-      create_list(:agent_request, 2, user:)
-
-      get new_agent_path
-
-      expect(response.body).to include("Claude · 0 requests left today")
-      assert_select "textarea[name=text][disabled]"
-    end
-
-    it "is not found while Tell Daybook is off" do
-      user.update!(ai_provider: nil)
-
-      get new_agent_path
-
-      expect(response).to have_http_status(:not_found)
-    end
-  end
-
   describe "POST /agent" do
     it "logs what the AI made of the text and refreshes the page" do
       reply_with("Logged 1h 30m of Coding; skipped the ₹300 expense.")
@@ -59,8 +31,11 @@ RSpec.describe "Agents", type: :request do
         .to change(user.entries, :count).by(1)
 
       expect(response.media_type).to eq("text/vnd.turbo-stream.html")
-      expect(response.body).to include("Logged 1h 30m of Coding; skipped the ₹300 expense.",
-        'action="refresh"')
+      expect(response.body).to include('action="append" target="agent-messages"',
+        "Logged 1h 30m of Coding; skipped the ₹300 expense.", "Coding · 1h 30m",
+        "Claude · 1 request left today", 'action="refresh"')
+      expect(response.body).not_to include("toast")
+      assert_select "textarea[name=text]", text: ""
       expect(chat).to have_received(:ask).with("coded 90 min")
     end
 
@@ -95,7 +70,8 @@ RSpec.describe "Agents", type: :request do
 
       post agent_path, params: { text: "delete today's coding" }, headers: turbo_stream
 
-      expect(response.body).to include("Updated Coding.", 'action="refresh"')
+      expect(response.body).to include("Updated Coding.", "agent-chip is-deleted",
+        'action="refresh"')
       expect(Entry.exists?(entry.id)).to be(false)
     end
 
@@ -114,7 +90,9 @@ RSpec.describe "Agents", type: :request do
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("I couldn&#39;t match that to a tracker.",
-        "watered the plants", "Claude · 1 request left today")
+        "Claude · 1 request left today")
+      expect(response.body).not_to include('action="refresh"')
+      assert_select "textarea[name=text]", text: "watered the plants"
     end
 
     it "says so once today's requests are used" do
@@ -125,6 +103,17 @@ RSpec.describe "Agents", type: :request do
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("You&#39;ve used today&#39;s 2 requests.")
       expect(DaybookAgent).not_to have_received(:chat)
+    end
+
+    it "swaps the form for the limit once the last request is used" do
+      create(:agent_request, user:)
+      reply_with("Logged Coding.")
+
+      post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
+
+      expect(response.body).to include("Claude · 0 requests left today",
+        "Tell Daybook is back tomorrow.")
+      assert_select "textarea[name=text]", count: 0
     end
 
     context "for a new no-email account" do
@@ -167,8 +156,9 @@ RSpec.describe "Agents", type: :request do
 
       post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
 
+      expect(response).to have_http_status(:ok)
       expect(response.body).to include("Updated Coding, then Tell Daybook stopped.",
-        "text-bg-danger", 'action="refresh"')
+        "is-error", 'action="refresh"')
     end
 
     it "doesn't ask the AI about a blank message" do
