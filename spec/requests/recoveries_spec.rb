@@ -31,6 +31,12 @@ RSpec.describe "Recoveries", type: :request do
       expect(user.reload.authenticate("new-password")).to be_truthy
     end
 
+    it "finds the username typed with spaces instead of hyphens" do
+      recover(username: user.username.tr("-", " "))
+
+      expect(user.reload.authenticate("new-password")).to be_truthy
+    end
+
     it "re-renders the form with the error for a wrong code" do
       recover(code: "zzzz-zzzz")
 
@@ -56,12 +62,13 @@ RSpec.describe "Recoveries", type: :request do
         end
       end
 
-      it "refuses the 6th attempt at one username, even from different addresses" do
+      it "refuses the 6th attempt at one username, however it's typed or wherever from" do
         5.times do |n|
           recover(code: "zzzz-zzzz", headers: { "REMOTE_ADDR" => "203.0.113.#{n}" })
         end
 
-        recover(username: user.username.upcase, headers: { "REMOTE_ADDR" => "203.0.113.99" })
+        recover(username: user.username.upcase.tr("-", " "),
+          headers: { "REMOTE_ADDR" => "203.0.113.99" })
 
         expect(response).to redirect_to(new_recovery_path)
         expect(flash[:alert]).to eq("Try again later.")

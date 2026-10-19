@@ -95,6 +95,15 @@ RSpec.describe "Sessions", type: :request do
       expect(no_email.sessions.count).to eq(1)
     end
 
+    it "signs in by username typed with spaces or underscores instead of hyphens" do
+      no_email = create(:user, :no_email, username: "calm-otter-4821")
+
+      post session_path, params: { login: "calm otter_4821", password: "password" }
+
+      expect(response).to redirect_to(root_url)
+      expect(no_email.sessions.count).to eq(1)
+    end
+
     it "re-renders the form when the password is wrong" do
       sign_in(user, password: "wrong-password")
 
@@ -156,6 +165,19 @@ RSpec.describe "Sessions", type: :request do
         expect(response).to redirect_to(new_session_path)
         expect(flash[:alert]).to eq("Try again later.")
         expect(cookies[:session_id]).to be_blank
+      end
+
+      it "counts a username however it's typed as one login" do
+        create(:user, :no_email, username: "calm-otter-4821")
+        10.times do |n|
+          post session_path, params: { login: "calm otter #{'_' * n}4821", password: "wrong" }
+        end
+
+        post session_path, params: { login: "calm-otter-4821", password: "password" },
+          headers: { "REMOTE_ADDR" => "203.0.113.99" }
+
+        expect(response).to redirect_to(new_session_path)
+        expect(flash[:alert]).to eq("Try again later.")
       end
 
       it "counts each login separately" do

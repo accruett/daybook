@@ -50,7 +50,7 @@ class User < ApplicationRecord
   scope :no_email, -> { where(email_address: nil) }
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
-  normalizes :username, with: ->(u) { u.strip.downcase }
+  normalizes :username, with: ->(u) { u.strip.downcase.gsub(/[\s_.]+/, "-") }
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :email_address, presence: true, uniqueness: true,

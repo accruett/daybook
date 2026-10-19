@@ -4,7 +4,7 @@ class RecoveriesController < ApplicationController
   rate_limit to: 10, within: 3.minutes, only: :create,
     with: -> { redirect_to new_recovery_path, alert: "Try again later." }
   rate_limit to: 5, within: 1.hour, only: :create, name: "per_username",
-    by: -> { params[:username].to_s.strip.downcase },
+    by: -> { User.normalize_value_for(:username, params[:username].to_s) },
     with: -> { redirect_to new_recovery_path, alert: "Try again later." }
 
   def new

@@ -67,7 +67,7 @@ RSpec.describe User, type: :model do
       it { is_expected.to be_valid }
       it { is_expected.to validate_uniqueness_of(:username).ignoring_case_sensitivity }
       it { is_expected.to allow_value("calm-otter-4821").for(:username) }
-      it { is_expected.not_to allow_values("calm-otter", "calm_otter_4821").for(:username) }
+      it { is_expected.not_to allow_values("calm-otter", "calm-otter-48a1").for(:username) }
     end
 
     it "can't have both an email and a username in the database" do
@@ -203,6 +203,13 @@ RSpec.describe User, type: :model do
       user.username = " Calm-Otter-4821 "
 
       expect(user.username).to eq("calm-otter-4821")
+    end
+
+    it "turns spaces, underscores and dots in the username into hyphens" do
+      user.username = "calm  otter_4821"
+
+      expect(user.username).to eq("calm-otter-4821")
+      expect(User.normalize_value_for(:username, "Calm.Otter 4821")).to eq("calm-otter-4821")
     end
   end
 end
