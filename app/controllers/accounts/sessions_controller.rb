@@ -5,7 +5,7 @@ module Accounts
       other_session.destroy
 
       redirect_to account_path, status: :see_other,
-        notice: "Signed out of #{helpers.device_name(other_session)}."
+        notice: "Signed out of #{other_session.device_name}."
     end
   end
 end

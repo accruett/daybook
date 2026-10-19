@@ -31,6 +31,15 @@ RSpec.describe "Accounts", type: :request do
         text: "Connected apps"
     end
 
+    it "links to the data download" do
+      sign_in(user)
+
+      get account_path
+
+      assert_select "a[href=?][data-turbo=false]", account_export_path(format: :json),
+        text: "Download"
+    end
+
     it "is linked once from the account menu as Settings" do
       sign_in(user)
 

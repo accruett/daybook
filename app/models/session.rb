@@ -26,4 +26,14 @@ class Session < ApplicationRecord
   def mark_used
     touch if updated_at.before?(1.day.ago)
   end
+
+  def device_name
+    parsed = UserAgent.parse(user_agent.to_s)
+
+    if parsed.platform
+      "#{parsed.browser} on #{parsed.platform}"
+    else
+      "Unknown browser"
+    end
+  end
 end

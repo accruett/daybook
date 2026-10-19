@@ -1,6 +1,7 @@
 - content_for :title, "Account settings · Daybook"
 
-= render "settings/header", tab: :account, subtitle: "Your name, email, password and devices."
+= render "settings/header", tab: :account,
+  subtitle: "Your name, email, password, devices and data."
 
 .row.g-3
   .col-lg-6
@@ -58,6 +59,8 @@
           = render "accounts/device", device: Current.session, current: true
           - other_sessions.each do |device|
             = render "accounts/device", device:, current: false
+  .col-12
+    = render "accounts/export"
   .col-12
     .card.db-card
       .card-body.d-flex.flex-wrap.align-items-center.justify-content-between.gap-3

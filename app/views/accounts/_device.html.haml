@@ -3,7 +3,7 @@
     %i.bi.bi-laptop
   .flex-grow-1.min-w-0
     .fw-bold
-      = device_name(device)
+      = device.device_name
       - if current
         %span.badge.rounded-pill.text-bg-primary.ms-1 This device
     .small.text-body-secondary
@@ -11,4 +11,4 @@
   - unless current
     = button_to "Sign out", account_session_path(device), method: :delete,
       class: "btn btn-outline-danger btn-sm",
-      form: { data: { turbo_confirm: "Sign out of #{device_name(device)}?" } }
+      form: { data: { turbo_confirm: "Sign out of #{device.device_name}?" } }

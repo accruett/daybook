@@ -354,6 +354,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   and `Accounts::OtherSessionsController#destroy` scope through
   `Current.user.sessions.where.not(id: Current.session.id)`, so the current session and other
   users' sessions answer 404.
+- Download your data: `Accounts::ExportsController#show` (`/account/export.json`, 5 an hour per
+  user) sends `Accounts::Export.call(user)` as a JSON attachment: a plain Hash of `account`,
+  `trackers` (every subscription, switched-off included; `fields` for user-made ones), `entries`,
+  `devices`, `connected_apps` and `tell_daybook_requests`. When we start storing something new
+  about a user, add it to the export (the privacy policy points users to it).
+- A session's name for display is `Session#device_name`.
 - Email can't be changed at all yet, by the user or through support; the page shows it as
   plain text (no input) and doesn't offer a way to change it.
 - Delete account: `AccountsController#destroy` → `Accounts::Destroy`, confirmed by the current
