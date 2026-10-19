@@ -11,10 +11,7 @@ module Accounts
 
     def call
       if @user.authenticate(@password)
-        User.transaction do
-          @user.agent_requests.update_all(message: nil, reply: nil, transcript: nil, error: nil)
-          @user.destroy!
-        end
+        @user.destroy!
         if @user.email_address.present?
           UsersMailer.account_deleted(@user.name, @user.email_address).deliver_later
         end

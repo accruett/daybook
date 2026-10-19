@@ -5,17 +5,18 @@ require 'rails_helper'
 # Table name: users
 # Database name: primary
 #
-#  id                 :bigint           not null, primary key
-#  ai_provider        :string
-#  email_address      :string
-#  email_confirmed_at :datetime
-#  is_admin           :boolean          default(FALSE)
-#  last_active_at     :datetime
-#  name               :string           not null
-#  password_digest    :string           not null
-#  username           :string
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
+#  id                      :bigint           not null, primary key
+#  ai_provider             :string
+#  email_address           :string
+#  email_confirmed_at      :datetime
+#  is_admin                :boolean          default(FALSE)
+#  last_active_at          :datetime
+#  name                    :string           not null
+#  password_digest         :string           not null
+#  recovery_codes_saved_at :datetime
+#  username                :string
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
 #
 # Indexes
 #
@@ -31,7 +32,22 @@ RSpec.describe User, type: :model do
   describe "associations" do
     it { is_expected.to have_many(:access_grants).dependent(:delete_all) }
     it { is_expected.to have_many(:access_tokens).dependent(:delete_all) }
-    it { is_expected.to have_many(:agent_requests).dependent(:nullify) }
+    it { is_expected.to have_many(:agent_requests) }
+  end
+
+  describe "destroying" do
+    it "keeps the user's Tell Daybook usage without who sent it or what they wrote" do
+      user = create(:user)
+      create(:agent_request, user:, model: "claude-haiku-4-5", message: "slept 7h",
+        reply: "Logged Sleep.", transcript: [ { role: "user" } ], error: "timeout",
+        input_tokens: 900, output_tokens: 40, cost: 0.0003)
+
+      user.destroy!
+
+      expect(AgentRequest.sole).to have_attributes(user_id: nil, message: nil, reply: nil,
+        transcript: nil, error: nil, input_tokens: 900, output_tokens: 40,
+        cost: BigDecimal("0.0003"))
+    end
   end
 
   describe "validations" do

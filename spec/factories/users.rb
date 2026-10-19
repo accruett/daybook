@@ -3,17 +3,18 @@
 # Table name: users
 # Database name: primary
 #
-#  id                 :bigint           not null, primary key
-#  ai_provider        :string
-#  email_address      :string
-#  email_confirmed_at :datetime
-#  is_admin           :boolean          default(FALSE)
-#  last_active_at     :datetime
-#  name               :string           not null
-#  password_digest    :string           not null
-#  username           :string
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
+#  id                      :bigint           not null, primary key
+#  ai_provider             :string
+#  email_address           :string
+#  email_confirmed_at      :datetime
+#  is_admin                :boolean          default(FALSE)
+#  last_active_at          :datetime
+#  name                    :string           not null
+#  password_digest         :string           not null
+#  recovery_codes_saved_at :datetime
+#  username                :string
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
 #
 # Indexes
 #

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_19_101551) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_19_105225) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -157,6 +157,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_19_101551) do
     t.string "ai_provider"
     t.datetime "last_active_at"
     t.string "username"
+    t.datetime "recovery_codes_saved_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["last_active_at"], name: "index_users_on_last_active_at"
     t.index ["username"], name: "index_users_on_username", unique: true

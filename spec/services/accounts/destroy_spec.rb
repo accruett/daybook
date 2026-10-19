@@ -96,7 +96,10 @@ RSpec.describe Accounts::Destroy, type: :service do
   end
 
   it "keeps the Tell Daybook messages when deleting the user fails" do
-    allow(user).to receive(:destroy!).and_raise(ActiveRecord::RecordNotDestroyed)
+    allow(user).to receive(:anonymise_agent_requests).and_wrap_original do |original|
+      original.call
+      raise ActiveRecord::RecordNotDestroyed
+    end
 
     expect { destroy_account }.to raise_error(ActiveRecord::RecordNotDestroyed)
     expect(user.agent_requests.first.message).to eq("slept 7h")

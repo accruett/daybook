@@ -3,17 +3,18 @@
 # Table name: users
 # Database name: primary
 #
-#  id                 :bigint           not null, primary key
-#  ai_provider        :string
-#  email_address      :string
-#  email_confirmed_at :datetime
-#  is_admin           :boolean          default(FALSE)
-#  last_active_at     :datetime
-#  name               :string           not null
-#  password_digest    :string           not null
-#  username           :string
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
+#  id                      :bigint           not null, primary key
+#  ai_provider             :string
+#  email_address           :string
+#  email_confirmed_at      :datetime
+#  is_admin                :boolean          default(FALSE)
+#  last_active_at          :datetime
+#  name                    :string           not null
+#  password_digest         :string           not null
+#  recovery_codes_saved_at :datetime
+#  username                :string
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
 #
 # Indexes
 #
@@ -34,8 +35,10 @@ class User < ApplicationRecord
   has_many :entries, through: :tracker_subscriptions
   # Trackers this user made; built-in ones have no owner.
   has_many :trackers, dependent: :destroy
-  has_many :agent_requests, dependent: :nullify
+  has_many :agent_requests
   has_many :recovery_codes, dependent: :delete_all
+
+  before_destroy :anonymise_agent_requests
 
   # Embeds the email and confirmation state, so a link stops working once it's been used
   # or the address changes.
@@ -91,6 +94,10 @@ class User < ApplicationRecord
   end
 
   private
+
+  def anonymise_agent_requests
+    agent_requests.update_all(user_id: nil, message: nil, reply: nil, transcript: nil, error: nil)
+  end
 
   def validate_only_one_admin
     return unless is_admin? && will_save_change_to_is_admin?
