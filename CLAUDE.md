@@ -30,8 +30,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   one person's routine, and each requires only the value people naturally say (usually
   duration; Sleep needs bed and wake times) so one sentence to an AI can log it. Each built-in
   also has a `suggestion`, a sentence that gives every required value ("Spent ₹450 on lunch"),
-  offered as a "Try one" chip in Tell Daybook; keep it in step when a tracker's required fields
-  change (user-made trackers have none).
+  keep it in step when a tracker's required fields change (user-made trackers have none). It
+  shows only while `user.agent_on?`: as "Try one" chips in the Tell Daybook panel, as an
+  `agents/try` button (opens the panel pre-filled, through the offcanvas `relatedTarget`) in
+  the empty Entries card and an empty Finance tab, and as a "Say …" line on Edit habits cards.
+  Settings → AI lists them even while it's off, since that's where people opt in. Not on the
+  week grid: that's for logging by hand.
 - Choice options are stored as their display labels (`"Gym"`, `"Mutual fund"`), so like field
   keys **never rename an option** once entries exist.
 - Finance trackers (Income, Expense, Investment) are for managing monthly finances; amounts use

@@ -52,7 +52,7 @@
           %span.d-sm-none= "entry".pluralize(count)
 
 = render "finance/entries", title: "#{FinanceHelper::TABS[@tab]} · #{month_name}",
-  entries: @month[@tab.to_sym][:entries]
+  entries: @month[@tab.to_sym][:entries], tracker: @tracker
 
 = render "shared/agent_panel"
 = render "shared/entry_modal"

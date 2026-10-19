@@ -2,7 +2,10 @@
   .card-header
     %h2.card-title= title
   - if entries.empty?
-    .card-body.small.text-body-secondary Nothing logged yet.
+    .card-body.small.text-body-secondary
+      Nothing logged yet.
+      - if Current.user.agent_on? && tracker.suggestion
+        .mt-2= render "agents/try", suggestion: tracker.suggestion
   - else
     %ul.list-unstyled.mb-0
       - entries.each do |entry|

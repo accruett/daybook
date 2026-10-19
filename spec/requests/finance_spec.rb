@@ -39,6 +39,16 @@ RSpec.describe "Finance", type: :request do
       expect(response.body).to include(
         "October 2026", "Income · October 2026", "Nothing logged yet"
       )
+      assert_select "[data-agent-text]", count: 0
+    end
+
+    it "offers the tab's suggestion to Tell Daybook when the tab is empty" do
+      user.update!(ai_provider: "anthropic")
+      trackers.second.update!(suggestion: "Spent ₹450 on lunch")
+
+      get finance_path(tab: "expense")
+
+      assert_select "button[data-agent-text=?]", "Spent ₹450 on lunch"
     end
 
     it "shows the month's entries and totals" do

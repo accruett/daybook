@@ -11,6 +11,12 @@
         %p.small.text-body-secondary.mb-3
           Type what you did, spent or earned, or what to fix or remove, and AI does it for you.
           Up to #{AgentRequest::DAILY_LIMIT} requests a day.
+        - suggestions = agent_suggestions(@user)
+        - if suggestions.any?
+          %p.small.fw-semibold.mb-1 You can say things like
+          %ul.small.text-body-secondary.mb-3
+            - suggestions.each do |suggestion|
+              %li “#{suggestion}”
         - if @user.agent_unlocks_on
           .alert.alert-primary.small
             Tell Daybook unlocks on #{@user.agent_unlocks_on.strftime("%A %-d %b")}.

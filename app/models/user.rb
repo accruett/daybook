@@ -87,6 +87,10 @@ class User < ApplicationRecord
     unlocks_on if username.present? && unlocks_on.after?(Date.current)
   end
 
+  def agent_on?
+    ai_provider.present? && agent_unlocks_on.nil?
+  end
+
   def connected_at(application)
     access_tokens.where(application:, revoked_at: nil).maximum(:connected_at)
   end

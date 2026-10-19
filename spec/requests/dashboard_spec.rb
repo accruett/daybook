@@ -194,6 +194,17 @@ RSpec.describe "Dashboard", type: :request do
       get root_path
 
       assert_select ".card", text: /Nothing logged this week./
+      assert_select "[data-agent-text]", count: 0
+    end
+
+    it "offers a tracker's suggestion to Tell Daybook when nothing was logged" do
+      user.update!(ai_provider: "anthropic")
+      user.tracker_subscriptions.first.tracker.update!(suggestion: "Slept from 11 pm to 7 am")
+
+      get root_path
+
+      assert_select "button[data-bs-target='#agent-panel'][data-agent-text=?]",
+        "Slept from 11 pm to 7 am", text: /Try “Slept from 11 pm to 7 am”/
     end
 
     it "falls back to this week for an invalid week" do

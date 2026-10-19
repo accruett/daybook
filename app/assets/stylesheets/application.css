@@ -903,7 +903,7 @@ body:has(.agent-panel.show) {
 
 .offcanvas.agent-panel {
   --bs-offcanvas-bg: var(--db-paper);
-  --bs-offcanvas-width: 26.25rem;
+  --bs-offcanvas-width: 40rem;
   position: absolute;
   top: 1rem;
   right: calc(var(--bs-gutter-x) * 0.5);

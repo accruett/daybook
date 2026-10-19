@@ -36,4 +36,16 @@ RSpec.describe "Trackers", type: :request do
     expect(response.body).to include("Sleep")
     expect(response.body).not_to include("Expense")
   end
+
+  it "shows what to say to Tell Daybook only once it's on" do
+    create(:tracker, name: "Sleep", suggestion: "Slept from 11 pm to 7 am")
+    sign_in(user)
+
+    get trackers_path
+    expect(response.body).not_to include("Slept from 11 pm to 7 am")
+
+    user.update!(ai_provider: "anthropic")
+    get trackers_path
+    assert_select ".tracker-card", text: /Say “Slept from 11 pm to 7 am”/
+  end
 end

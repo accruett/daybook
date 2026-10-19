@@ -3,8 +3,16 @@ import { Controller } from "@hotwired/stimulus";
 export default class extends Controller {
   static targets = ["thread", "messages", "message", "template", "input"];
 
+  prefill(event) {
+    const text = event.relatedTarget?.dataset.agentText;
+    if (text && this.hasInputTarget) {
+      this.inputTarget.value = text;
+    }
+  }
+
   focus() {
     if (this.hasInputTarget) {
+      this.resize();
       this.inputTarget.focus();
     }
   }

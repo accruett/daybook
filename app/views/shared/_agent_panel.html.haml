@@ -1,4 +1,4 @@
-- if Current.user.ai_provider && !Current.user.agent_unlocks_on
+- if Current.user.agent_on?
   .agent-fab-dock
     .container.d-flex.justify-content-end
       %button.btn.btn-primary.agent-fab{ type: "button", "aria-label": "Tell Daybook",

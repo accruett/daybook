@@ -71,6 +71,14 @@ RSpec.describe "AI settings", type: :request do
     end
   end
 
+  it "gives examples from the switched-on trackers, even while Tell Daybook is off" do
+    create(:tracker_subscription, user:, tracker: create(:tracker, suggestion: "Read for 20 min"))
+
+    get ai_setting_path
+
+    assert_select "li", text: "“Read for 20 min”"
+  end
+
   describe "Tell Daybook button" do
     before { create(:tracker_subscription, user:) }
 

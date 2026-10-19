@@ -2,7 +2,11 @@
   .card-header
     %h2.card-title Entries
   - if week[:entries].empty?
-    .card-body.small.text-body-secondary Nothing logged this week.
+    - suggestion = agent_suggestions(Current.user).first if Current.user.agent_on?
+    .card-body.small.text-body-secondary
+      Nothing logged this week.
+      - if suggestion
+        .mt-2= render "agents/try", suggestion:
   - else
     - week[:entries].each do |date, entries|
       %section.entry-day

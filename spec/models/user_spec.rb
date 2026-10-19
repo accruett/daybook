@@ -189,6 +189,16 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#agent_on?" do
+    it "is true once an AI is chosen and no no-email wait is left" do
+      expect(create(:user)).not_to be_agent_on
+      expect(create(:user, ai_provider: "anthropic")).to be_agent_on
+      expect(create(:user, :no_email, ai_provider: "anthropic")).not_to be_agent_on
+      expect(create(:user, :no_email, ai_provider: "anthropic", created_at: 8.days.ago))
+        .to be_agent_on
+    end
+  end
+
   describe "#finance_on?" do
     let(:user) { create(:user) }
 
