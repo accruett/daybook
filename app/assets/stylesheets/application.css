@@ -904,9 +904,9 @@ body:has(.agent-panel.show) {
 .offcanvas.agent-panel {
   --bs-offcanvas-bg: var(--db-paper);
   --bs-offcanvas-width: 40rem;
-  position: absolute;
+  position: fixed;
   top: 1rem;
-  right: calc(var(--bs-gutter-x) * 0.5);
+  right: auto;
   bottom: 1rem;
   border: 0;
   border-radius: var(--db-radius-card);

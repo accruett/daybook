@@ -483,6 +483,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `.container` (a card on the container's right edge from `sm` up, full screen on phones). The
   dock is `data-turbo-permanent`, so the panel, its thread and Bootstrap's backdrop (which
   offcanvas puts in its parent) survive the page refresh; CSS locks body scroll while it's open.
+  The panel must stay `position: fixed` (right-aligned by the container's `justify-content-end`,
+  `right: auto`): Bootstrap hides any non-fixed open offcanvas on window resize, which includes
+  the phone keyboard opening.
   `agent_panel_controller.js` shows the user's bubble on submit, scrolls, grows the textarea,
   sends on Enter from `sm` up and empties the thread on close (no memory yet, said in the
   panel). `AgentsController#create` answers only with Turbo Streams, no toast: append

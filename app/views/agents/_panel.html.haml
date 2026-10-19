@@ -1,7 +1,7 @@
 - suggestions = agent_suggestions(Current.user)
 
 .agent-panel-dock#agent-panel-dock{ data: { turbo_permanent: true } }
-  .container.h-100.position-relative
+  .container.h-100.d-flex.justify-content-end
     .offcanvas.offcanvas-end.agent-panel#agent-panel{ tabindex: "-1",
       "aria-labelledby": "agent-panel-title",
       data: { bs_backdrop: "static", controller: "agent-panel",
