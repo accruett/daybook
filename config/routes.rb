@@ -29,6 +29,7 @@ Rails.application.routes.draw do
     resources :sessions, only: :destroy, module: :accounts
     resource :other_sessions, only: :destroy, module: :accounts
     resource :export, only: :show, module: :accounts
+    resource :recovery_codes, only: :create, module: :accounts
   end
   resource :ai_setting, only: %i[ show update ], path: "settings/ai"
   resource :agent, only: %i[ new create ]

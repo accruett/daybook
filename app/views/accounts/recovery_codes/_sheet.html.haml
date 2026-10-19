@@ -1,0 +1,15 @@
+- text = recovery_codes_text(username, codes)
+
+.card.db-card
+  .card-body
+    .form-label Username
+    .fw-semibold.mb-3= username
+    .form-label Recovery codes
+    %ol.row.row-cols-2.g-2.list-unstyled.mb-4
+      - codes.each do |code|
+        %li.col
+          %code.fs-6= code
+    .d-flex.flex-wrap.gap-2{ data: { controller: "clipboard", clipboard_text_value: text } }
+      = link_to "Download", "data:text/plain;charset=utf-8,#{ERB::Util.url_encode(text)}",
+        download: "daybook-recovery-codes.txt", class: "btn btn-primary"
+      %button.btn.btn-soft{ type: "button", data: { action: "clipboard#copy" } } Copy

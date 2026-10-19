@@ -72,6 +72,13 @@ RSpec.describe Accounts::Export, type: :service do
       "message" => "slept 7h", "reply" => "Logged Sleep."))
   end
 
+  it "includes recovery codes as dates only" do
+    create(:recovery_code, user:, used_at: Time.zone.local(2026, 10, 12, 9))
+
+    expect(export[:recovery_codes].sole.keys).to eq(%w[ created_at used_at ])
+    expect(export[:recovery_codes].sole["used_at"]).to eq(Time.zone.local(2026, 10, 12, 9))
+  end
+
   it "leaves out disconnected apps" do
     user.access_tokens.update_all(revoked_at: Time.current)
 

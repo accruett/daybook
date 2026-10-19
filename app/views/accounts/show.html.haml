@@ -35,6 +35,9 @@
               placeholder: "Repeat it"
             = field_error(@user, :password_confirmation)
           = form.submit "Change password", class: "btn btn-primary"
+  - if @user.username
+    .col-12
+      = render "accounts/recovery_codes", user: @user
   .col-12
     .card.db-card
       .card-body

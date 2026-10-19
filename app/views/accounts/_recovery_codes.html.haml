@@ -1,0 +1,35 @@
+- codes_left = user.recovery_codes.unused.count
+
+.card.db-card
+  .card-body
+    .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3
+      %div
+        %h2.h5.fw-bold.mb-1 Recovery codes
+        %p.small.text-body-secondary.mb-0
+          #{codes_left} of #{RecoveryCode::COUNT} left. Each one resets your password once if
+          you forget it.
+      %button.btn.btn-outline-secondary{ type: "button", data: { bs_toggle: "modal",
+        bs_target: "#recovery-codes-modal" } } Make new codes
+    - if codes_left <= 2
+      .alert.alert-warning.small.mt-3.mb-0{ role: "status" }
+        Make new ones so you don't get locked out.
+
+.modal.fade#recovery-codes-modal{ tabindex: "-1", "aria-labelledby": "recovery-codes-title",
+  "aria-hidden": "true",
+  data: { controller: "modal", modal_open_value: user.errors.include?(:recovery_codes_password) } }
+  .modal-dialog.modal-dialog-centered
+    .modal-content
+      = form_with url: account_recovery_codes_path, data: { turbo: false } do |form|
+        .modal-header
+          %h2.modal-title.h5#recovery-codes-title Make new codes
+          %button.btn-close{ type: "button", "data-bs-dismiss": "modal", "aria-label": "Close" }
+        .modal-body
+          %p.small.text-body-secondary
+            You'll get #{RecoveryCode::COUNT} new codes. Your old codes stop working.
+          = form.label :recovery_codes_password, "Current password", class: "form-label"
+          = form.password_field :recovery_codes_password, required: true, maxlength: 72,
+            class: field_class(user, :recovery_codes_password), autocomplete: "current-password"
+          = field_error(user, :recovery_codes_password)
+        .modal-footer
+          %button.btn.btn-outline-secondary{ type: "button", "data-bs-dismiss": "modal" } Cancel
+          = form.submit "Make new codes", class: "btn btn-primary"

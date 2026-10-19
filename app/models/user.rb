@@ -35,6 +35,7 @@ class User < ApplicationRecord
   # Trackers this user made; built-in ones have no owner.
   has_many :trackers, dependent: :destroy
   has_many :agent_requests, dependent: :nullify
+  has_many :recovery_codes, dependent: :delete_all
 
   # Embeds the email and confirmation state, so a link stops working once it's been used
   # or the address changes.
@@ -43,6 +44,7 @@ class User < ApplicationRecord
   end
 
   scope :with_email, -> { where.not(email_address: nil) }
+  scope :no_email, -> { where(email_address: nil) }
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :username, with: ->(u) { u.strip.downcase }

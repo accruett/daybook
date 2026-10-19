@@ -21,7 +21,9 @@ module Accounts
         connected_apps: Doorkeeper::Application.authorized_for(@user).order(:name)
           .map { |application| connected_app(application) },
         tell_daybook_requests: @user.agent_requests.order(:created_at)
-          .map { |request| request.slice(:created_at, :provider, :message, :reply) }
+          .map { |request| request.slice(:created_at, :provider, :message, :reply) },
+        recovery_codes: @user.recovery_codes.order(:id)
+          .map { |code| code.slice(:created_at, :used_at) }
       }
     end
 
