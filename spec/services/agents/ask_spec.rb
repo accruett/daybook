@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Agents::Ask, type: :service do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:user) { create(:user, ai_provider: "gemini") }
   let(:tracker) { create(:tracker, name: "Coding") }
   let(:chat) { DaybookAgent.chat(user:, provider: :gemini, model: "gemini-3.5-flash-lite") }
@@ -150,5 +152,18 @@ RSpec.describe Agents::Ask, type: :service do
       failed: false)
     expect(DaybookAgent).not_to have_received(:chat)
     expect(user.agent_requests.count).to eq(2)
+  end
+
+  it "refuses without asking the AI until a no-email account's wait is over" do
+    travel_to Time.zone.local(2026, 10, 19, 10, 0) do
+      no_email_user = create(:user, :no_email, ai_provider: "gemini")
+
+      result = described_class.call(user: no_email_user, text: "coded for 90 minutes")
+
+      expect(result).to eq(entries: [], changed: [], deleted: [],
+        reply: "Tell Daybook unlocks on Monday 26 Oct.", failed: false)
+      expect(DaybookAgent).not_to have_received(:chat)
+      expect(no_email_user.agent_requests).to be_empty
+    end
   end
 end

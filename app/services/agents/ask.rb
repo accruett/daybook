@@ -15,6 +15,11 @@ module Agents
           failed: false }
       end
 
+      if @user.agent_unlocks_on
+        return { entries: [], changed: [], deleted: [], reply: "Tell Daybook unlocks on " \
+          "#{@user.agent_unlocks_on.strftime("%A %-d %b")}.", failed: false }
+      end
+
       model = AgentRequest::PROVIDERS[@user.ai_provider][:model]
       request = @user.with_lock do
         if @user.agent_requests_left.positive?

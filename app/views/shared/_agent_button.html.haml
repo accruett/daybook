@@ -1,4 +1,4 @@
-- if Current.user.ai_provider
+- if Current.user.ai_provider && !Current.user.agent_unlocks_on
   .agent-fab-dock
     .container.d-flex.justify-content-end
       = link_to new_agent_path, class: "btn btn-primary agent-fab",

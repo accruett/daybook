@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Agents", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:user) { create(:user, ai_provider: "anthropic") }
   let(:tracker) { create(:tracker, name: "Coding") }
   let(:chat) { DaybookAgent.chat(user:, provider: :anthropic, model: "claude-haiku-4-5") }
@@ -123,6 +125,20 @@ RSpec.describe "Agents", type: :request do
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("You&#39;ve used today&#39;s 2 requests.")
       expect(DaybookAgent).not_to have_received(:chat)
+    end
+
+    context "for a new no-email account" do
+      let(:user) { create(:user, :no_email, ai_provider: "anthropic") }
+
+      around { |example| travel_to(Time.zone.local(2026, 10, 19, 10)) { example.run } }
+
+      it "says when Tell Daybook unlocks" do
+        post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("Tell Daybook unlocks on Monday 26 Oct.")
+        expect(DaybookAgent).not_to have_received(:chat)
+      end
     end
 
     it "says so when the AI provider fails" do

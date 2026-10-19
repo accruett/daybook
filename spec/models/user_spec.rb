@@ -24,6 +24,8 @@ require 'rails_helper'
 #  index_users_on_username        (username) UNIQUE
 #
 RSpec.describe User, type: :model do
+  include ActiveSupport::Testing::TimeHelpers
+
   subject(:user) { build(:user) }
 
   describe "associations" do
@@ -138,6 +140,24 @@ RSpec.describe User, type: :model do
 
       create_list(:agent_request, 2, user:)
       expect(user.agent_requests_left).to eq(0)
+    end
+  end
+
+  describe "#agent_unlocks_on" do
+    it "is nil for an account with an email" do
+      expect(create(:user).agent_unlocks_on).to be_nil
+    end
+
+    it "is a week after signup for a no-email account, until that day comes" do
+      travel_to Time.zone.local(2026, 10, 19, 23, 30)
+      user = create(:user, :no_email)
+      expect(user.agent_unlocks_on).to eq(Date.new(2026, 10, 26))
+
+      travel_to Time.zone.local(2026, 10, 25, 23, 59)
+      expect(user.agent_unlocks_on).to eq(Date.new(2026, 10, 26))
+
+      travel_to Time.zone.local(2026, 10, 26, 0, 0)
+      expect(user.agent_unlocks_on).to be_nil
     end
   end
 

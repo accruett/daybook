@@ -410,6 +410,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `app/tools/` (no shared wrapper); both call the same services (`Agents::LogEntryTool` →
   `Entries::Create`). Return recoverable failures as `{ error: "…" }` so the model can retry.
 - `AgentRequest::DAILY_LIMIT` (2) requests per user per day; `user.agent_requests_left`.
+- No-email accounts wait `User::NO_EMAIL_AGENT_WAIT` (7 days) for Tell Daybook:
+  `user.agent_unlocks_on` is that date while they wait (nil otherwise). `Agents::Ask` refuses
+  with "Tell Daybook unlocks on Monday 26 Oct.", the button stays hidden, and Settings → AI
+  still lets them pick a provider, with the date shown.
 - One job, one turn, no memory: it logs, changes and deletes entries and never asks back (if it
   can't tell which entry is meant, it changes or deletes nothing and says so). Its tools are
   `log_entry`, `list_entries`, `modify_entry` and `delete_entry` (same rules as the MCP ones);

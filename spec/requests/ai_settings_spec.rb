@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "AI settings", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:user) { create(:user) }
 
   before { sign_in(user) }
@@ -21,6 +23,25 @@ RSpec.describe "AI settings", type: :request do
       assert_select "label[for=user_ai_provider_anthropic] i.bi-claude"
       assert_select "label[for=user_ai_provider_openai] i.bi-openai"
       assert_select "label[for=user_ai_provider_gemini] i.bi-google"
+    end
+
+    it "doesn't mention unlocking for an account with an email" do
+      get ai_setting_path
+
+      assert_select ".alert", count: 0
+    end
+
+    context "for a new no-email account" do
+      let(:user) { create(:user, :no_email) }
+
+      around { |example| travel_to(Time.zone.local(2026, 10, 19, 10)) { example.run } }
+
+      it "says when Tell Daybook unlocks and still offers each AI" do
+        get ai_setting_path
+
+        assert_select ".alert", text: "Tell Daybook unlocks on Monday 26 Oct."
+        assert_select "input#user_ai_provider_anthropic:not([disabled])"
+      end
     end
   end
 
@@ -70,6 +91,28 @@ RSpec.describe "AI settings", type: :request do
 
       get finance_path
       assert_select ".agent-fab"
+    end
+
+    context "for a no-email account" do
+      let(:user) { create(:user, :no_email, ai_provider: "anthropic", created_at:) }
+
+      context "made 6 days ago" do
+        let(:created_at) { 6.days.ago }
+
+        it "stays hidden" do
+          get root_path
+          assert_select ".agent-fab", count: 0
+        end
+      end
+
+      context "made 7 days ago" do
+        let(:created_at) { 7.days.ago }
+
+        it "shows" do
+          get root_path
+          assert_select ".agent-fab"
+        end
+      end
     end
   end
 end
