@@ -26,6 +26,14 @@ RSpec.describe "Privacy policy", type: :request do
     expect(response.body).to include("after 30 days without use", "Daybook sets two cookies")
   end
 
+  it "covers no-email accounts" do
+    get privacy_path
+
+    expect(response.body).to include("A no-email account:", "recovery codes",
+      "after 6 months without use", "notice in Daybook instead",
+      "use Settings to download or delete")
+  end
+
   it "offers signed-in users a way back to the app" do
     sign_in(create(:user))
 
@@ -44,7 +52,7 @@ RSpec.describe "Privacy policy", type: :request do
     get new_session_path
     assert_select "footer a[href=?]", privacy_path
 
-    get new_registration_path
+    get new_email_registration_path
     assert_select "form p.form-text a[href=?]", privacy_path, text: "Privacy policy"
 
     sign_in(create(:user))

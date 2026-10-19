@@ -1331,7 +1331,7 @@ body:has(.agent-fab) main {
   flex-direction: column;
   gap: 1.5rem;
   width: 100%;
-  max-width: 23.5rem;
+  max-width: 26rem;
 }
 
 .auth-content {
@@ -1342,6 +1342,16 @@ body:has(.agent-fab) main {
 
 .auth-card {
   width: 100%;
+}
+
+.auth-form-card .card-body {
+  padding: 1.75rem 1.5rem;
+}
+
+@media (max-width: 575.98px) {
+  .auth-form-card .card-body {
+    padding: 1.25rem;
+  }
 }
 
 .auth-card .form-label {
@@ -1389,11 +1399,111 @@ body:has(.agent-fab) main {
   text-decoration: none;
 }
 
-.auth-step {
-  margin-bottom: 0.25rem;
+.signup-steps {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
   color: var(--db-muted);
   font-size: 0.8rem;
   font-weight: 700;
+}
+
+.signup-steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.signup-steps li + li::before {
+  content: "";
+  width: 2rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--db-line);
+}
+
+.signup-steps li.is-current,
+.signup-steps li.is-done {
+  color: var(--db-ink);
+}
+
+.signup-steps li.is-current::before {
+  background: var(--db-accent);
+}
+
+.signup-step-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1.5px solid var(--db-line);
+  border-radius: 50%;
+}
+
+.is-current .signup-step-mark {
+  border-color: var(--db-accent);
+  background: var(--db-accent);
+  color: var(--db-on-accent);
+}
+
+.is-done .signup-step-mark {
+  border-color: var(--db-accent-soft);
+  background: var(--db-accent-soft);
+  color: var(--db-accent);
+}
+
+.signup-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  border: 1.5px solid var(--db-line);
+  border-radius: 1.125rem;
+  padding: 1rem;
+  background: var(--db-field);
+  color: var(--db-ink);
+  text-decoration: none;
+}
+
+.signup-choice:hover,
+.signup-choice:focus-visible {
+  border-color: var(--db-accent);
+  box-shadow: 0 0 0 3px rgba(var(--db-accent-rgb), 0.15);
+  color: var(--db-ink);
+}
+
+.signup-choice-icon {
+  display: inline-flex;
+  flex: none;
+  align-self: flex-start;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--db-accent-soft);
+  color: var(--db-accent);
+  font-size: 1.1rem;
+}
+
+.signup-choice-steps {
+  color: var(--db-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.signup-choice-points {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--db-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
 }
 
 .no-email-username.form-control {

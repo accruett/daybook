@@ -20,6 +20,14 @@ RSpec.describe "No-email registrations", type: :request do
       assert_select "a[aria-label='Give me another username']", text: /Another/
     end
 
+    it "shows step 1 of 2" do
+      get new_no_email_registration_path
+
+      assert_select ".auth-form-card .signup-steps li[aria-current=step]",
+        text: /Step 1 of 2:\s*Account/
+      assert_select ".signup-steps li:not(.is-current):not(.is-done)", text: /Recovery codes/
+    end
+
     it "sends signed-in users to the dashboard" do
       sign_in(create(:user))
 
@@ -114,6 +122,17 @@ RSpec.describe "No-email registrations", type: :request do
 
       get no_email_recovery_codes_path
       expect(codes_on_page).to eq(codes)
+    end
+
+    it "shows step 2 of 2 with the account step done" do
+      sign_up
+
+      get no_email_recovery_codes_path
+
+      assert_select ".signup-steps li.is-done", text: /Account/
+      assert_select ".signup-steps li.is-done i.bi-check-lg"
+      assert_select ".auth-form-card .signup-steps li[aria-current=step]",
+        text: /Step 2 of 2:\s*Recovery codes/
     end
 
     it "makes new codes when the ones in the session no longer work" do

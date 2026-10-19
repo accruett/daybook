@@ -172,13 +172,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   and users 18+. It's linked from the landing and auth footers, the sign-up consent line, the
   account dropdown, the OAuth consent page and `op_policy_uri` in the auth-server metadata.
   **Update it (and its "Last updated" date) whenever what we collect, store, share or send to
-  third parties changes**; it promises to email users before changes that affect their data.
+  third parties changes**; it promises to email users before changes that affect their data
+  (a no-email account gets an announcement instead).
 - The terms of use are `/terms` (`TermsController`, `marketing` layout, sections in
   `app/views/terms/`), linked everywhere the privacy policy is (`op_tos_uri` in the metadata).
   They limit liability "to the fullest extent the law allows" (capped at what the user paid in
   the last 12 months), say Finance isn't financial advice, and choose Indian law. They promise
-  30 days' email notice before shutting Daybook down and email before significant changes; if
-  paid plans arrive, update them (and add refund terms) before charging anyone.
+  30 days' notice before shutting Daybook down and notice before significant changes, by email
+  or, for no-email accounts, an announcement; if paid plans arrive, update them (and add refund
+  terms) before charging anyone.
 - Search and link-preview meta (description, Open Graph, Twitter, canonical) live only in the
   `marketing` layout; canonical and `og:url` are the current page's URL. The `auth` layout renders one panel, `layouts/auth/_panel` (tagline,
   features, a sample week and a Left over tile), on every auth page.
@@ -209,7 +211,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - The public layouts follow the same scale: `.auth-title` is 1.6rem on phones like `.page-title`,
   auth subtitles are `p.auth-lead`, auth fields and the submit button are 44px tall, and the auth
   form is centred vertically at every size (the shell is `100dvh` tall so phone toolbars don't
-  push it off-centre). The landing page uses regular `btn`s,
+  push it off-centre). Sign-up pages (the choice, both forms and the recovery sheet) put their
+  content in a `.card.db-card.auth-form-card` at every size, with the title and lead above it
+  and the Back / Sign in link below it. The landing page uses regular `btn`s,
   not `btn-lg`, and its header shows only Sign in on phones (the hero has Create an account).
 - All colours are `--db-*` tokens in `app/assets/stylesheets/application.css`, mapped onto Bootstrap's `--bs-*` vars (including `--bs-primary`/`--bs-danger` and their
   `-rgb`, so `text-bg-*` and `text-danger` use Ocean colours). Prefer Bootstrap utilities and these tokens over new hard-coded colours.
@@ -383,6 +387,39 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   user per hour by a `cache_store` counter in the controller (not `rate_limit`, so the page can
   show attempts left).
 
+## No-email accounts
+
+- An account has either an email or a `username`, never both (a check constraint). The UI says
+  "No-email account", never "anonymous" (we still keep IPs, devices and entries); code says
+  `no_email` (`User.no_email`, `User.with_email`, the factory's `:no_email` trait). A no-email
+  user can never add an email.
+- The username is `adjective-animal-NNNN` from `Users::GenerateUsername` (word lists in
+  `config/usernames.yml`), and `name` is set to it; neither can change (`Accounts::Update`
+  refuses a name change). `normalizes :username` turns spaces, `_` and `.` into `-`, so
+  sign-in forgives them.
+- Sign-in takes one `login` (email or username). Besides the per-IP limit, a `per_login`
+  `rate_limit` keys on the normalised login. The email-confirmation check applies only to
+  email accounts.
+- Sign-up: `/register` is a choice page (`RegistrationsController#choice`) of two link cards,
+  "With my email" (`/register/email`, `RegistrationsController#new`) and "No email"
+  (`/register/no_email`, `NoEmailRegistrationsController`, 5 a day per IP). Step 1 shows the
+  generated username, kept in the `session` so it can't be swapped, with a required warning
+  tick; `Users::RegisterWithoutEmail` creates the user and signs them in. Step 2
+  (`/register/no_email/codes`) shows the username and 10 recovery codes as a sheet to
+  download, print or copy, and ends once one code is typed back (`recovery_codes_saved_at`);
+  until then `require_saved_recovery_codes` sends every signed-in page there.
+- Recovery codes (`RecoveryCode`) are 10 `xxxx-xxxx` codes stored as SHA-256 digests;
+  `Accounts::GenerateRecoveryCodes` is the only place plaintext exists (and the session during
+  signup step 2). Settings → Account has a Recovery codes card for these users. `/recover`
+  (`Accounts::Recover`) resets the password with a code, signs out everywhere and revokes
+  OAuth tokens; it's reached from "Forgot password?".
+- No email means no email paths: `account_deleted` and the connection-expiry email are skipped
+  for them, and announcements take the place of email notices (privacy policy and terms say
+  so).
+- `Accounts::DeleteAbandoned` (daily, `config/recurring.yml`; `bin/rails
+  accounts:delete_abandoned`) deletes no-email users inactive (`last_active_at`) for 6 months,
+  and those who didn't finish step 2 within a day.
+
 ## AI agent (Tell Daybook)
 
 - A built-in agent that logs entries from a typed sentence, for users who won't connect their
@@ -470,6 +507,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Code style
 
 Write the plainest Rails code that works; every line must be easy to follow on first read.
+
+- Add an action to the existing controller for that area (e.g. `RegistrationsController#choice`)
+  rather than a new controller for one or two actions.
 
 - Read models and services return plain Hashes (see `Finance::Month`, `Trackers::Week`) — no
   `Data.define`/`Struct` value objects or small query-method wrappers around the data.

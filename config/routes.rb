@@ -19,8 +19,9 @@ Rails.application.routes.draw do
   resource :session, only: %i[ create destroy ]
   get "login", to: "sessions#new", as: :new_session
 
-  resource :registration, only: %i[ create ]
-  get "register", to: "registrations#new", as: :new_registration
+  get "register", to: "registrations#choice", as: :new_registration
+  get "register/email", to: "registrations#new", as: :new_email_registration
+  post "register/email", to: "registrations#create", as: :registration
   get "register/no_email", to: "no_email_registrations#new", as: :new_no_email_registration
   post "register/no_email", to: "no_email_registrations#create", as: :no_email_registration
   resource :no_email_recovery_codes, only: %i[ show update ], path: "register/no_email/codes",

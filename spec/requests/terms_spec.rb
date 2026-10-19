@@ -20,6 +20,14 @@ RSpec.describe "Terms of use", type: :request do
       "governed by the laws of India")
   end
 
+  it "covers no-email accounts" do
+    get terms_path
+
+    expect(response.body).to include("get you back in",
+      "deleted after 6 months without use", "available 7 days after you sign",
+      "with a notice in Daybook")
+  end
+
   it "shows signed-in users the terms too" do
     sign_in(create(:user))
 
@@ -36,7 +44,7 @@ RSpec.describe "Terms of use", type: :request do
     get new_session_path
     assert_select "footer a[href=?]", terms_path
 
-    get new_registration_path
+    get new_email_registration_path
     assert_select "form p.form-text a[href=?]", terms_path, text: "Terms"
 
     sign_in(create(:user))

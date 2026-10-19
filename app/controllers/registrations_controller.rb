@@ -1,8 +1,11 @@
 class RegistrationsController < ApplicationController
   layout "auth"
-  require_unauthenticated_access only: %i[ new create ]
+  require_unauthenticated_access only: %i[ choice new create ]
   rate_limit to: 10, within: 3.minutes, only: :create,
     with: -> { render_rate_limited }
+
+  def choice
+  end
 
   def new
     @user = User.new

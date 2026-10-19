@@ -3,45 +3,47 @@
   %meta{ name: "turbo-cache-control", content: "no-cache" }/
 - text = recovery_codes_text(@user.username, @codes)
 
-%p.auth-step Step 2 of 2
-%h1.auth-title Keep this sheet safe
-%p.auth-lead
-  It's the only way back in if you forget your password. Save it in your password manager or
-  print it.
+.card.db-card.auth-form-card
+  .card-body
+    = render "no_email_registrations/steps", current: 2
+    %h1.auth-title Keep this sheet safe
+    %p.auth-lead
+      It's the only way back in if you forget your password. Save it in your password manager or
+      print it.
 
-.recovery-sheet.mb-3
-  .recovery-sheet-username
-    %span.recovery-sheet-label Username
-    %span.font-monospace= @user.username
-  %p.recovery-sheet-label.mb-2 Recovery codes · each works once
-  %ol.row.row-cols-2.g-2.list-unstyled.mb-0
-    - @codes.each do |code|
-      %li.col
-        %code.recovery-sheet-code= code
+    .recovery-sheet.mb-3
+      .recovery-sheet-username
+        %span.recovery-sheet-label Username
+        %span.font-monospace= @user.username
+      %p.recovery-sheet-label.mb-2 Recovery codes · each works once
+      %ol.row.row-cols-2.g-2.list-unstyled.mb-0
+        - @codes.each do |code|
+          %li.col
+            %code.recovery-sheet-code= code
 
-.d-grid.gap-2.mb-4.recovery-sheet-actions{ data: { controller: "clipboard print",
-  clipboard_text_value: text } }
-  = link_to "data:text/plain;charset=utf-8,#{ERB::Util.url_encode(text)}",
-    download: "daybook-recovery-codes.txt", class: "btn btn-soft" do
-    %i.bi.bi-download
-    Download
-  %button.btn.btn-soft{ type: "button", data: { action: "print#print" } }
-    %i.bi.bi-printer
-    Print
-  %button.btn.btn-soft{ type: "button", data: { action: "clipboard#copy" } }
-    %i.bi.bi-copy
-    Copy
+    .d-grid.gap-2.mb-4.recovery-sheet-actions{ data: { controller: "clipboard print",
+      clipboard_text_value: text } }
+      = link_to "data:text/plain;charset=utf-8,#{ERB::Util.url_encode(text)}",
+        download: "daybook-recovery-codes.txt", class: "btn btn-soft" do
+        %i.bi.bi-download
+        Download
+      %button.btn.btn-soft{ type: "button", data: { action: "print#print" } }
+        %i.bi.bi-printer
+        Print
+      %button.btn.btn-soft{ type: "button", data: { action: "clipboard#copy" } }
+        %i.bi.bi-copy
+        Copy
 
-= form_with url: no_email_recovery_codes_path, method: :patch do |form|
-  .mb-3
-    = form.label :code, "Type one of your codes", class: "form-label"
-    = form.text_field :code, class: field_class(@user, :code), required: true,
-      autocomplete: "off", autocapitalize: "none", spellcheck: false, placeholder: "xxxx-xxxx"
-    = field_error(@user, :code)
-    .form-text This shows you've saved them. The code you type still works later.
-  = form.submit "I've saved it, continue", class: "btn btn-primary w-100"
-  %p.form-text.text-center.mt-3.mb-0
-    Until you finish, Daybook brings you back here. Unfinished signups are deleted after a day.
+    = form_with url: no_email_recovery_codes_path, method: :patch do |form|
+      .mb-3
+        = form.label :code, "Type one of your codes", class: "form-label"
+        = form.text_field :code, class: field_class(@user, :code), required: true,
+          autocomplete: "off", autocapitalize: "none", spellcheck: false, placeholder: "xxxx-xxxx"
+        = field_error(@user, :code)
+        .form-text This shows you've saved them. The code you type still works later.
+      = form.submit "I've saved it, continue", class: "btn btn-primary w-100"
+      %p.form-text.text-center.mt-3.mb-0
+        Until you finish, Daybook brings you back here. Unfinished signups are deleted after a day.
 
 %p.auth-switch
   = button_to "Sign out", session_path, method: :delete, class: "btn btn-link p-0 fw-bold",

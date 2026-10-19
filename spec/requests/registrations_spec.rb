@@ -2,11 +2,18 @@ require "rails_helper"
 
 RSpec.describe "Registrations", type: :request do
   describe "GET /register" do
-    it "renders the sign-up form" do
+    it "asks how to sign in, linking to the email and no-email forms" do
       get new_registration_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Create your account")
+      assert_select "h1", "Create your account"
+      assert_select ".auth-form-card a.signup-choice", count: 2
+      assert_select "a.signup-choice[href=?] .signup-choice-steps", new_email_registration_path,
+        text: "(in 1 step)"
+      assert_select "a.signup-choice[href=?] .signup-choice-steps", new_no_email_registration_path,
+        text: "(in 2 steps)"
+      assert_select "a.signup-choice[href=?]", new_no_email_registration_path,
+        text: /Deleted after 6 months without use/
     end
 
     it "shows the same panel as sign in" do
@@ -24,7 +31,26 @@ RSpec.describe "Registrations", type: :request do
     end
   end
 
-  describe "POST /registration" do
+  describe "GET /register/email" do
+    it "renders the sign-up form with a way back to the choice" do
+      get new_email_registration_path
+
+      expect(response).to have_http_status(:ok)
+      assert_select ".auth-form-card form[action=?] input[name=?]", registration_path,
+        "user[email_address]"
+      assert_select ".auth-switch a[href=?]", new_registration_path, text: "Back"
+    end
+
+    it "sends signed-in users to the dashboard" do
+      sign_in(create(:user))
+
+      get new_email_registration_path
+
+      expect(response).to redirect_to(root_path)
+    end
+  end
+
+  describe "POST /register/email" do
     let(:params) do
       {
         user: {
@@ -59,6 +85,7 @@ RSpec.describe "Registrations", type: :request do
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("doesn&#39;t match Password")
+      assert_select "form[action=?]", "/register/email"
     end
 
     it "does not create a second account for a signed-in user" do

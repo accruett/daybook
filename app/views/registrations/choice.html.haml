@@ -1,0 +1,36 @@
+- content_for :title, "Create your account · Daybook"
+
+%h1.auth-title Create your account
+%p.auth-lead How would you like to sign in?
+
+.card.db-card.auth-form-card
+  .card-body
+    .d-grid.gap-3
+      = link_to new_email_registration_path, class: "signup-choice" do
+        %span.signup-choice-icon{ "aria-hidden": "true" }
+          %i.bi.bi-envelope
+        %span.flex-grow-1
+          %strong.d-block
+            With my email
+            %span.signup-choice-steps (in 1 step)
+          %ul.signup-choice-points
+            %li Reset your password by email
+            %li We email you about your account
+        %i.bi.bi-chevron-right.text-body-secondary{ "aria-hidden": "true" }
+      = link_to new_no_email_registration_path, class: "signup-choice" do
+        %span.signup-choice-icon{ "aria-hidden": "true" }
+          %i.bi.bi-key
+        %span.flex-grow-1
+          %strong.d-block
+            No email
+            %span.signup-choice-steps (in 2 steps)
+          %ul.signup-choice-points
+            %li We give you a username; no name or email
+            %li Recovery codes replace password reset
+            %li Lost password and codes means a lost account
+            %li Deleted after 6 months without use
+        %i.bi.bi-chevron-right.text-body-secondary{ "aria-hidden": "true" }
+
+%p.auth-switch
+  Already have an account?
+  = link_to "Sign in", new_session_path
