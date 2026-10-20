@@ -93,6 +93,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Go through `Entries::Create` / `Entries::Update`; both run `Entries::CastData`, which turns
   form input (duration `{hours, minutes}`, `datetime-local`, numeric strings) into canonical values
   and passes canonical values through unchanged, so the API can reuse the services.
+- `note` is at most 300 characters. Tell Daybook puts anything the user said about an entry that
+  no field holds into it, word for word.
 - `Entries::Update` only touches what it's given: `note` is left alone when omitted, and data keys
   that aren't submitted keep their stored value (a submitted blank clears the key). `logged_on`
   can't change after create. Datetimes must carry a UTC offset.

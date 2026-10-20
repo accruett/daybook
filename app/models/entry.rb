@@ -33,7 +33,7 @@ class Entry < ApplicationRecord
   normalizes :note, with: ->(note) { note.strip.presence }
 
   validates :logged_on, presence: true
-  validates :note, length: { maximum: 1000 }
+  validates :note, length: { maximum: 300 }
   validates :data, entry_data: true
   validate :loggable, on: :create
   validate :logged_on_unchanged, on: :update

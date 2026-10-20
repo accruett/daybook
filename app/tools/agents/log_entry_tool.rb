@@ -9,7 +9,9 @@ module Agents
         data: { type: "object", description: "Values keyed by the tracker's field keys" },
         logged_on: { type: "string",
           description: "Day the entry counts for, YYYY-MM-DD. Leave out for today." },
-        note: { type: "string", description: "Optional note, at most 1000 characters" }
+        note: { type: "string",
+          description: "What the user said about this entry that no field holds, in their " \
+            "own words. At most 300 characters." }
       },
       required: %w[ tracker_key data ]
     )

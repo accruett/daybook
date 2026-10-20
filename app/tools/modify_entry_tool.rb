@@ -13,7 +13,7 @@ class ModifyEntryTool < MCP::Tool
     properties: {
       entry_id: { type: "integer", description: "Entry id from list_entries" },
       data: { type: "object", description: "Changed values keyed by the tracker's field keys" },
-      note: { type: "string", description: "New note, at most 1000 characters" }
+      note: { type: "string", description: "New note, at most 300 characters" }
     },
     required: [ "entry_id" ]
   )

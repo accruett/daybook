@@ -16,7 +16,7 @@ class LogEntryTool < MCP::Tool
       data: { type: "object", description: "Values keyed by the tracker's field keys" },
       logged_on: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$",
         description: "Day the entry counts for, YYYY-MM-DD. Defaults to today." },
-      note: { type: "string", description: "Optional note, at most 1000 characters" }
+      note: { type: "string", description: "Optional note, at most 300 characters" }
     },
     required: [ "tracker_key", "data" ]
   )

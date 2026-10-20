@@ -49,7 +49,7 @@ RSpec.describe Entry, type: :model do
 
   it { is_expected.to belong_to(:tracker_subscription) }
   it { is_expected.to validate_presence_of(:logged_on) }
-  it { is_expected.to validate_length_of(:note).is_at_most(1000) }
+  it { is_expected.to validate_length_of(:note).is_at_most(300) }
 
   it "reaches its user and tracker through the subscription" do
     entry = create(:entry, tracker_subscription: subscription)

@@ -38,7 +38,7 @@
       = form.label :note, class: "form-label" do
         Note
         %span.fw-normal.text-body-secondary (optional)
-      = form.text_area :note, rows: 2, class: field_class(entry, :note)
+      = form.text_area :note, rows: 2, maxlength: 300, class: field_class(entry, :note)
       = field_error(entry, :note)
     .modal-footer
       %button.btn.btn-outline-secondary{ type: "button", "data-bs-dismiss": "modal" } Cancel

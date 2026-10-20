@@ -10,7 +10,7 @@ module Agents
         data: { type: "object",
           description: "Changed values keyed by the tracker's field keys" },
         note: { type: "string",
-          description: "New note, at most 1000 characters. Leave out to keep it." }
+          description: "New note, at most 300 characters. Leave out to keep it." }
       },
       required: %w[ entry_id ]
     )
