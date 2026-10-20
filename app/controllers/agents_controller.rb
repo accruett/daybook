@@ -3,7 +3,11 @@ class AgentsController < ApplicationController
 
   def create
     @text = params[:text].to_s.first(500)
-    result = Agents::Ask.call(user: Current.user, text: @text)
+    result = Agents::Ask.call(
+      user: Current.user,
+      text: @text,
+      conversation_id: params[:conversation_id]
+    )
     updated = result[:entries] + result[:changed] + result[:deleted]
     trackers = updated.map { |entry| entry.tracker.name }.uniq.to_sentence
 
@@ -27,15 +31,16 @@ class AgentsController < ApplicationController
     def answer(result, reply, error: false)
       updated = result[:entries] + result[:changed]
       done = (updated + result[:deleted]).any?
+      answered = done || (result[:conversation_id] && !result[:failed])
       streams = [
         turbo_stream.append("agent-messages", partial: "agents/reply",
           locals: { reply:, error:, updated:, deleted: result[:deleted] }),
         turbo_stream.replace("agent-status", partial: "agents/status"),
         turbo_stream.replace("agent-composer", partial: "agents/composer",
-          locals: { text: (@text unless done) })
+          locals: { text: (@text unless answered), conversation_id: result[:conversation_id] })
       ]
       streams << turbo_stream.refresh(request_id: nil) if done
 
-      render turbo_stream: streams, status: done ? :ok : :unprocessable_entity
+      render turbo_stream: streams, status: answered ? :ok : :unprocessable_entity
     end
 end

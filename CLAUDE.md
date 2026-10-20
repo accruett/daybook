@@ -450,28 +450,37 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `user` input, its instructions (`app/prompts/daybook_agent/instructions.txt.erb`, fed today's
   date and the user's switched-on trackers) and its tools. There is **one agent**: a new ability
   (edit, delete…) is a new tool in its `tools` list plus a line in its instructions, not a new
-  agent, so the model picks the right tool itself. `Agents::Ask` refuses blank text, checks the
-  daily limit and records an `AgentRequest` under a lock on the user row (so concurrent submits
-  can't pass the limit; failed calls count too) and runs
+  agent, so the model picks the right tool itself. `Agents::Ask` refuses blank text, records an
+  `AgentRequest`, replays the conversation's earlier turns and runs
   `DaybookAgent.chat(user:, provider:, model:).ask(text)`, returning
-  `{ entries:, changed:, deleted:, reply:, failed: }`. `entries` (logged), `changed` and
+  `{ entries:, changed:, deleted:, reply:, failed:, conversation_id: }`. `entries` (logged), `changed` and
   `deleted` come from the tools themselves (`chat.tools[:log_entry].entries`, and likewise
   `:modify_entry` and `:delete_entry`), never a timestamp query, so entries saved elsewhere meanwhile aren't credited, and they're
   returned even when the AI fails partway.
 - Agent tools are `RubyLLM::Tool`s in `app/tools/agents/`, kept separate from the MCP tools in
   `app/tools/` (no shared wrapper); both call the same services (`Agents::LogEntryTool` →
   `Entries::Create`). Return recoverable failures as `{ error: "…" }` so the model can retry.
-- `AgentRequest::DAILY_LIMIT` (2) requests per user per day; `user.agent_requests_left`.
+- There's no usage limit for now; a credit-based one is planned.
 - No-email accounts wait `User::NO_EMAIL_AGENT_WAIT` (7 days) for Tell Daybook:
   `user.agent_unlocks_on` is that date while they wait (nil otherwise). `Agents::Ask` refuses
   with "Tell Daybook unlocks on Monday 26 Oct.", the button stays hidden, and Settings → AI
   still lets them pick a provider, with the date shown.
-- One job, one turn, no memory: it logs, changes and deletes entries and never asks back (if it
-  can't tell which entry is meant, it changes or deletes nothing and says so). Its tools are
-  `log_entry`, `list_entries`, `modify_entry` and `delete_entry` (same rules as the MCP ones);
-  the instructions allow `list_entries` only when the message refers to earlier entries ("same
-  as yesterday") or asks to change or delete one. What's sent (the message, tracker names and fields, and up to 14 days of
-  entries when it lists them; never the user's name or email) is in the privacy policy's "Tell
+- One job: it logs, changes and deletes entries, changing or deleting only an entry the
+  message names (by tracker, and day or value when there are several); otherwise it asks
+  which one through `ask_user`. Its tools are `log_entry`, `list_entries`,
+  `modify_entry` and `delete_entry` (same rules as the MCP ones) and `ask_user`; the
+  instructions allow `list_entries` only when the message refers to earlier entries ("same as
+  yesterday") or asks to change or delete one.
+- It asks back only for missing required values, through `ask_user`, which records the
+  question on the tool. A conversation continues only when this turn called `ask_user`: then
+  `conversation_id` is the conversation's first request, every follow-up stores it
+  (`agent_request.conversation`, `follow_ups`) and the next message replays the earlier turns
+  as plain user/assistant text (`message`/`reply`, skipping failed turns; no tool calls) after
+  freshly rendered instructions. Otherwise it's nil and the conversation ends; a failure
+  returns the incoming id so a retry continues. The composer carries it in a hidden field,
+  and closing the panel blanks it. What's sent (the message, tracker names and fields, the
+  conversation's earlier turns, and up to 14 days of entries when it lists them; never the
+  user's name or email) is in the privacy policy's "Tell
   Daybook" section and the Settings → AI "What's sent" card; update both if that changes.
 - Each `AgentRequest` is also the conversation log, for the admin only (read it in the console;
   there's no admin page): `model`, `message`, `reply`, `transcript` (every one of
@@ -495,12 +504,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `right: auto`): Bootstrap hides any non-fixed open offcanvas on window resize, which includes
   the phone keyboard opening.
   `agent_panel_controller.js` shows the user's bubble on submit, scrolls, grows the textarea,
-  sends on Enter from `sm` up and empties the thread on close (no memory yet, said in the
-  panel). `AgentsController#create` answers only with Turbo Streams, no toast: append
+  clears the input on send (a 422 re-renders the typed text), sends on Enter from `sm` up
+  through `requestSubmit(sendTarget)` so Turbo disables the button as on a click (Enter is
+  skipped while it's disabled), puts a "New chat" divider before a message that starts a new
+  conversation in a non-empty thread, and empties the thread and ends the conversation on
+  close (resetting the composer's "Your answer…" placeholder, shown while a question is open). `AgentsController#create` answers only with Turbo Streams, no toast: append
   `agents/reply` (the reply or an error, with chips for entries logged, changed or deleted) to
-  `#agent-messages`, replace `#agent-status` and `#agent-composer` (the form, or the limit once
-  requests are used), and `refresh` when something changed; nothing done is 422 and keeps
-  the typed text.
+  `#agent-messages`, replace `#agent-status` and `#agent-composer` (with the
+  `conversation_id`), and `refresh` when something changed; a turn that neither changed
+  anything nor asked is 422 and keeps the typed text.
 - Specs never call a real API: they stub `DaybookAgent.chat` to return a real chat whose `ask`
   is faked (adding messages and running the tool); `spec/support/ruby_llm.rb` sets dummy keys
   so chats can be built.

@@ -1,35 +1,40 @@
 module Agents
   class Ask
-    def self.call(user:, text:)
-      new(user:, text:).call
+    def self.call(user:, text:, conversation_id: nil)
+      new(user:, text:, conversation_id:).call
     end
 
-    def initialize(user:, text:)
+    def initialize(user:, text:, conversation_id:)
       @user = user
       @text = text.to_s.strip
+      @conversation_id = conversation_id
     end
 
     def call
+      conversation = @user.agent_requests.find(@conversation_id) if @conversation_id.present?
+
       if @text.empty?
-        return { entries: [], changed: [], deleted: [], reply: "Type what should be logged.",
-          failed: false }
+        return {
+          entries: [], changed: [], deleted: [],
+          reply: "Type what should be logged.",
+          failed: false, conversation_id: conversation&.id
+        }
       end
 
       if @user.agent_unlocks_on
-        return { entries: [], changed: [], deleted: [], reply: "Tell Daybook unlocks on " \
-          "#{@user.agent_unlocks_on.strftime("%A %-d %b")}.", failed: false }
+        return {
+          entries: [], changed: [], deleted: [],
+          reply: "Tell Daybook unlocks on " \
+          "#{@user.agent_unlocks_on.strftime("%A %-d %b")}.",
+          failed: false,
+          conversation_id: nil
+        }
       end
 
+      turns = conversation ? earlier_turns(conversation) : []
       model = AgentRequest::PROVIDERS[@user.ai_provider][:model]
-      request = @user.with_lock do
-        if @user.agent_requests_left.positive?
-          @user.agent_requests.create!(provider: @user.ai_provider, model:, message: @text)
-        end
-      end
-      if request.nil?
-        return { entries: [], changed: [], deleted: [], reply: "You've used today's " \
-          "#{AgentRequest::DAILY_LIMIT} requests. Try again tomorrow.", failed: false }
-      end
+      request = @user.agent_requests.create!(provider: @user.ai_provider, model:,
+        message: @text, conversation:)
 
       # Renders app/prompts/daybook_agent/instructions.txt.erb (found by the agent's class name)
       # with today's date and the user's trackers, as the chat's system message. It's sent with
@@ -40,6 +45,7 @@ module Agents
         provider: @user.ai_provider.to_sym,
         model:
       )
+      replay(chat, turns)
       entries = chat.tools[:log_entry].entries
       changed = chat.tools[:modify_entry].entries
       deleted = chat.tools[:delete_entry].entries
@@ -47,16 +53,30 @@ module Agents
       begin
         response = chat.ask(@text)
       rescue RubyLLM::Error, Faraday::Error => error
-        request.update!(error: "#{error.class}: #{error.message}".first(255), **conversation(chat))
-        return { entries:, changed:, deleted:, reply: nil, failed: true }
+        request.update!(error: "#{error.class}: #{error.message}".first(255), **usage(chat))
+        return { entries:, changed:, deleted:, reply: nil, failed: true,
+          conversation_id: conversation&.id }
       end
-      request.update!(reply: response.content, **conversation(chat))
+      request.update!(reply: response.content, **usage(chat))
+      asked = chat.tools[:ask_user].question.present?
 
-      { entries:, changed:, deleted:, reply: response.content, failed: false }
+      { entries:, changed:, deleted:, reply: response.content, failed: false,
+        conversation_id: (request.conversation_id || request.id if asked) }
     end
 
     private
-      def conversation(chat)
+      def earlier_turns(conversation)
+        [ conversation, *conversation.follow_ups.where(error: nil).order(:id) ]
+      end
+
+      def replay(chat, turns)
+        turns.each do |turn|
+          chat.add_message(role: :user, content: turn.message)
+          chat.add_message(role: :assistant, content: turn.reply)
+        end
+      end
+
+      def usage(chat)
         {
           transcript: chat.messages.map(&:to_h),
           input_tokens: chat.tokens.input,

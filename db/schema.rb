@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_20_112235) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_20_133522) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -27,6 +27,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_20_112235) do
     t.string "error"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "conversation_id"
+    t.index ["conversation_id"], name: "index_agent_requests_on_conversation_id"
     t.index ["user_id"], name: "index_agent_requests_on_user_id"
   end
 
@@ -166,6 +168,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_20_112235) do
     t.check_constraint "num_nonnulls(email_address, username) = 1", name: "users_email_or_username"
   end
 
+  add_foreign_key "agent_requests", "agent_requests", column: "conversation_id"
   add_foreign_key "agent_requests", "users"
   add_foreign_key "entries", "tracker_subscriptions"
   add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id"

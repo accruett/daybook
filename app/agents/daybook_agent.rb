@@ -13,7 +13,8 @@ class DaybookAgent < RubyLLM::Agent
       Agents::LogEntryTool.new(user:, agent_request:),
       Agents::ListEntriesTool.new(user:),
       Agents::ModifyEntryTool.new(user:),
-      Agents::DeleteEntryTool.new(user:)
+      Agents::DeleteEntryTool.new(user:),
+      Agents::AskUserTool.new
     ]
   end
 end

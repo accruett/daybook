@@ -20,9 +20,14 @@ RSpec.describe DaybookAgent, type: :model do
     expect(instructions).not_to include("Reading")
   end
 
+  it "tells the model to ask which entry is meant instead of guessing" do
+    expect(chat.messages.first.content.to_s)
+      .to include("Change or delete an entry only when the message says which one")
+  end
+
   it "gives the model its tools" do
     expect(chat.tools.values.map(&:name))
-      .to eq([ "log_entry", "list_entries", "modify_entry", "delete_entry" ])
+      .to eq([ "log_entry", "list_entries", "modify_entry", "delete_entry", "ask_user" ])
   end
 
   it "uses each provider's model" do

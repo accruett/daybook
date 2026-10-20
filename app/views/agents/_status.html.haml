@@ -1,4 +1,1 @@
-- provider_name = AgentRequest::PROVIDERS[Current.user.ai_provider][:name]
-- requests_left = pluralize(Current.user.agent_requests_left, "request")
-
-%p.agent-status#agent-status #{provider_name} · #{requests_left} left today
+%p.agent-status#agent-status= AgentRequest::PROVIDERS[Current.user.ai_provider][:name]

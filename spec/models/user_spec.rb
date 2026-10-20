@@ -156,21 +156,6 @@ RSpec.describe User, type: :model do
     end
   end
 
-  describe "#agent_requests_left" do
-    let(:user) { create(:user, ai_provider: "anthropic") }
-
-    it "counts down from the daily limit to zero" do
-      expect(user.agent_requests_left).to eq(2)
-
-      create(:agent_request, user:, created_at: 1.day.ago)
-      create(:agent_request, user:)
-      expect(user.agent_requests_left).to eq(1)
-
-      create_list(:agent_request, 2, user:)
-      expect(user.agent_requests_left).to eq(0)
-    end
-  end
-
   describe "#agent_unlocks_on" do
     it "is nil for an account with an email" do
       expect(create(:user).agent_unlocks_on).to be_nil

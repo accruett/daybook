@@ -36,7 +36,7 @@ RSpec.describe "Agents", type: :request do
       expect(response.media_type).to eq("text/vnd.turbo-stream.html")
       expect(response.body).to include('action="append" target="agent-messages"',
         "Logged 1h 30m of Coding; skipped the ₹300 expense.", "Coding · 1h 30m",
-        "Claude · 1 request left today", 'action="refresh"')
+        'action="refresh"')
       expect(response.body).not_to include("toast")
       assert_select "textarea[name=text]", text: ""
       expect(chat).to have_received(:ask).with("coded 90 min")
@@ -92,31 +92,36 @@ RSpec.describe "Agents", type: :request do
       post agent_path, params: { text: "watered the plants" }, headers: turbo_stream
 
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.body).to include("I couldn&#39;t match that to a tracker.",
-        "Claude · 1 request left today")
+      expect(response.body).to include("I couldn&#39;t match that to a tracker.")
       expect(response.body).not_to include('action="refresh"')
       assert_select "textarea[name=text]", text: "watered the plants"
     end
 
-    it "says so once today's requests are used" do
-      create_list(:agent_request, 2, user:)
+    it "keeps the conversation in the form when the AI asks something" do
+      allow(chat).to receive(:ask) do
+        chat.tools[:ask_user].call(question: "What time did you wake up?")
+        chat.add_message(role: :assistant, content: "What time did you wake up?")
+      end
 
-      post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
+      post agent_path, params: { text: "slept at 10pm" }, headers: turbo_stream
 
-      expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.body).to include("You&#39;ve used today&#39;s 2 requests.")
-      expect(DaybookAgent).not_to have_received(:chat)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("What time did you wake up?")
+      expect(response.body).not_to include('action="refresh"')
+      assert_select "textarea[name=text][placeholder=?]", "Your answer…", text: ""
+      assert_select "input[name=conversation_id][value=?]", user.agent_requests.sole.id.to_s
     end
 
-    it "swaps the form for the limit once the last request is used" do
-      create(:agent_request, user:)
+    it "continues the conversation it's sent and ends it once nothing is asked" do
+      first = create(:agent_request, user:, message: "coded", reply: "For how long?")
       reply_with("Logged Coding.")
 
-      post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
+      post agent_path, params: { text: "90 min", conversation_id: first.id },
+        headers: turbo_stream
 
-      expect(response.body).to include("Claude · 0 requests left today",
-        "Tell Daybook is back tomorrow.")
-      assert_select "textarea[name=text]", count: 0
+      expect(user.agent_requests.last.conversation).to eq(first)
+      assert_select "input[name=conversation_id]:not([value])"
+      assert_select "textarea[name=text][placeholder=?]", "What did you do?"
     end
 
     context "for a new no-email account" do

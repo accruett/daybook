@@ -78,10 +78,6 @@ class User < ApplicationRecord
     touch(:last_active_at) if last_active_at.nil? || last_active_at.before?(1.day.ago)
   end
 
-  def agent_requests_left
-    [ AgentRequest::DAILY_LIMIT - agent_requests.today.count, 0 ].max
-  end
-
   def agent_unlocks_on
     unlocks_on = created_at.to_date + NO_EMAIL_AGENT_WAIT
     unlocks_on if username.present? && unlocks_on.after?(Date.current)

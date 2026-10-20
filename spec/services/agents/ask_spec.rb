@@ -37,7 +37,7 @@ RSpec.describe Agents::Ask, type: :service do
       agent_request: user.agent_requests.sole, provider: :gemini, model: "gemini-3.5-flash-lite")
     expect(chat).to have_received(:ask).with("coded for 90 minutes")
     expect(result).to eq(entries: user.entries.to_a, changed: [], deleted: [],
-      reply: "Logged 1h 30m of Coding.", failed: false)
+      reply: "Logged 1h 30m of Coding.", failed: false, conversation_id: nil)
     expect(result[:entries].sole.source).to eq("agent")
   end
 
@@ -67,7 +67,7 @@ RSpec.describe Agents::Ask, type: :service do
     result = described_class.call(user:, text: "make today's coding 45 minutes")
 
     expect(result).to eq(entries: [], changed: [ entry ], deleted: [],
-      reply: "Changed Coding to 45 minutes.", failed: false)
+      reply: "Changed Coding to 45 minutes.", failed: false, conversation_id: nil)
     expect(entry.reload.data).to eq("duration" => 45)
   end
 
@@ -81,7 +81,7 @@ RSpec.describe Agents::Ask, type: :service do
     result = described_class.call(user:, text: "delete today's coding")
 
     expect(result).to eq(entries: [], changed: [], deleted: [ entry ],
-      reply: "Deleted today's Coding.", failed: false)
+      reply: "Deleted today's Coding.", failed: false, conversation_id: nil)
     expect(Entry.exists?(entry.id)).to be(false)
   end
 
@@ -110,7 +110,8 @@ RSpec.describe Agents::Ask, type: :service do
 
     result = described_class.call(user:, text: "coded for 90 minutes")
 
-    expect(result).to eq(entries: [], changed: [], deleted: [], reply: nil, failed: true)
+    expect(result).to eq(entries: [], changed: [], deleted: [], reply: nil, failed: true,
+      conversation_id: nil)
     request = user.agent_requests.sole
     expect(request.error).to start_with("RubyLLM::OverloadedError")
     expect(request.reply).to be_nil
@@ -122,7 +123,8 @@ RSpec.describe Agents::Ask, type: :service do
 
     result = described_class.call(user:, text: "coded for 90 minutes")
 
-    expect(result).to eq(entries: [], changed: [], deleted: [], reply: nil, failed: true)
+    expect(result).to eq(entries: [], changed: [], deleted: [], reply: nil, failed: true,
+      conversation_id: nil)
     expect(user.agent_requests.sole.error).to start_with("Faraday::TimeoutError")
   end
 
@@ -135,7 +137,7 @@ RSpec.describe Agents::Ask, type: :service do
     result = described_class.call(user:, text: "coded for 90 minutes")
 
     expect(result).to eq(entries: user.entries.to_a, changed: [], deleted: [], reply: nil,
-      failed: true)
+      failed: true, conversation_id: nil)
     expect(result[:entries].size).to eq(1)
   end
 
@@ -148,28 +150,82 @@ RSpec.describe Agents::Ask, type: :service do
     result = described_class.call(user:, text: "watered the plants")
 
     expect(result).to eq(entries: [], changed: [], deleted: [], reply: "Nothing to log.",
-      failed: false)
+      failed: false, conversation_id: nil)
+  end
+
+  it "keeps the conversation going when the AI asks for a missing value" do
+    allow(chat).to receive(:ask) do
+      chat.tools[:log_entry].call(**tool_call.arguments.symbolize_keys)
+      chat.tools[:ask_user].call(question: "What time did you wake up?")
+      chat.add_message(role: :assistant, content: "Logged Coding. What time did you wake up?")
+    end
+
+    result = described_class.call(user:, text: "coded for 90 minutes, slept at 10pm")
+
+    request = user.agent_requests.sole
+    expect(result).to eq(entries: user.entries.to_a, changed: [], deleted: [],
+      reply: "Logged Coding. What time did you wake up?", failed: false,
+      conversation_id: request.id)
+    expect(request.conversation).to be_nil
+  end
+
+  context "with a conversation" do
+    let!(:first) do
+      create(:agent_request, user:, message: "slept at 10pm", reply: "What time did you wake up?")
+    end
+
+    it "replays its earlier turns before the new message" do
+      create(:agent_request, user:, conversation: first, message: "6", error: "Faraday::TimeoutError")
+      create(:agent_request, user:, conversation: first, message: "6 something",
+        reply: "Which 6, morning or evening?")
+
+      result = described_class.call(user:, text: "6:30 am", conversation_id: first.id.to_s)
+
+      expect(chat.messages.drop(1).first(5).map { |message| [ message.role, message.content ] })
+        .to eq([
+          [ :user, "slept at 10pm" ], [ :assistant, "What time did you wake up?" ],
+          [ :user, "6 something" ], [ :assistant, "Which 6, morning or evening?" ],
+          [ :user, "6:30 am" ]
+        ])
+      expect(user.agent_requests.last).to have_attributes(message: "6:30 am", conversation: first)
+      expect(result[:conversation_id]).to be_nil
+    end
+
+    it "points every follow-up at the first request" do
+      create(:agent_request, user:, conversation: first, message: "6", reply: "Morning?")
+      allow(chat).to receive(:ask) do
+        chat.tools[:ask_user].call(question: "Morning or evening?")
+        chat.add_message(role: :assistant, content: "Morning or evening?")
+      end
+
+      result = described_class.call(user:, text: "6 something", conversation_id: first.id)
+
+      expect(result[:conversation_id]).to eq(first.id)
+      expect(user.agent_requests.last.conversation).to eq(first)
+    end
+
+    it "keeps the conversation when the AI fails, so a retry continues it" do
+      allow(chat).to receive(:ask).and_raise(RubyLLM::OverloadedError)
+
+      result = described_class.call(user:, text: "6:30 am", conversation_id: first.id)
+
+      expect(result).to include(failed: true, conversation_id: first.id)
+    end
+
+    it "doesn't continue another user's conversation" do
+      expect { described_class.call(user: create(:user), text: "6:30", conversation_id: first.id) }
+        .to raise_error(ActiveRecord::RecordNotFound)
+      expect(DaybookAgent).not_to have_received(:chat)
+    end
   end
 
   it "refuses a blank message without asking the AI" do
     result = described_class.call(user:, text: "  \n ")
 
     expect(result).to eq(entries: [], changed: [], deleted: [],
-      reply: "Type what should be logged.", failed: false)
+      reply: "Type what should be logged.", failed: false, conversation_id: nil)
     expect(DaybookAgent).not_to have_received(:chat)
     expect(user.agent_requests).to be_empty
-  end
-
-  it "refuses without asking the AI once the daily limit is used" do
-    create_list(:agent_request, 2, user:)
-
-    result = described_class.call(user:, text: "coded for 90 minutes")
-
-    expect(result).to eq(entries: [], changed: [], deleted: [],
-      reply: "You've used today's 2 requests. Try again tomorrow.",
-      failed: false)
-    expect(DaybookAgent).not_to have_received(:chat)
-    expect(user.agent_requests.count).to eq(2)
   end
 
   it "refuses without asking the AI until a no-email account's wait is over" do
@@ -179,7 +235,7 @@ RSpec.describe Agents::Ask, type: :service do
       result = described_class.call(user: no_email_user, text: "coded for 90 minutes")
 
       expect(result).to eq(entries: [], changed: [], deleted: [],
-        reply: "Tell Daybook unlocks on Monday 26 Oct.", failed: false)
+        reply: "Tell Daybook unlocks on Monday 26 Oct.", failed: false, conversation_id: nil)
       expect(DaybookAgent).not_to have_received(:chat)
       expect(no_email_user.agent_requests).to be_empty
     end

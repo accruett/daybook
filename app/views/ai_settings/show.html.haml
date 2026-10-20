@@ -10,7 +10,6 @@
         %h2.h5.fw-bold.mb-1 Tell Daybook
         %p.small.text-body-secondary.mb-3
           Type what you did, spent or earned, or what to fix or remove, and AI does it for you.
-          Up to #{AgentRequest::DAILY_LIMIT} requests a day.
         - suggestions = agent_suggestions(@user)
         - if suggestions.any?
           %p.small.fw-semibold.mb-1 You can say things like
@@ -41,9 +40,10 @@
         %p.small.text-body-secondary.mb-2
           When you use Tell Daybook, your message and your switched-on trackers (their names and
           fields) go to the AI you chose. If your message refers to earlier entries or asks to
-          change or delete one, your entries from up to 14 days go too. Your name and email are
-          never sent. Daybook keeps your message and the AI's reply for 30 days to fix problems,
-          then deletes them.
+          change or delete one, your entries from up to 14 days go too. When it asks you
+          something, your earlier messages and its replies in that chat go too, until you close
+          it. Your name and email are never sent. Daybook keeps your message and the AI's reply
+          for 30 days to fix problems, then deletes them.
         %p.small.text-body-secondary.mb-0
           AI can get things wrong, so check what it does. See the
           = succeed "." do

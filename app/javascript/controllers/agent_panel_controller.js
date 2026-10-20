@@ -1,7 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = ["thread", "messages", "message", "template", "input"];
+  static targets = [
+    "thread", "messages", "message", "template", "divider", "input", "conversation", "send",
+  ];
 
   prefill(event) {
     const text = event.relatedTarget?.dataset.agentText;
@@ -18,9 +20,14 @@ export default class extends Controller {
   }
 
   send() {
+    if (!this.conversationTarget.value && this.messagesTarget.childElementCount > 0) {
+      this.messagesTarget.append(this.dividerTarget.content.firstElementChild.cloneNode(true));
+    }
     const bubble = this.templateTarget.content.firstElementChild.cloneNode(true);
     bubble.textContent = this.inputTarget.value;
     this.messagesTarget.append(bubble);
+    this.inputTarget.value = "";
+    this.inputTarget.style.height = "";
   }
 
   submit(event) {
@@ -28,7 +35,9 @@ export default class extends Controller {
       return;
     }
     event.preventDefault();
-    event.target.form.requestSubmit();
+    if (!this.sendTarget.disabled) {
+      event.target.form.requestSubmit(this.sendTarget);
+    }
   }
 
   suggest({ params: { text } }) {
@@ -58,6 +67,10 @@ export default class extends Controller {
     if (this.hasInputTarget) {
       this.inputTarget.form.reset();
       this.inputTarget.style.height = "";
+    }
+    if (this.hasConversationTarget) {
+      this.conversationTarget.value = "";
+      this.inputTarget.placeholder = this.inputTarget.dataset.newPlaceholder;
     }
   }
 }

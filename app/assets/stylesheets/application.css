@@ -995,6 +995,22 @@ body:has(.agent-panel.show) {
   white-space: pre-line;
 }
 
+.agent-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+  color: var(--db-muted);
+  font-size: 0.75rem;
+}
+
+.agent-divider::before,
+.agent-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--db-line);
+}
+
 .agent-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1110,10 +1126,6 @@ body:has(.agent-panel.show) {
   padding: 0;
   border-radius: 50%;
   font-size: 1.2rem;
-}
-
-.agent-limit {
-  text-align: center;
 }
 
 @media (max-width: 575.98px) {

@@ -31,7 +31,9 @@
           %span
           %span
       .agent-panel-foot
-        %p.agent-note Each message is handled on its own.
-        = render "agents/composer", text: nil
+        %p.agent-note When Tell Daybook asks you something, it remembers the chat until you answer.
+        = render "agents/composer", text: nil, conversation_id: nil
       %template{ data: { agent_panel_target: "template" } }
         .agent-bubble.agent-bubble-user{ data: { agent_panel_target: "message" } }
+      %template{ data: { agent_panel_target: "divider" } }
+        .agent-divider{ role: "separator" } New chat

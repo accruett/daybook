@@ -5,32 +5,34 @@ require "rails_helper"
 # Table name: agent_requests
 # Database name: primary
 #
-#  id            :bigint           not null, primary key
-#  cost          :decimal(12, 8)
-#  error         :string
-#  input_tokens  :integer
-#  message       :text
-#  model         :string
-#  output_tokens :integer
-#  provider      :string           not null
-#  reply         :text
-#  transcript    :jsonb
-#  created_at    :datetime         not null
-#  updated_at    :datetime         not null
-#  user_id       :bigint
+#  id              :bigint           not null, primary key
+#  cost            :decimal(12, 8)
+#  error           :string
+#  input_tokens    :integer
+#  message         :text
+#  model           :string
+#  output_tokens   :integer
+#  provider        :string           not null
+#  reply           :text
+#  transcript      :jsonb
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  conversation_id :bigint
+#  user_id         :bigint
 #
 # Indexes
 #
-#  index_agent_requests_on_user_id  (user_id)
+#  index_agent_requests_on_conversation_id  (conversation_id)
+#  index_agent_requests_on_user_id          (user_id)
 #
 # Foreign Keys
 #
+#  fk_rails_...  (conversation_id => agent_requests.id)
 #  fk_rails_...  (user_id => users.id)
 #
 RSpec.describe AgentRequest, type: :model do
-  include ActiveSupport::Testing::TimeHelpers
-
   it { is_expected.to belong_to(:user).optional }
+  it { is_expected.to belong_to(:conversation).class_name("AgentRequest").optional }
   it { is_expected.to validate_inclusion_of(:provider).in_array(%w[ anthropic openai gemini ]) }
 
   describe "#entries" do
@@ -45,14 +47,13 @@ RSpec.describe AgentRequest, type: :model do
     end
   end
 
-  describe ".today" do
-    it "counts only requests made today" do
-      travel_to(Time.zone.local(2026, 10, 8, 9)) do
-        create(:agent_request, created_at: 1.day.ago)
-        today = create(:agent_request)
+  describe "#follow_ups" do
+    it "has the requests that continue its conversation" do
+      first = create(:agent_request)
+      follow_up = create(:agent_request, user: first.user, conversation: first)
+      create(:agent_request, user: first.user)
 
-        expect(described_class.today).to contain_exactly(today)
-      end
+      expect(first.follow_ups).to contain_exactly(follow_up)
     end
   end
 end

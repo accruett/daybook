@@ -100,21 +100,10 @@ RSpec.describe "AI settings", type: :request do
 
       assert_select "#agent-panel-dock[data-turbo-permanent] #agent-panel" \
         ".offcanvas[data-bs-backdrop=static]" do
-        assert_select "#agent-status", text: "Claude · 2 requests left today"
+        assert_select "#agent-status", text: "Claude"
         assert_select ".agent-suggestions button", text: "Coded for 2 hours"
         assert_select "form[action='#{agent_path}'] textarea[name=text]"
       end
-    end
-
-    it "shows the limit instead of the form once today's requests are used" do
-      user.update!(ai_provider: "anthropic")
-      create_list(:agent_request, 2, user:)
-
-      get root_path
-
-      assert_select "#agent-status", text: "Claude · 0 requests left today"
-      assert_select "#agent-composer", text: /used today's 2 requests/
-      assert_select "#agent-panel textarea", count: 0
     end
 
     it "shows on Finance once an AI is chosen" do
