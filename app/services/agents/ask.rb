@@ -34,7 +34,12 @@ module Agents
       # Renders app/prompts/daybook_agent/instructions.txt.erb (found by the agent's class name)
       # with today's date and the user's trackers, as the chat's system message. It's sent with
       # every round-trip of the tool loop and saved as the first entry of the transcript.
-      chat = DaybookAgent.chat(user: @user, provider: @user.ai_provider.to_sym, model:)
+      chat = DaybookAgent.chat(
+        user: @user,
+        agent_request: request,
+        provider: @user.ai_provider.to_sym,
+        model:
+      )
       entries = chat.tools[:log_entry].entries
       changed = chat.tools[:modify_entry].entries
       deleted = chat.tools[:delete_entry].entries

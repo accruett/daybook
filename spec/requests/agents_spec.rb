@@ -5,7 +5,10 @@ RSpec.describe "Agents", type: :request do
 
   let(:user) { create(:user, ai_provider: "anthropic") }
   let(:tracker) { create(:tracker, name: "Coding") }
-  let(:chat) { DaybookAgent.chat(user:, provider: :anthropic, model: "claude-haiku-4-5") }
+  let(:chat) do
+    DaybookAgent.chat(user:, agent_request: build(:agent_request, user:), provider: :anthropic,
+      model: "claude-haiku-4-5")
+  end
   let(:turbo_stream) { { "Accept" => "text/vnd.turbo-stream.html, text/html" } }
 
   before do

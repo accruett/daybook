@@ -79,6 +79,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `source` records where an entry was created: `web`, `mcp` (a connected AI app) or `agent`
   (Tell Daybook); entries from before it existed are `web`. `Entries::Create` requires it and
   `Entries::Update` never changes it. A new client (the mobile API) adds its own value.
+  `source_id` is the id of what created it within that source: the `AgentRequest` for `agent`
+  (`agent_request.entries`), null otherwise for now. Like `source`, it never changes.
 - `logged_on` is the day it counts for; a day is loggable only when
   `subscription.loggable_on?(date)`: active, and `started_on..Date.current` for habits or any
   day up to today for finance (back-dating ignores `started_on`). Checked on create, not on edit.

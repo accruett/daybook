@@ -21,7 +21,7 @@ module Accounts
         connected_apps: Doorkeeper::Application.authorized_for(@user).order(:name)
           .map { |application| connected_app(application) },
         tell_daybook_requests: @user.agent_requests.order(:created_at)
-          .map { |request| request.slice(:created_at, :provider, :message, :reply) },
+          .map { |request| request.slice(:id, :created_at, :provider, :message, :reply) },
         recovery_codes: @user.recovery_codes.order(:id)
           .map { |code| code.slice(:created_at, :used_at) }
       }
@@ -43,8 +43,8 @@ module Accounts
 
       def entry(entry)
         { tracker_key: entry.tracker.key, logged_on: entry.logged_on, data: entry.data,
-          note: entry.note, source: entry.source, created_at: entry.created_at,
-          updated_at: entry.updated_at }
+          note: entry.note, source: entry.source, source_id: entry.source_id,
+          created_at: entry.created_at, updated_at: entry.updated_at }
       end
 
       def device(session)

@@ -12,6 +12,13 @@ RSpec.describe Entries::Create, type: :service do
       note: "Good session", source: "mcp", tracker_subscription: subscription)
   end
 
+  it "keeps the id of what created it" do
+    entry = described_class.call(subscription: subscription, logged_on: Date.current,
+      data: { duration: 30 }, source: "agent", source_id: 42)
+
+    expect(entry).to have_attributes(source: "agent", source_id: 42)
+  end
+
   it "allows several entries on one day" do
     2.times do
       described_class.call(subscription: subscription, logged_on: Date.current,

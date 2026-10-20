@@ -3,7 +3,10 @@ require "rails_helper"
 RSpec.describe DaybookAgent, type: :model do
   let(:user) { create(:user) }
   let(:coding) { create(:tracker, name: "Coding") }
-  let(:chat) { described_class.chat(user:, provider: :anthropic, model: "claude-haiku-4-5") }
+  let(:agent_request) { build(:agent_request, user:) }
+  let(:chat) do
+    described_class.chat(user:, agent_request:, provider: :anthropic, model: "claude-haiku-4-5")
+  end
 
   before do
     create(:tracker_subscription, user:, tracker: coding)
@@ -24,7 +27,8 @@ RSpec.describe DaybookAgent, type: :model do
 
   it "uses each provider's model" do
     AgentRequest::PROVIDERS.each do |provider, settings|
-      chat = described_class.chat(user:, provider: provider.to_sym, model: settings[:model])
+      chat = described_class.chat(user:, agent_request:, provider: provider.to_sym,
+        model: settings[:model])
 
       expect(chat.model.provider).to eq(provider)
     end

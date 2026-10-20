@@ -58,7 +58,7 @@ RSpec.describe Accounts::Export, type: :service do
   it "includes only the user's entries" do
     expect(export[:entries]).to contain_exactly(include(tracker_key: "deep_work",
       logged_on: Date.new(2026, 10, 18), data: { "duration" => 90 }, note: "Focused",
-      source: "mcp"))
+      source: "mcp", source_id: nil))
   end
 
   it "includes devices, connected apps and Tell Daybook requests" do
@@ -68,8 +68,9 @@ RSpec.describe Accounts::Export, type: :service do
       ip_address: "203.0.113.5"))
     expect(result[:connected_apps])
       .to eq([ { name: "Claude", connected_at: Time.zone.local(2026, 10, 10, 9) } ])
-    expect(result[:tell_daybook_requests]).to contain_exactly(include("provider" => "anthropic",
-      "message" => "slept 7h", "reply" => "Logged Sleep."))
+    expect(result[:tell_daybook_requests]).to contain_exactly(include(
+      "id" => user.agent_requests.sole.id, "provider" => "anthropic", "message" => "slept 7h",
+      "reply" => "Logged Sleep."))
   end
 
   it "includes recovery codes as dates only" do

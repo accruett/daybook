@@ -16,8 +16,9 @@ module Agents
 
     attr_reader :entries
 
-    def initialize(user:)
+    def initialize(user:, agent_request:)
       @user = user
+      @agent_request = agent_request
       @entries = []
     end
 
@@ -37,8 +38,14 @@ module Agents
       end
 
       date = logged_on ? Date.iso8601(logged_on) : Date.current
-      entry = Entries::Create.call(subscription:, logged_on: date, data:, source: "agent",
-        note:)
+      entry = Entries::Create.call(
+        subscription:,
+        logged_on: date,
+        data:,
+        source: "agent",
+        source_id: @agent_request.id,
+        note:
+      )
 
       if entry.persisted?
         @entries << entry

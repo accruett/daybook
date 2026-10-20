@@ -34,6 +34,7 @@ class AgentRequest < ApplicationRecord
   }.freeze
 
   belongs_to :user, optional: true
+  has_many :entries, -> { agent }, foreign_key: :source_id
 
   validates :provider, inclusion: { in: PROVIDERS.keys }
 

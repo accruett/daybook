@@ -5,7 +5,10 @@ RSpec.describe Agents::Ask, type: :service do
 
   let(:user) { create(:user, ai_provider: "gemini") }
   let(:tracker) { create(:tracker, name: "Coding") }
-  let(:chat) { DaybookAgent.chat(user:, provider: :gemini, model: "gemini-3.5-flash-lite") }
+  let(:chat) do
+    DaybookAgent.chat(user:, agent_request: build(:agent_request, user:), provider: :gemini,
+      model: "gemini-3.5-flash-lite")
+  end
   let(:tool_call) do
     RubyLLM::ToolCall.new(id: "call_1", name: "log_entry",
       arguments: { "tracker_key" => tracker.key, "data" => { "duration" => 90 } })
@@ -30,12 +33,27 @@ RSpec.describe Agents::Ask, type: :service do
   it "asks the user's chosen AI and returns the entries it logged" do
     result = described_class.call(user:, text: "coded for 90 minutes")
 
-    expect(DaybookAgent).to have_received(:chat)
-      .with(user:, provider: :gemini, model: "gemini-3.5-flash-lite")
+    expect(DaybookAgent).to have_received(:chat).with(user:,
+      agent_request: user.agent_requests.sole, provider: :gemini, model: "gemini-3.5-flash-lite")
     expect(chat).to have_received(:ask).with("coded for 90 minutes")
     expect(result).to eq(entries: user.entries.to_a, changed: [], deleted: [],
       reply: "Logged 1h 30m of Coding.", failed: false)
     expect(result[:entries].sole.source).to eq("agent")
+  end
+
+  it "links the entries it logs to the request" do
+    allow(DaybookAgent).to receive(:chat).and_wrap_original do |original, **args|
+      original.call(**args).tap do |chat|
+        allow(chat).to receive(:ask) do
+          chat.tools[:log_entry].call(**tool_call.arguments.symbolize_keys)
+          chat.add_message(role: :assistant, content: "Logged Coding.")
+        end
+      end
+    end
+
+    described_class.call(user:, text: "coded for 90 minutes")
+
+    expect(user.agent_requests.sole.entries).to eq(user.entries.to_a)
   end
 
   it "returns the entries it changed" do

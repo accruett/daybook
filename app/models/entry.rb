@@ -10,6 +10,7 @@
 #  source                  :string           default("web"), not null
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
+#  source_id               :bigint
 #  tracker_subscription_id :bigint           not null
 #
 # Indexes

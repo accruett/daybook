@@ -8,7 +8,8 @@ RSpec.describe Agents::LogEntryTool, type: :model do
   let!(:subscription) do
     create(:tracker_subscription, user:, tracker:, started_on: Date.new(2026, 10, 5))
   end
-  let(:tool) { described_class.new(user:) }
+  let(:agent_request) { create(:agent_request, user:) }
+  let(:tool) { described_class.new(user:, agent_request:) }
 
   around { |example| travel_to(Time.zone.local(2026, 10, 8, 18)) { example.run } }
 
@@ -17,7 +18,7 @@ RSpec.describe Agents::LogEntryTool, type: :model do
 
     expect(result).to eq('Logged Coding for 2026-10-08: {"duration":90}')
     expect(subscription.entries.sole).to have_attributes(logged_on: Date.new(2026, 10, 8),
-      data: { "duration" => 90 }, note: "Rails")
+      data: { "duration" => 90 }, note: "Rails", source: "agent", source_id: agent_request.id)
     expect(tool.entries).to eq(subscription.entries.to_a)
   end
 
@@ -50,7 +51,9 @@ RSpec.describe Agents::LogEntryTool, type: :model do
   end
 
   it "refuses another user's tracker" do
-    other_tool = described_class.new(user: create(:user))
+    other_user = create(:user)
+    other_tool = described_class.new(user: other_user,
+      agent_request: create(:agent_request, user: other_user))
 
     expect(other_tool.call(tracker_key: tracker.key, data: { "duration" => 30 }))
       .to eq(error: "No tracker has key #{tracker.key}.")

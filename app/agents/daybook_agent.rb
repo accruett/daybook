@@ -1,5 +1,5 @@
 class DaybookAgent < RubyLLM::Agent
-  inputs :user
+  inputs :user, :agent_request
 
   instructions trackers: -> {
     subscriptions = user.tracker_subscriptions.active.eager_load(:tracker).merge(Tracker.ordered)
@@ -10,7 +10,7 @@ class DaybookAgent < RubyLLM::Agent
 
   tools do
     [
-      Agents::LogEntryTool.new(user:),
+      Agents::LogEntryTool.new(user:, agent_request:),
       Agents::ListEntriesTool.new(user:),
       Agents::ModifyEntryTool.new(user:),
       Agents::DeleteEntryTool.new(user:)

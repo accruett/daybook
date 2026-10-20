@@ -33,6 +33,18 @@ RSpec.describe AgentRequest, type: :model do
   it { is_expected.to belong_to(:user).optional }
   it { is_expected.to validate_inclusion_of(:provider).in_array(%w[ anthropic openai gemini ]) }
 
+  describe "#entries" do
+    it "has only the agent entries it created" do
+      request = create(:agent_request)
+      subscription = create(:tracker_subscription, user: request.user)
+      logged = create(:entry, tracker_subscription: subscription, source: "agent",
+        source_id: request.id)
+      create(:entry, tracker_subscription: subscription, source: "mcp", source_id: request.id)
+
+      expect(request.entries).to contain_exactly(logged)
+    end
+  end
+
   describe ".today" do
     it "counts only requests made today" do
       travel_to(Time.zone.local(2026, 10, 8, 9)) do
