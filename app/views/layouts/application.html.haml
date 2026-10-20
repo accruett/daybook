@@ -83,11 +83,6 @@
                   form: { data: { turbo: false } } do
                   %i.bi.bi-box-arrow-right.me-2
                   Sign out
-                %hr.dropdown-divider
-                = link_to "https://accruett.com", class: "dropdown-item brand-endorsement" do
-                  %strong Daybook
-                  by Accruett
-                  %i.bi.bi-box-arrow-up-right.ms-1
     = render "shared/flash"
     - if authenticated?
       = render "shared/announcements"

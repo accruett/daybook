@@ -21,8 +21,7 @@ RSpec.describe "Sessions", type: :request do
     it "shows Daybook as an Accruett product" do
       get new_session_path
 
-      expect(response.body).to include("by Accruett", "Daybook is an Accruett product",
-        "https://accruett.com")
+      expect(response.body).to include("by Accruett", "Daybook is an Accruett product")
     end
 
     it "leaves search and link preview tags to the landing page" do

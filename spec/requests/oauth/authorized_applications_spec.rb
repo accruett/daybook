@@ -30,10 +30,10 @@ RSpec.describe "OAuth authorized applications", type: :request do
       assert_select ".settings-tabs a:not(.active)[href=?]", account_path, text: "Account"
     end
 
-    it "links to Accruett from the account menu" do
+    it "shows Daybook as an Accruett product in the navbar" do
       get root_path
 
-      expect(response.body).to include("by Accruett", "https://accruett.com")
+      assert_select ".navbar .brand-by", text: "by Accruett"
     end
 
     it "lists only the user's connected apps, with their host and the MCP URL" do

@@ -3,13 +3,14 @@
   %meta{ name: "turbo-cache-control", content: "no-cache" }/
 - text = recovery_codes_text(@user.username, @codes)
 
+%h1.auth-title Keep this sheet safe
+%p.auth-lead
+  It's the only way back in if you forget your password. Save it in your password manager or
+  print it.
+
 .card.db-card.auth-form-card
   .card-body
     = render "no_email_registrations/steps", current: 2
-    %h1.auth-title Keep this sheet safe
-    %p.auth-lead
-      It's the only way back in if you forget your password. Save it in your password manager or
-      print it.
 
     .recovery-sheet.mb-3
       .recovery-sheet-username

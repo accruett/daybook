@@ -197,7 +197,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Daybook is an Accruett product, shown as "Daybook by Accruett": "Daybook" leads and "by
   Accruett" is smaller muted text (`.brand-by`), never the accent colour. It appears under the
-  brand in every layout, in the auth and landing footers, the account dropdown, emails, the
+  brand in every layout, in the auth and landing footers, emails, the
   marketing layout's description/Open Graph tags, the static error pages in `public/` (self-contained HTML with
   inline CSS copying the Ocean tokens, since the app may be down) and the MCP server's `title` and
   `resource_name`; MCP tool responses carry no branding.
@@ -208,19 +208,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Look is "Ocean" in the Sage style: soft blue-grey ground, deep ocean-blue accent (light
   `#24597e`, dark `#8cc4e8`), Plus Jakarta Sans (vendored in `vendor/assets/stylesheets/fonts`,
   loaded via `@font-face` in `application.css`). Shapes: `.db-card`s are borderless with
-  `--db-radius-card` (22px) and `--db-shadow`; buttons, pagers, nav links and tabs are pills
+  `--db-radius-card` (22px) and `--db-shadow` (`.db-card-soft` adds a softer
+  `--db-surface-soft` background, used only on the sign-up choice page); buttons, pagers, nav links and tabs are pills
   (`.btn-soft` is the accent-tinted secondary button); tracker icons and week cells are circles.
   The finance summary is a light card; the dark `--db-panel` is only for the auth panel and
   landing tiles.
 - Phones (below `sm`) use a 93.75% root size, so rem-based text, spacing and icons all tighten
   together for a more native feel; size new things in `rem` so they follow. Real inputs and
   selects stay at 16px there, because iOS Safari zooms into any field smaller than that.
+- Form fields are one compact size everywhere, auth pages included: `.form-control` /
+  `.form-select` at Bootstrap's small size (0.875rem, ~31px tall; ~33px on phones, whose
+  16px text stays) under a 0.8125rem `.form-label`;
+  don't add per-page field sizes. On phones, modals are 95% wide and centred.
 - The public layouts follow the same scale: `.auth-title` is 1.6rem on phones like `.page-title`,
-  auth subtitles are `p.auth-lead`, auth fields and the submit button are 44px tall, and the auth
+  auth subtitles are `p.auth-lead`, the auth submit button is 44px tall, and the auth
   form is centred vertically at every size (the shell is `100dvh` tall so phone toolbars don't
-  push it off-centre). Sign-up pages (the choice, both forms and the recovery sheet) put their
-  content in a `.card.db-card.auth-form-card` at every size, with the title and lead above it
-  and the Back / Sign in link below it. The landing page uses regular `btn`s,
+  push it off-centre). Every auth-layout page (sign-in, sign-up, password, recovery,
+  confirmation and OAuth consent) puts its content in a `.card.db-card.auth-form-card` at every
+  size, with the centred title and lead above it and the `.auth-switch` link below it; only
+  Sign in has an icon above its title. The landing page uses regular `btn`s,
   not `btn-lg`, and its header shows only Sign in on phones (the hero has Create an account).
 - All colours are `--db-*` tokens in `app/assets/stylesheets/application.css`, mapped onto Bootstrap's `--bs-*` vars (including `--bs-primary`/`--bs-danger` and their
   `-rgb`, so `text-bg-*` and `text-danger` use Ocean colours). Prefer Bootstrap utilities and these tokens over new hard-coded colours.

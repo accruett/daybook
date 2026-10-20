@@ -3,17 +3,19 @@
 %h1.auth-title Choose a new password
 %p.auth-lead You'll be signed out everywhere and can sign in with the new one.
 
-= form_with url: password_path(params[:token]), method: :put do |form|
-  .mb-3
-    = form.label :password, "New password", class: "form-label"
-    = form.password_field :password, class: field_class(@user, :password), required: true,
-      autofocus: true, autocomplete: "new-password", placeholder: "8+ characters",
-      minlength: 8, maxlength: 72
-    = field_error(@user, :password)
-  .mb-4
-    = form.label :password_confirmation, "Confirm new password", class: "form-label"
-    = form.password_field :password_confirmation, required: true, maxlength: 72,
-      class: field_class(@user, :password_confirmation), autocomplete: "new-password",
-      placeholder: "Repeat it"
-    = field_error(@user, :password_confirmation)
-  = form.submit "Save new password", class: "btn btn-primary w-100"
+.card.db-card.auth-form-card
+  .card-body
+    = form_with url: password_path(params[:token]), method: :put do |form|
+      .mb-3
+        = form.label :password, "New password", class: "form-label"
+        = form.password_field :password, class: field_class(@user, :password), required: true,
+          autofocus: true, autocomplete: "new-password", placeholder: "8+ characters",
+          minlength: 8, maxlength: 72
+        = field_error(@user, :password)
+      .mb-4
+        = form.label :password_confirmation, "Confirm new password", class: "form-label"
+        = form.password_field :password_confirmation, required: true, maxlength: 72,
+          class: field_class(@user, :password_confirmation), autocomplete: "new-password",
+          placeholder: "Repeat it"
+        = field_error(@user, :password_confirmation)
+      = form.submit "Save new password", class: "btn btn-primary w-100"

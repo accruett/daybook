@@ -21,8 +21,7 @@
                     class: "week-cell-link", data: { turbo_frame: "entry_modal" },
                     "aria-label": week_cell_label(row[:tracker], day) do
                     %span.week-cell{ class: day[:state].to_s.dasherize }
-                      - unless day[:state] == :logged
-                        %i.bi.bi-plus
+                      %i.bi.bi-plus
                 - else
                   %span.week-cell{ class: day[:state].to_s.dasherize, role: "img",
                     "aria-label": week_cell_label(row[:tracker], day) }

@@ -55,7 +55,7 @@
           = render "layouts/auth/panel"
       .auth-main
         .auth-column
-          %header.auth-header
+          %header.auth-header.text-center
             = link_to root_path, class: "brand" do
               = render "shared/logo"
               %span.brand-name
@@ -71,4 +71,3 @@
             %span.d-flex.gap-3
               = link_to "Terms", terms_path
               = link_to "Privacy", privacy_path
-              = link_to "accruett.com", "https://accruett.com"

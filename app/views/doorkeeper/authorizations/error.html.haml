@@ -3,4 +3,6 @@
 %h1.auth-title Can't connect
 %p.auth-lead= error_response.body[:error_description]
 
-= link_to "Go to Daybook", root_path, class: "btn btn-primary w-100"
+.card.db-card.auth-form-card
+  .card-body
+    = link_to "Go to Daybook", root_path, class: "btn btn-primary w-100"

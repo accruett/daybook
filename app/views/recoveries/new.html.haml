@@ -3,33 +3,35 @@
 %h1.auth-title Use a recovery code
 %p.auth-lead Enter your username and one of your recovery codes to choose a new password.
 
-- if @user&.errors&.include?(:base)
-  .alert.alert-danger{ role: "alert" }= @user.errors[:base].to_sentence
+.card.db-card.auth-form-card
+  .card-body
+    - if @user&.errors&.include?(:base)
+      .alert.alert-danger{ role: "alert" }= @user.errors[:base].to_sentence
 
-= form_with url: recovery_path do |form|
-  .mb-3
-    = form.label :username, class: "form-label"
-    = form.text_field :username, class: "form-control", required: true, autofocus: true,
-      autocomplete: "username", autocapitalize: "none", spellcheck: false,
-      placeholder: "calm-otter-4821", value: params[:username]
-  .mb-3
-    = form.label :code, "Recovery code", class: "form-label"
-    = form.text_field :code, class: "form-control", required: true, autocomplete: "off",
-      autocapitalize: "none", spellcheck: false, placeholder: "xxxx-xxxx", value: params[:code]
-  .mb-3
-    = form.label :password, "New password", class: "form-label"
-    = form.password_field :password, class: field_class(@user, :password), required: true,
-      autocomplete: "new-password", placeholder: "8+ characters", minlength: 8, maxlength: 72
-    = field_error(@user, :password)
-  .mb-4
-    = form.label :password_confirmation, "Confirm new password", class: "form-label"
-    = form.password_field :password_confirmation, required: true, maxlength: 72,
-      class: field_class(@user, :password_confirmation), autocomplete: "new-password",
-      placeholder: "Repeat it"
-    = field_error(@user, :password_confirmation)
-  = form.submit "Save new password", class: "btn btn-primary w-100"
-  %p.form-text.text-center.mt-2
-    This signs you out everywhere and disconnects your AI apps.
+    = form_with url: recovery_path do |form|
+      .mb-3
+        = form.label :username, class: "form-label"
+        = form.text_field :username, class: "form-control", required: true, autofocus: true,
+          autocomplete: "username", autocapitalize: "none", spellcheck: false,
+          placeholder: "calm-otter-4821", value: params[:username]
+      .mb-3
+        = form.label :code, "Recovery code", class: "form-label"
+        = form.text_field :code, class: "form-control", required: true, autocomplete: "off",
+          autocapitalize: "none", spellcheck: false, placeholder: "xxxx-xxxx", value: params[:code]
+      .mb-3
+        = form.label :password, "New password", class: "form-label"
+        = form.password_field :password, class: field_class(@user, :password), required: true,
+          autocomplete: "new-password", placeholder: "8+ characters", minlength: 8, maxlength: 72
+        = field_error(@user, :password)
+      .mb-4
+        = form.label :password_confirmation, "Confirm new password", class: "form-label"
+        = form.password_field :password_confirmation, required: true, maxlength: 72,
+          class: field_class(@user, :password_confirmation), autocomplete: "new-password",
+          placeholder: "Repeat it"
+        = field_error(@user, :password_confirmation)
+      = form.submit "Save new password", class: "btn btn-primary w-100"
+      %p.form-text.text-center.mt-2
+        This signs you out everywhere and disconnects your AI apps.
 
 %p.auth-switch
   Remembered it?

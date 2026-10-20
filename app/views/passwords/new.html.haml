@@ -3,16 +3,18 @@
 %h1.auth-title Forgot your password?
 %p.auth-lead Enter your email and we'll send you a link to set a new one.
 
-= form_with url: passwords_path do |form|
-  .mb-4
-    = form.label :email_address, "Email", class: "form-label"
-    = form.email_field :email_address, class: "form-control", required: true, autofocus: true,
-      autocomplete: "username", placeholder: "you@example.com", value: params[:email_address]
-  = form.submit "Email reset instructions", class: "btn btn-primary w-100"
-
-%p.small.mt-3.mb-0.text-center
-  No email on your account?
-  = link_to "Use a recovery code", new_recovery_path, class: "link-strong"
+.card.db-card.auth-form-card
+  .card-body
+    = form_with url: passwords_path do |form|
+      .mb-4
+        = form.label :email_address, "Email", class: "form-label"
+        = form.email_field :email_address, class: "form-control", required: true,
+          autofocus: true, autocomplete: "username", placeholder: "you@example.com",
+          value: params[:email_address]
+      = form.submit "Email reset instructions", class: "btn btn-primary w-100"
+    %p.small.mt-3.mb-0.text-center
+      No email on your account?
+      = link_to "Use a recovery code", new_recovery_path, class: "link-strong"
 
 %p.auth-switch
   Remembered it?

@@ -39,7 +39,8 @@ export default class extends Controller {
 
   resize() {
     this.inputTarget.style.height = "auto";
-    this.inputTarget.style.height = `${this.inputTarget.scrollHeight}px`;
+    const border = this.inputTarget.offsetHeight - this.inputTarget.clientHeight;
+    this.inputTarget.style.height = `${this.inputTarget.scrollHeight + border}px`;
   }
 
   messageTargetConnected() {

@@ -15,7 +15,8 @@
           - entries.each do |entry|
             %li.log-row
               = tracker_icon(entry.tracker)
-              .flex-grow-1.min-w-0
+              = link_to entry_path(entry), data: { turbo_frame: "entry_modal" },
+                class: "flex-grow-1 min-w-0 text-reset text-decoration-none" do
                 .fw-bold= entry.tracker.name
                 .small.text-body-secondary.text-truncate= entry_summary(entry, entry.tracker)
               = render "entries/actions", entry: entry

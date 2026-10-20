@@ -36,7 +36,7 @@
 
 = render "finance/summary", month: @month
 
-%nav.finance-tabs.mb-4{ "aria-label": "Finance sections" }
+%nav.finance-tabs.my-2{ "aria-label": "Finance sections" }
   - @trackers.each do |tracker|
     .finance-tab{ class: ("is-current" if tracker == @tracker) }
       = link_to new_entry_path(tracker_id: tracker.id, date: entry_date),
