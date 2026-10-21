@@ -90,7 +90,7 @@ RSpec.describe Agents::Ask, type: :service do
 
     request = user.agent_requests.sole
     expect(request).to have_attributes(provider: "gemini", model: "gemini-3.5-flash-lite",
-      message: "coded for 90 minutes", reply: "Logged 1h 30m of Coding.", error: nil,
+      message: "coded for 90 minutes", reply: "Logged 1h 30m of Coding.", error: nil, credits: 1,
       input_tokens: 1200, output_tokens: 80, cost: BigDecimal("0.0004"))
     expect(request.transcript.pluck("role")).to eq(%w[ system user assistant tool assistant ])
     expect(request.transcript.third["tool_calls"]["call_1"]).to include("name" => "log_entry")
@@ -100,6 +100,14 @@ RSpec.describe Agents::Ask, type: :service do
       "content" => "Logged 1h 30m of Coding.", "model" => "gemini-3.5-flash-lite",
       "input_tokens" => 700, "output_tokens" => 20,
       "thinking" => "The user coded for 90 minutes.", "finish_reason" => "stop")
+  end
+
+  it "charges the credits of the user's chosen AI" do
+    user.update!(ai_provider: "anthropic")
+
+    described_class.call(user:, text: "coded for 90 minutes")
+
+    expect(user.agent_requests.sole.credits).to eq(3)
   end
 
   it "keeps the error and reports the failure when the AI fails" do
@@ -115,6 +123,7 @@ RSpec.describe Agents::Ask, type: :service do
     request = user.agent_requests.sole
     expect(request.error).to start_with("RubyLLM::OverloadedError")
     expect(request.reply).to be_nil
+    expect(request.credits).to eq(0)
     expect(request.transcript.pluck("role")).to eq(%w[ system user ])
   end
 
@@ -187,7 +196,8 @@ RSpec.describe Agents::Ask, type: :service do
           [ :user, "6 something" ], [ :assistant, "Which 6, morning or evening?" ],
           [ :user, "6:30 am" ]
         ])
-      expect(user.agent_requests.last).to have_attributes(message: "6:30 am", conversation: first)
+      expect(user.agent_requests.last).to have_attributes(message: "6:30 am", conversation: first,
+        credits: 0)
       expect(result[:conversation_id]).to be_nil
     end
 

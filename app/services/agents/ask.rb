@@ -32,9 +32,13 @@ module Agents
       end
 
       turns = conversation ? earlier_turns(conversation) : []
-      model = AgentRequest::PROVIDERS[@user.ai_provider][:model]
-      request = @user.agent_requests.create!(provider: @user.ai_provider, model:,
-        message: @text, conversation:)
+      provider = AgentRequest::PROVIDERS[@user.ai_provider]
+      model = provider[:model]
+      credits = conversation ? 0 : provider[:credits]
+      request = @user.agent_requests.create!(
+        provider: @user.ai_provider, model:,
+        message: @text, conversation:, credits:
+      )
 
       # Renders app/prompts/daybook_agent/instructions.txt.erb (found by the agent's class name)
       # with today's date and the user's trackers, as the chat's system message. It's sent with
@@ -53,9 +57,14 @@ module Agents
       begin
         response = chat.ask(@text)
       rescue RubyLLM::Error, Faraday::Error => error
-        request.update!(error: "#{error.class}: #{error.message}".first(255), **usage(chat))
-        return { entries:, changed:, deleted:, reply: nil, failed: true,
-          conversation_id: conversation&.id }
+        request.update!(
+          error: "#{error.class}: #{error.message}".first(255),
+          credits: 0, **usage(chat)
+        )
+        return {
+          entries:, changed:, deleted:, reply: nil, failed: true,
+          conversation_id: conversation&.id
+        }
       end
       request.update!(reply: response.content, **usage(chat))
       asked = chat.tools[:ask_user].question.present?

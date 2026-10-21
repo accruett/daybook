@@ -462,7 +462,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Agent tools are `RubyLLM::Tool`s in `app/tools/agents/`, kept separate from the MCP tools in
   `app/tools/` (no shared wrapper); both call the same services (`Agents::LogEntryTool` →
   `Entries::Create`). Return recoverable failures as `{ error: "…" }` so the model can retry.
-- There's no usage limit for now; a credit-based one is planned.
+- Each `AgentRequest` records the `credits` it cost: the provider's `credits` in
+  `AgentRequest::PROVIDERS` (1 credit ≈ $0.0015 of real cost, a whole number, so cheaper models
+  round up to 1). Follow-ups in a conversation cost 0, and a failed request is refunded to 0.
+  Blank text and the no-email wait create no request. Nothing is refused yet; a monthly and
+  daily limit is planned.
 - No-email accounts wait `User::NO_EMAIL_AGENT_WAIT` (7 days) for Tell Daybook:
   `user.agent_unlocks_on` is that date while they wait (nil otherwise). `Agents::Ask` refuses
   with "Tell Daybook unlocks on Monday 26 Oct.", the button stays hidden, and Settings → AI

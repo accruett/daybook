@@ -5,6 +5,7 @@
 #
 #  id              :bigint           not null, primary key
 #  cost            :decimal(12, 8)
+#  credits         :integer          default(0), not null
 #  error           :string
 #  input_tokens    :integer
 #  message         :text
@@ -20,8 +21,9 @@
 #
 # Indexes
 #
-#  index_agent_requests_on_conversation_id  (conversation_id)
-#  index_agent_requests_on_user_id          (user_id)
+#  index_agent_requests_on_conversation_id         (conversation_id)
+#  index_agent_requests_on_user_id                 (user_id)
+#  index_agent_requests_on_user_id_and_created_at  (user_id,created_at)
 #
 # Foreign Keys
 #

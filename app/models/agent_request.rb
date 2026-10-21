@@ -5,6 +5,7 @@
 #
 #  id              :bigint           not null, primary key
 #  cost            :decimal(12, 8)
+#  credits         :integer          default(0), not null
 #  error           :string
 #  input_tokens    :integer
 #  message         :text
@@ -20,8 +21,9 @@
 #
 # Indexes
 #
-#  index_agent_requests_on_conversation_id  (conversation_id)
-#  index_agent_requests_on_user_id          (user_id)
+#  index_agent_requests_on_conversation_id         (conversation_id)
+#  index_agent_requests_on_user_id                 (user_id)
+#  index_agent_requests_on_user_id_and_created_at  (user_id,created_at)
 #
 # Foreign Keys
 #
@@ -30,9 +32,9 @@
 #
 class AgentRequest < ApplicationRecord
   PROVIDERS = {
-    "anthropic" => { name: "Claude", model: "claude-haiku-4-5", icon: "bi-claude" },
-    "openai" => { name: "ChatGPT", model: "gpt-6-luna", icon: "bi-openai" },
-    "gemini" => { name: "Gemini", model: "gemini-3.5-flash-lite", icon: "bi-google" }
+    "anthropic" => { name: "Claude", model: "claude-haiku-4-5", icon: "bi-claude", credits: 3 },
+    "openai" => { name: "ChatGPT", model: "gpt-6-luna", icon: "bi-openai", credits: 1 },
+    "gemini" => { name: "Gemini", model: "gemini-3.5-flash-lite", icon: "bi-google", credits: 1 }
   }.freeze
 
   belongs_to :user, optional: true

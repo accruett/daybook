@@ -29,7 +29,7 @@ RSpec.describe Accounts::Export, type: :service do
       "Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36")
     OauthAccessToken.create!(application:, resource_owner_id: user.id, scopes: "mcp",
       expires_in: 1.hour, connected_at: Time.zone.local(2026, 10, 10, 9))
-    create(:agent_request, user:, message: "slept 7h", reply: "Logged Sleep.")
+    create(:agent_request, user:, credits: 3, message: "slept 7h", reply: "Logged Sleep.")
     create(:agent_request, user: other_user, message: "not mine")
   end
 
@@ -69,8 +69,8 @@ RSpec.describe Accounts::Export, type: :service do
     expect(result[:connected_apps])
       .to eq([ { name: "Claude", connected_at: Time.zone.local(2026, 10, 10, 9) } ])
     expect(result[:tell_daybook_requests]).to contain_exactly(include(
-      "id" => user.agent_requests.sole.id, "provider" => "anthropic", "message" => "slept 7h",
-      "reply" => "Logged Sleep."))
+      "id" => user.agent_requests.sole.id, "provider" => "anthropic", "credits" => 3,
+      "message" => "slept 7h", "reply" => "Logged Sleep."))
   end
 
   it "includes recovery codes as dates only" do

@@ -22,7 +22,10 @@ module Accounts
           .map { |application| connected_app(application) },
         tell_daybook_requests: @user.agent_requests.order(:created_at)
           .map do |request|
-            request.slice(:id, :conversation_id, :created_at, :provider, :message, :reply)
+            request.slice(
+              :id, :conversation_id, :created_at, :provider, :credits, :message,
+              :reply
+            )
           end,
         recovery_codes: @user.recovery_codes.order(:id)
           .map { |code| code.slice(:created_at, :used_at) }
