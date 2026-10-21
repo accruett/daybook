@@ -9,15 +9,18 @@
     %ul.entry-tiles
       - entries.each do |entry|
         - heading, *details = finance_entry_details(entry)
-        %li.entry-tile.pe-3
-          .entry-date
-            %span= l(entry.logged_on, format: "%a")
-            %b= entry.logged_on.day
-          .entry-tile-name
-            .fw-bold= heading || entry.tracker.name
-            - if details.any?
-              .entry-tags
-                - details.each do |detail|
-                  %span.entry-tag= detail
-          .entry-value{ class: ("is-income" if entry.tracker.key == "income") }
-            #{"+" if entry.tracker.key == "income"}#{rupees(entry.data["amount"])}
+        %li.entry-tile
+          = link_to entry_path(entry), data: { turbo_frame: "entry_modal" },
+            class: "entry-tile-link" do
+            .entry-date
+              %span= l(entry.logged_on, format: "%a")
+              %b= entry.logged_on.day
+            .entry-tile-name
+              .fw-bold= heading || entry.tracker.name
+              - if details.any?
+                .entry-tags
+                  - details.each do |detail|
+                    %span.entry-tag= detail
+            .entry-value{ class: ("is-income" if entry.tracker.key == "income") }
+              #{"+" if entry.tracker.key == "income"}#{rupees(entry.data["amount"])}
+          = render "entries/actions", entry: entry

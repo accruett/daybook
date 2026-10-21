@@ -61,6 +61,21 @@ RSpec.describe "Finance", type: :request do
       assert_select ".tile-section .entry-tile .entry-value", text: "₹1,23,456"
     end
 
+    it "opens each entry in the entry modal, with a menu to view, edit or delete it" do
+      entry = build(:entry, tracker_subscription: expense, data: { amount: 450 })
+      entry.save!(validate: false)
+
+      get finance_path(tab: "expense")
+
+      assert_select ".entry-tile" do
+        assert_select "a.entry-tile-link[href=?][data-turbo-frame=entry_modal]",
+          entry_path(entry)
+        assert_select ".dropdown-menu a[href=?]", entry_path(entry), text: /View/
+        assert_select ".dropdown-menu a[href=?]", edit_entry_path(entry), text: /Edit/
+        assert_select ".dropdown-menu form[action=?] button", entry_path(entry), text: /Delete/
+      end
+    end
+
     it "falls back to the current month for a bad month" do
       get finance_path(month: "nope")
 

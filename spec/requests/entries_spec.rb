@@ -165,6 +165,28 @@ RSpec.describe "Entries", type: :request do
       assert_select ".invalid-feedback", text: /isn't a day you can log/
     end
 
+    it "changes an entry's amount and category" do
+      entry = create(:entry, tracker_subscription: money, logged_on: Date.new(2026, 9, 30),
+        data: { amount: 250, category: "Food" })
+
+      patch entry_path(entry), params: { entry: { data: { amount: "300", category: "Rent" } } },
+        headers: turbo_stream
+
+      expect(entry.reload.data).to eq("amount" => 300, "category" => "Rent")
+      assert_select "turbo-stream[action=append][target=toasts] .toast[role=status]",
+        text: /Entry updated\./
+    end
+
+    it "deletes an entry" do
+      entry = create(:entry, tracker_subscription: money, logged_on: Date.new(2026, 9, 30),
+        data: { amount: 250, category: "Food" })
+
+      expect { delete entry_path(entry), headers: turbo_stream }
+        .to change(money.entries, :count).by(-1)
+      assert_select "turbo-stream[action=append][target=toasts] .toast[role=status]",
+        text: /Entry deleted\./
+    end
+
     it "is not found when finance is off" do
       money.update!(active: false)
 

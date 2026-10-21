@@ -50,7 +50,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `user.entries.finance`, including switched-off trackers) and `left_over`. Future months clamp
   to the current one. "Add entry" in the page head and the `+` beside each tab's name open
   the entry modal for that tab's tracker, defaulting to today in the current month or the last
-  day of an earlier one (`finance_entry_date`).
+  day of an earlier one (`finance_entry_date`). Like the Habits page's Entries, each entry
+  tile opens View in the entry modal and has the `entries/_actions` `⋯` menu.
 - Finance stays at exactly three trackers, matching the left-over formula
   (income − spent − invested). New needs become new choice options, not new trackers; transfers,
   loans taken and investment redemptions are deliberately out of scope.
