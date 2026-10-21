@@ -523,7 +523,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   conversations by day from `Agents::History.call(user)`: `{ days: [{ date:, chats: [{ id:,
   message:, reply:, at:, messages:, state:, entries: }] }] }`, where `state` is `:waiting`,
   `:failed`, `:unanswered` or `:done` and `entries` are those the chat logged (still existing;
-  changes and deletes aren't recorded, so they show only in the reply). While `agent_on?` is
+  changes and deletes aren't recorded, so they show only in the reply). On phones a row is just
+  the icon and the one-line truncated message, plus the reply line while it's `:waiting`; the
+  rest of a row shows from `sm` up. While `agent_on?` is
   false it renders `agents/off` (a link to Settings → AI, or the no-email unlock date). A row
   is a `data-turbo-stream` GET to `agents#show` (`/chats/:id`), which fills `#agent-messages`
   with the chat (`agents/_chat`) and replaces the composer; its divider is the panel's `loaded`

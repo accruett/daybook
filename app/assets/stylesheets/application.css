@@ -818,7 +818,7 @@
   left: max(0.75rem, env(safe-area-inset-left, 0px));
   z-index: 1020;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.25rem;
   padding: 0.35rem;
   border-radius: 999px;
@@ -1178,20 +1178,12 @@ li + li .chat-row {
 
 @media (max-width: 575.98px) {
   .chat-row {
-    flex-wrap: wrap;
-    align-items: flex-start;
+    padding: 0.6rem 1rem;
   }
 
-  .chat-row-meta {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    width: calc(100% - 3.1rem);
-    max-width: none;
-    margin-left: 3.1rem;
-  }
-
-  .chat-row-meta .agent-chips {
-    justify-content: flex-start;
+  .chat-row-meta,
+  .chat-row-reply {
+    display: none;
   }
 }
 
