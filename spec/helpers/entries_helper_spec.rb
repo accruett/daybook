@@ -47,13 +47,44 @@ RSpec.describe EntriesHelper, type: :helper do
         quality: "Okay"
       })
 
-      expect(helper.entry_summary(entry, tracker)).to eq("7h 15m (23:30–06:45) · Okay")
+      expect(helper.entry_summary(entry, tracker)).to eq("7h 15m · 23:30–06:45 · Okay")
     end
 
     it "says Logged when nothing was filled in" do
       tracker = build(:tracker, fields: [ { key: "topic", label: "Topic", type: "text" } ])
 
       expect(helper.entry_summary(build(:entry, data: {}), tracker)).to eq("Logged")
+    end
+  end
+
+  describe "#entry_parts" do
+    it "lists the logged values with the main one first" do
+      tracker = build(:tracker, fields: [
+        { key: "duration", label: "Duration", type: "duration", required: true },
+        { key: "topic", label: "Topic", type: "text" },
+        { key: "focus", label: "Focus", type: "choice", options: %w[ Low High ] }
+      ])
+      entry = build(:entry, data: { duration: 148, topic: "coding", focus: "High" })
+
+      expect(helper.entry_parts(entry, tracker)).to eq([ "2h 28m", "coding", "High" ])
+    end
+
+    it "splits a sleep span into its length and its times" do
+      tracker = build(:tracker, fields: [
+        { key: "slept_at", label: "Went to bed", type: "datetime", required: true },
+        { key: "woke_at", label: "Woke up", type: "datetime", required: true }
+      ])
+      entry = build(:entry, data: {
+        slept_at: "2026-10-08T02:00:00+05:30", woke_at: "2026-10-08T09:00:00+05:30"
+      })
+
+      expect(helper.entry_parts(entry, tracker)).to eq([ "7h", "02:00–09:00" ])
+    end
+
+    it "is empty when nothing was filled in" do
+      tracker = build(:tracker, fields: [ { key: "topic", label: "Topic", type: "text" } ])
+
+      expect(helper.entry_parts(build(:entry, data: {}), tracker)).to eq([])
     end
   end
 

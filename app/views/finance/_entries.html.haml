@@ -1,22 +1,23 @@
-.card.db-card
-  .card-header
-    %h2.card-title= title
+%section.tile-section
+  %h2.entry-list-title= title
   - if entries.empty?
-    .card-body.small.text-body-secondary
+    .small.text-body-secondary.px-1
       Nothing logged yet.
       - if Current.user.agent_on? && tracker.suggestion
         .mt-2= render "agents/try", suggestion: tracker.suggestion
   - else
-    %ul.list-unstyled.mb-0
+    %ul.entry-tiles
       - entries.each do |entry|
         - heading, *details = finance_entry_details(entry)
-        %li.log-row
-          .finance-day
-            %b= entry.logged_on.day
+        %li.entry-tile.pe-3
+          .entry-date
             %span= l(entry.logged_on, format: "%a")
-          .flex-grow-1.min-w-0
+            %b= entry.logged_on.day
+          .entry-tile-name
             .fw-bold= heading || entry.tracker.name
             - if details.any?
-              .small.text-body-secondary.text-truncate= details.join(" · ")
-          .finance-amount{ class: ("is-income" if entry.tracker.key == "income") }
+              .entry-tags
+                - details.each do |detail|
+                  %span.entry-tag= detail
+          .entry-value{ class: ("is-income" if entry.tracker.key == "income") }
             #{"+" if entry.tracker.key == "income"}#{rupees(entry.data["amount"])}

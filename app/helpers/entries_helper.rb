@@ -6,10 +6,14 @@ module EntriesHelper
   end
 
   def entry_summary(entry, tracker)
+    entry_parts(entry, tracker).join(" · ").presence || "Logged"
+  end
+
+  def entry_parts(entry, tracker)
     datetimes, others = tracker.fields.partition { |field| field["type"] == "datetime" }
-    parts = [ datetime_span(datetimes.map { |field| entry_time(entry, field) }) ]
+    parts = datetime_parts(datetimes.map { |field| entry_time(entry, field) })
     parts += others.map { |field| entry_value(field, entry.data[field["key"]]) }
-    parts.compact_blank.join(" · ").presence || "Logged"
+    parts.compact_blank
   end
 
   def entry_field_value(entry, field)
@@ -50,13 +54,13 @@ module EntriesHelper
     Time.zone.iso8601(value) if value.present?
   end
 
-  def datetime_span(times)
+  def datetime_parts(times)
     times = times.compact
-    return times.map { |time| l(time, format: "%H:%M") }.join(", ") unless times.size == 2
+    return [ times.map { |time| l(time, format: "%H:%M") }.join(", ") ] unless times.size == 2
 
     from, to = times
     span = "#{l(from, format: "%H:%M")}–#{l(to, format: "%H:%M")}"
-    to > from ? "#{format_duration(((to - from) / 60).round)} (#{span})" : span
+    to > from ? [ format_duration(((to - from) / 60).round), span ] : [ span ]
   end
 
   def entry_value(field, value)

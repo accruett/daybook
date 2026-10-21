@@ -1,29 +1,31 @@
-= link_to chat_path(chat[:id]), class: "chat-row", data: { turbo_stream: true } do
-  - if chat[:entries].any?
-    = tracker_icon(chat[:entries].first.tracker)
-  - else
-    %span.tracker-icon.tint-blue{ "aria-hidden": "true" }
-      %i.bi.bi-stars
-  .chat-row-body
-    .fw-bold.text-truncate= chat[:message]
-    - if chat[:state] == :failed
-      .chat-row-reply.small.text-body-secondary.text-truncate
-        Tell Daybook stopped before answering.
-    - elsif chat[:state] == :waiting
-      .small.text-truncate.text-primary.fw-semibold= chat[:reply]
+= link_to chat_path(chat[:id]), data: { turbo_stream: true },
+  class: [ "chat-tile", ("is-waiting" if chat[:state] == :waiting) ] do
+  .chat-tile-head
+    - if chat[:entries].any?
+      = tracker_icon(chat[:entries].first.tracker)
     - else
-      .chat-row-reply.small.text-body-secondary.text-truncate= chat[:reply]
-  .chat-row-meta
-    .small.text-body-secondary
+      %span.tracker-icon.tint-blue{ "aria-hidden": "true" }
+        %i.bi.bi-stars
+    .chat-tile-message.fw-bold.text-truncate= chat[:message]
+    .chat-tile-time.small.text-body-secondary
       = chat_time(chat[:at])
       - if chat[:messages] > 1
         · #{chat[:messages]} messages
-    .agent-chips
-      - if chat[:state] == :waiting
-        %span.chat-state.is-waiting Waiting for your answer
-      - elsif chat[:state] == :unanswered
-        %span.chat-state Not answered
-      - elsif chat[:state] == :failed
-        %span.chat-state.is-failed Didn't go through
-      - chat[:entries].each do |entry|
-        = render "agents/entry_chip", entry:
+  .chat-tile-body
+    - if chat[:state] == :failed
+      .chat-tile-reply.small.text-body-secondary
+        Tell Daybook stopped before answering.
+    - elsif chat[:state] == :waiting
+      .chat-tile-reply.is-question.small.text-primary.fw-semibold= chat[:reply]
+    - else
+      .chat-tile-reply.small.text-body-secondary= chat[:reply]
+    - if chat[:state] != :done || chat[:entries].any?
+      .agent-chips
+        - if chat[:state] == :waiting
+          %span.chat-state.is-waiting Waiting for your answer
+        - elsif chat[:state] == :unanswered
+          %span.chat-state Not answered
+        - elsif chat[:state] == :failed
+          %span.chat-state.is-failed Didn't go through
+        - chat[:entries].each do |entry|
+          = render "agents/entry_chip", entry:

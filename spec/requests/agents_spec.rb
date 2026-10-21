@@ -211,9 +211,9 @@ RSpec.describe "Agents", type: :request do
 
       expect(response).to have_http_status(:ok)
       assert_select ".app-nav-link[aria-current=page]", text: "Chats"
-      assert_select "a.chat-row[href=?][data-turbo-stream]", chat_path(conversation),
+      assert_select "a.chat-tile.is-waiting[href=?][data-turbo-stream]", chat_path(conversation),
         text: /slept at 11:40.*What time did you wake up\?.*Waiting for your answer/m
-      assert_select ".chat-row", count: 1
+      assert_select ".chat-day.tile-section .chat-tile", count: 1
       assert_select "#agent-panel"
     end
 

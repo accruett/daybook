@@ -183,9 +183,10 @@ RSpec.describe "Dashboard", type: :request do
       get root_path
 
       assert_select ".entry-day-title", count: 2 do |titles|
-        expect(titles.map(&:text)).to eq([ "Thursday, 8 Oct", "Tuesday, 6 Oct" ])
+        expect(titles.map { it.text.squish }).to eq([ "Thursday 8 Oct", "Tuesday 6 Oct" ])
       end
-      assert_select ".entry-day:first-of-type .log-row", text: /1h 35m/
+      assert_select ".tile-section .entry-day:first-of-type .entry-tile .entry-value",
+        text: "1h 35m"
       assert_select "a[href=?][data-turbo-frame=entry_modal]", entry_path(entry), text: /View/
       assert_select "a[href=?][data-turbo-frame=entry_modal]", edit_entry_path(entry)
       assert_select "form[action=?][data-turbo-confirm] button", entry_path(entry), text: /Delete/
@@ -194,7 +195,7 @@ RSpec.describe "Dashboard", type: :request do
     it "says when nothing was logged in the week" do
       get root_path
 
-      assert_select ".card", text: /Nothing logged this week./
+      assert_select ".tile-section", text: /Nothing logged this week./
       assert_select "[data-agent-text]", count: 0
     end
 

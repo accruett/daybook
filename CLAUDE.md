@@ -67,9 +67,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - The Habits page is, top to bottom: the "Habits" title, the week pager and Edit habits
   (`.habits-head`: one line from `sm` up, the title on its own line on phones); the week grid
   (no card header or pager; it fits a phone by wrapping tracker names, so don't give it a
-  min-width); and an "Entries" card listing `week[:entries]` by day,
+  min-width); and an "Entries" section listing `week[:entries]` by day,
   each entry with a `⋯` menu (`entries/_actions`: View, Edit, Delete). Logging is through the
   grid's cells; there's no separate day's-log card.
+- Records (Habits entries, Finance entries, Chats) are separate tiles inside a `.tile-section`
+  (a bordered box with no background, its heading inside; Chats has one per day), not rows in
+  one card:
+  `.entry-tiles` of `.entry-tile` (icon or `.entry-date`, name, other values as `.entry-tag`s,
+  the main value as `.entry-value` on the right) and `.chat-tiles` of `.chat-tile`.
+  `entry_parts(entry, tracker)` gives an entry's values with the main one first (so a tracker's
+  first field should be the value people say); `entry_summary` joins them for chips.
 
 ## Domain: entries
 
@@ -527,7 +534,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   conversations by day from `Agents::History.call(user)`: `{ days: [{ date:, chats: [{ id:,
   message:, reply:, at:, messages:, state:, entries: }] }] }`, where `state` is `:waiting`,
   `:failed`, `:unanswered` or `:done` and `entries` are those the chat logged (still existing;
-  changes and deletes aren't recorded, so they show only in the reply). On phones a row is just
+  changes and deletes aren't recorded, so they show only in the reply). On phones a tile is just
   the icon and the one-line truncated message, plus the reply line while it's `:waiting`; the
   rest of a row shows from `sm` up. While `agent_on?` is
   false it renders `agents/off` (a link to Settings → AI, or the no-email unlock date). A row

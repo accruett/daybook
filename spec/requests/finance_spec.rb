@@ -57,7 +57,8 @@ RSpec.describe "Finance", type: :request do
 
       get finance_path(tab: "expense")
 
-      expect(response.body).to include("₹1,23,456", "Expenses · October 2026")
+      expect(response.body).to include("Expenses · October 2026")
+      assert_select ".tile-section .entry-tile .entry-value", text: "₹1,23,456"
     end
 
     it "falls back to the current month for a bad month" do

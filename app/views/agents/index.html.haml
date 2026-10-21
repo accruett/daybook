@@ -17,12 +17,11 @@
         up again if Tell Daybook asked you something today.
 - else
   - @history[:days].each do |day|
-    %section.chat-day
+    %section.chat-day.tile-section
       %h2.chat-day-title= chat_day(day[:date])
-      .card.db-card
-        %ul.list-unstyled.mb-0
-          - day[:chats].each do |chat|
-            %li= render "agents/chat_row", chat:
+      %ul.chat-tiles
+        - day[:chats].each do |chat|
+          %li= render "agents/chat_row", chat:
   %p.small.text-body-secondary.text-center
     Chats are kept for 30 days. The entries they logged stay.
 

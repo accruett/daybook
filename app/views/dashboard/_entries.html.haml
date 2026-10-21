@@ -1,22 +1,30 @@
-.card.db-card
-  .card-header
-    %h2.card-title Entries
+%section.tile-section
+  -# %h2.entry-list-title Entries
   - if week[:entries].empty?
     - suggestion = agent_suggestions(Current.user).first if Current.user.agent_on?
-    .card-body.small.text-body-secondary
+    .small.text-body-secondary.px-1
       Nothing logged this week.
       - if suggestion
         .mt-2= render "agents/try", suggestion:
   - else
     - week[:entries].each do |date, entries|
       %section.entry-day
-        %h3.entry-day-title= l(date, format: "%A, %-d %b")
-        %ul.list-unstyled.mb-0
+        %h3.entry-day-title
+          = l(date, format: "%A")
+          %span= l(date, format: "%-d %b")
+        %ul.entry-tiles
           - entries.each do |entry|
-            %li.log-row
-              = tracker_icon(entry.tracker)
+            - value, *tags = entry_parts(entry, entry.tracker)
+            %li.entry-tile
               = link_to entry_path(entry), data: { turbo_frame: "entry_modal" },
-                class: "flex-grow-1 min-w-0 text-reset text-decoration-none" do
-                .fw-bold= entry.tracker.name
-                .small.text-body-secondary.text-truncate= entry_summary(entry, entry.tracker)
+                class: "entry-tile-link" do
+                = tracker_icon(entry.tracker)
+                .entry-tile-name
+                  .fw-bold= entry.tracker.name
+                  - if tags.any?
+                    .entry-tags
+                      - tags.each do |tag|
+                        %span.entry-tag= tag
+                - if value
+                  .entry-value= value
               = render "entries/actions", entry: entry
