@@ -48,7 +48,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `Finance::Month.call` is the read model for the Finance page and returns a plain Hash:
   `date`, `current`, `income`, `expense`, `investment` (each `{ entries:, total: }`, from
   `user.entries.finance`, including switched-off trackers) and `left_over`. Future months clamp
-  to the current one. "Add entry" in the page head and the `+` beside each tab's name open
+  to the current one. Like the Habits page (week | Entries), the page under its head is two
+  `.col-lg-6` columns in a `.row.g-4`: the summary, then the tabs and their entries. "Add entry" in the page head and the `+` beside each tab's name open
   the entry modal for that tab's tracker, defaulting to today in the current month or the last
   day of an earlier one (`finance_entry_date`). Like the Habits page's Entries, each entry
   tile opens View in the entry modal and has the `entries/_actions` `⋯` menu.
@@ -228,7 +229,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `--db-radius-card` (22px) and `--db-shadow` (`.db-card-soft` adds a softer
   `--db-surface-soft` background, used only on the sign-up choice page); buttons, pagers, nav links and tabs are pills
   (`.btn-soft` is the accent-tinted secondary button); tracker icons and week cells are circles.
-  The finance summary is a light card; the dark `--db-panel` is only for the auth panel and
+  The finance summary is light cards: Income, Spent, Invested and Left over as `.col-6` cards
+  (two to a row at every width), then the split bar and legend in a full-width card; the dark `--db-panel` is only for the auth panel and
   landing tiles.
 - Phones (below `sm`) use a 93.75% root size, so rem-based text, spacing and icons all tighten
   together for a more native feel; size new things in `rem` so they follow. Real inputs and

@@ -42,6 +42,21 @@ RSpec.describe "Finance", type: :request do
       assert_select "[data-agent-text]", count: 0
     end
 
+    it "shows the summary beside the tabs and entries, like the Habits page" do
+      get finance_path
+
+      assert_select ".row > .col-lg-6", count: 2
+      assert_select ".col-lg-6:first-child > .finance-summary"
+      assert_select ".col-lg-6:last-child > .tile-section > .finance-tabs"
+    end
+
+    it "shows the month's totals as four cards, two to a row, above the split" do
+      get finance_path
+
+      assert_select ".finance-totals > .col-6 > .finance-total .finance-total-label", count: 4
+      assert_select ".finance-totals + .finance-split-card .finance-legend"
+    end
+
     it "offers the tab's suggestion to Tell Daybook when the tab is empty" do
       user.update!(ai_provider: "anthropic")
       trackers.second.update!(suggestion: "Spent ₹450 on lunch")
