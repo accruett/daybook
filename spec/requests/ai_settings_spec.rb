@@ -26,17 +26,23 @@ RSpec.describe "AI settings", type: :request do
     end
 
     it "shows what each AI costs and the credits left" do
+      user.update!(created_at: Time.zone.local(2026, 3, 15, 9))
       travel_to Time.zone.local(2026, 10, 21, 10) do
         create(:agent_request, user:, credits: 3, created_at: Time.zone.local(2026, 10, 21, 9))
-        create(:agent_request, user:, credits: 10, created_at: Time.zone.local(2026, 10, 5))
+        create(:agent_request, user:, credits: 10, created_at: Time.zone.local(2026, 10, 16))
 
         get ai_setting_path
       end
 
       assert_select "label[for=user_ai_provider_anthropic]", text: /3 credits a message/
       assert_select "label[for=user_ai_provider_gemini]", text: /1 credit a message/
-      assert_select "dd", text: /87 of 100 left, back on\s+Sunday 1 Nov/
+      assert_select "dd", text: /87 of 100 left, back on\s+Sunday 15 Nov/
       assert_select "dd", text: /22 of 25 left, back tomorrow/
+      assert_select "dt button[data-controller=popover][data-bs-trigger=focus]" \
+        "[aria-label='About the daily limit']" do |button|
+        expect(button.attr("data-bs-content").value)
+          .to eq("Up to a quarter of the month's credits a day, so they last all month.")
+      end
     end
 
     it "doesn't mention unlocking for an account with an email" do

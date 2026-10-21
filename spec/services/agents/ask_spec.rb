@@ -232,6 +232,8 @@ RSpec.describe Agents::Ask, type: :service do
   context "when the credits run out" do
     around { |example| travel_to(Time.zone.local(2026, 10, 21, 10)) { example.run } }
 
+    before { user.update!(created_at: Time.zone.local(2026, 3, 15, 9)) }
+
     it "allows a message that uses the last of today's credits" do
       create(:agent_request, user:, credits: 24)
 
@@ -253,12 +255,12 @@ RSpec.describe Agents::Ask, type: :service do
     end
 
     it "refuses once this month's credits are used" do
-      create(:agent_request, user:, credits: 100, created_at: Time.zone.local(2026, 10, 5))
+      create(:agent_request, user:, credits: 100, created_at: Time.zone.local(2026, 10, 16))
 
       result = described_class.call(user:, text: "coded for 90 minutes")
 
       expect(result[:reply])
-        .to eq("You've used this month's credits. They're back on Sunday 1 Nov.")
+        .to eq("You've used this month's credits. They're back on Sunday 15 Nov.")
       expect(DaybookAgent).not_to have_received(:chat)
     end
 

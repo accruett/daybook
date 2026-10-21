@@ -91,9 +91,10 @@ module Agents
       end
 
       def out_of_credits_reply(credits)
-        if Agents::Credits.call(@user)[:month_left] < credits
-          next_month = Date.current.next_month.beginning_of_month
-          "You've used this month's credits. They're back on #{next_month.strftime("%A %-d %b")}."
+        left = Agents::Credits.call(@user)
+        if left[:month_left] < credits
+          "You've used this month's credits. They're back on " \
+          "#{left[:month_resets_on].strftime("%A %-d %b")}."
         else
           "You've used today's credits. They're back tomorrow."
         end

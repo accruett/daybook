@@ -50,8 +50,16 @@
             %dt.col-5.fw-semibold This month
             %dd.col-7
               #{@credits[:month_left]} of #{User::MONTHLY_AGENT_CREDITS} left, back on
-              #{Date.current.next_month.beginning_of_month.strftime("%A %-d %b")}
-            %dt.col-5.fw-semibold Today
+              #{@credits[:month_resets_on].strftime("%A %-d %b")}
+            %dt.col-5.fw-semibold
+              Today
+              %button.btn.btn-link.p-0.ms-1.align-baseline{ type: "button",
+                "aria-label": "About the daily limit",
+                data: { controller: "popover", bs_toggle: "popover", bs_trigger: "focus",
+                  bs_placement: "top",
+                  bs_content: "Up to a quarter of the month's credits a day, " \
+                    "so they last all month." } }
+                %i.bi.bi-info-circle{ "aria-hidden": "true" }
             %dd.col-7.mb-0
               #{@credits[:today_left]} of #{User::DAILY_AGENT_CREDITS} left, back tomorrow
       .card.db-card.flex-grow-1

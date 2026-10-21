@@ -174,6 +174,33 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#credits_month" do
+    let(:user) { create(:user, created_at: Time.zone.local(2026, 3, 15, 23, 30)) }
+
+    it "runs from the latest signup anniversary to the next one" do
+      travel_to Time.zone.local(2026, 10, 15, 0, 0)
+      expect(user.credits_month).to eq(Date.new(2026, 10, 15)...Date.new(2026, 11, 15))
+
+      travel_to Time.zone.local(2026, 10, 14, 23, 59)
+      expect(user.credits_month).to eq(Date.new(2026, 9, 15)...Date.new(2026, 10, 15))
+    end
+
+    it "starts on the signup day" do
+      travel_to Time.zone.local(2026, 3, 15, 23, 45)
+      expect(user.credits_month).to eq(Date.new(2026, 3, 15)...Date.new(2026, 4, 15))
+    end
+
+    it "falls back to the last day of shorter months without drifting" do
+      user = create(:user, created_at: Time.zone.local(2026, 1, 31, 9))
+
+      travel_to Time.zone.local(2026, 3, 1, 9)
+      expect(user.credits_month).to eq(Date.new(2026, 2, 28)...Date.new(2026, 3, 31))
+
+      travel_to Time.zone.local(2026, 4, 5, 9)
+      expect(user.credits_month).to eq(Date.new(2026, 3, 31)...Date.new(2026, 4, 30))
+    end
+  end
+
   describe "#agent_on?" do
     it "is true once an AI is chosen and no no-email wait is left" do
       expect(create(:user)).not_to be_agent_on

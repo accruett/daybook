@@ -6,6 +6,6 @@ module AgentsHelper
   end
 
   def agent_credits_left_today(user)
-    Agents::Credits.call(user).values.min
+    Agents::Credits.call(user).values_at(:month_left, :today_left).min
   end
 end

@@ -85,6 +85,14 @@ class User < ApplicationRecord
     unlocks_on if username.present? && unlocks_on.after?(Date.current)
   end
 
+  def credits_month
+    today = Date.current
+    signed_up_on = created_at.to_date
+    months = (today.year - signed_up_on.year) * 12 + today.month - signed_up_on.month
+    months -= 1 if signed_up_on.advance(months:).after?(today)
+    signed_up_on.advance(months:)...signed_up_on.advance(months: months + 1)
+  end
+
   def agent_on?
     ai_provider.present? && agent_unlocks_on.nil?
   end
