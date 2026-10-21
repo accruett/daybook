@@ -14,7 +14,7 @@ RSpec.describe "AI settings", type: :request do
       expect(response).to have_http_status(:ok)
       assert_select ".settings-tabs a.active[aria-current=page]", text: "AI"
       assert_select "input#user_ai_provider_[checked]"
-      assert_select "label[for=user_ai_provider_anthropic]", text: "Claude"
+      assert_select "label[for=user_ai_provider_anthropic]", text: /\AClaude/
     end
 
     it "shows each AI with its logo" do
@@ -23,6 +23,20 @@ RSpec.describe "AI settings", type: :request do
       assert_select "label[for=user_ai_provider_anthropic] i.bi-claude"
       assert_select "label[for=user_ai_provider_openai] i.bi-openai"
       assert_select "label[for=user_ai_provider_gemini] i.bi-google"
+    end
+
+    it "shows what each AI costs and the credits left" do
+      travel_to Time.zone.local(2026, 10, 21, 10) do
+        create(:agent_request, user:, credits: 3, created_at: Time.zone.local(2026, 10, 21, 9))
+        create(:agent_request, user:, credits: 10, created_at: Time.zone.local(2026, 10, 5))
+
+        get ai_setting_path
+      end
+
+      assert_select "label[for=user_ai_provider_anthropic]", text: /3 credits a message/
+      assert_select "label[for=user_ai_provider_gemini]", text: /1 credit a message/
+      assert_select "dd", text: /87 of 100 left, back on\s+Sunday 1 Nov/
+      assert_select "dd", text: /22 of 25 left, back tomorrow/
     end
 
     it "doesn't mention unlocking for an account with an email" do
@@ -100,7 +114,7 @@ RSpec.describe "AI settings", type: :request do
 
       assert_select "#agent-panel-dock[data-turbo-permanent] #agent-panel" \
         ".offcanvas[data-bs-backdrop=static]" do
-        assert_select "#agent-status", text: "Claude"
+        assert_select "#agent-status", text: /Claude ·\s+25 credits left today/
         assert_select ".agent-suggestions button", text: "Coded for 2 hours"
         assert_select "form[action='#{agent_path}'] textarea[name=text]"
       end

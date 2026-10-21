@@ -474,6 +474,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   credits it refuses without calling the AI, and says which limit ran out and when the credits
   come back. Follow-ups cost 0, so a question Tell Daybook asked can always be answered. Paid
   plans will raise these numbers.
+- Credits show in two places. The panel's `agents/_status` shows "Claude · 22 credits left
+  today" (`agent_credits_left_today`, the smaller of the two limits), in `text-danger` once
+  it's below one message's cost. It's re-rendered after each turn. Settings → AI shows each
+  provider's credits a message next to its name, plus a Credits card with this month's and
+  today's credits left and when they come back.
 - No-email accounts wait `User::NO_EMAIL_AGENT_WAIT` (7 days) for Tell Daybook:
   `user.agent_unlocks_on` is that date while they wait (nil otherwise). `Agents::Ask` refuses
   with "Tell Daybook unlocks on Monday 26 Oct.", the button stays hidden, and Settings → AI

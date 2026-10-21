@@ -1,5 +1,5 @@
 class AiSettingsController < ApplicationController
-  before_action :set_user
+  before_action :set_user, :set_credits
 
   def show
   end
@@ -15,6 +15,10 @@ class AiSettingsController < ApplicationController
   private
     def set_user
       @user = User.find(Current.user.id)
+    end
+
+    def set_credits
+      @credits = Agents::Credits.call(@user)
     end
 
     def notice_for(user)

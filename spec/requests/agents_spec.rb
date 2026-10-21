@@ -39,6 +39,8 @@ RSpec.describe "Agents", type: :request do
         'action="refresh"')
       expect(response.body).not_to include("toast")
       assert_select "textarea[name=text]", text: ""
+      assert_select "#agent-status", text: /Claude ·\s+22 credits left today/
+      assert_select "#agent-status .text-danger", count: 0
       expect(chat).to have_received(:ask).with("coded 90 min")
     end
 
@@ -146,6 +148,7 @@ RSpec.describe "Agents", type: :request do
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("You&#39;ve used today&#39;s credits.")
       assert_select "textarea[name=text]", text: "coded 90 min"
+      assert_select "#agent-status .text-danger", text: "0 credits left today"
       expect(DaybookAgent).not_to have_received(:chat)
     end
 

@@ -1,1 +1,6 @@
-%p.agent-status#agent-status= AgentRequest::PROVIDERS[Current.user.ai_provider][:name]
+- provider = AgentRequest::PROVIDERS[Current.user.ai_provider]
+- left = agent_credits_left_today(Current.user)
+%p.agent-status#agent-status
+  #{provider[:name]} ·
+  %span{ class: ("text-danger" if left < provider[:credits]) }
+    #{pluralize(left, "credit")} left today

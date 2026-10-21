@@ -4,4 +4,8 @@ module AgentsHelper
     subscriptions.where.not(trackers: { suggestion: nil }).limit(3)
       .map { |subscription| subscription.tracker.suggestion }
   end
+
+  def agent_credits_left_today(user)
+    Agents::Credits.call(user).values.min
+  end
 end
