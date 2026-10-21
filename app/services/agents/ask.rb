@@ -70,7 +70,7 @@ module Agents
       rescue RubyLLM::Error, Faraday::Error => error
         request.update!(
           error: "#{error.class}: #{error.message}".first(255),
-          credits: 0, **usage(chat)
+          credits: 0, **usage(chat, provider)
         )
         return {
           entries:, changed:, deleted:, reply: nil, failed: true,
@@ -78,7 +78,7 @@ module Agents
         }
       end
       asked = chat.tools[:ask_user].question.present?
-      request.update!(reply: response.content, asked:, **usage(chat))
+      request.update!(reply: response.content, asked:, **usage(chat, provider))
 
       { entries:, changed:, deleted:, reply: response.content, failed: false,
         conversation_id: (request.conversation_id || request.id if asked) }
@@ -111,13 +111,31 @@ module Agents
         end
       end
 
-      def usage(chat)
+      def usage(chat, provider)
+        model = RubyLLM::Model.new(id: provider[:model], provider: @user.ai_provider,
+          pricing: provider[:pricing])
+        tokens = chat.tokens
+
         {
           transcript: chat.messages.map(&:to_h),
-          input_tokens: chat.tokens.input,
-          output_tokens: chat.tokens.output,
-          cost: chat.cost.total
+          input_tokens: tokens.input,
+          output_tokens: tokens.output,
+          cost: model.cost_for(tokens).total
         }
       end
+
+    # Old cost computations, kept to compare against:
+    #
+    # Committed: whole chat priced from ruby_llm's registry.
+    #   cost: chat.cost.total
+    #
+    # Previous draft: Daybook's prices, but the chat's summed tokens priced once.
+    #   cost: priced_model.cost_for(chat.tokens).total
+    #
+    #   def priced_model
+    #     provider = AgentRequest::PROVIDERS[@user.ai_provider]
+    #     RubyLLM::Model.new(id: provider[:model], provider: @user.ai_provider,
+    #       pricing: provider[:pricing])
+    #   end
   end
 end

@@ -514,7 +514,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `chat.messages` as its full `to_h`, unfiltered: each message once, including per-call tokens,
   `finish_reason` and thinking; a call's input is the messages before it), `input_tokens`,
   `output_tokens`, `cost`
-  (USD) and `error` (a `RubyLLM::Error` or `Faraday::Error`, since ruby_llm lets timeouts and
+  (USD, priced from the provider's `pricing` in `AgentRequest::PROVIDERS`, not
+  ruby_llm's registry; change it whenever the model or its price changes, including the
+  cache-read price for OpenAI and Gemini's automatic caching, or `cost` is
+  nil; `DaybookAgent` doesn't turn on prompt caching, so there are no cache-write prices: add
+  them if it ever does) and `error` (a `RubyLLM::Error` or `Faraday::Error`, since ruby_llm lets timeouts and
   connection failures through as Faraday's; recorded and returned as `failed: true`, not
   raised). `Agents::Cleanup` (daily,
   `config/recurring.yml`; `bin/rails agents:cleanup`) clears the text fields after 30 days,

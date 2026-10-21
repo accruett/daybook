@@ -17,8 +17,7 @@ RSpec.describe Agents::Ask, type: :service do
   before do
     create(:tracker_subscription, user:, tracker:)
     allow(DaybookAgent).to receive(:chat).and_return(chat)
-    allow(chat).to receive_messages(tokens: RubyLLM::Tokens.new(input: 1200, output: 80),
-      cost: RubyLLM::Cost.new(total: 0.0004))
+    allow(chat).to receive(:tokens).and_return(RubyLLM::Tokens.new(input: 1200, output: 80))
     allow(chat).to receive(:ask) do |text|
       chat.add_message(role: :user, content: text)
       chat.add_message(role: :assistant, content: "", tool_calls: { "call_1" => tool_call })
@@ -92,7 +91,7 @@ RSpec.describe Agents::Ask, type: :service do
     request = user.agent_requests.sole
     expect(request).to have_attributes(provider: "gemini", model: "gemini-3.5-flash-lite",
       message: "coded for 90 minutes", reply: "Logged 1h 30m of Coding.", error: nil, credits: 1,
-      input_tokens: 1200, output_tokens: 80, cost: BigDecimal("0.0004"))
+      input_tokens: 1200, output_tokens: 80, cost: BigDecimal("0.00056"))
     expect(request.transcript.pluck("role")).to eq(%w[ system user assistant tool assistant ])
     expect(request.transcript.third["tool_calls"]["call_1"]).to include("name" => "log_entry")
     expect(request.transcript.fourth).to include("tool_call_id" => "call_1",
@@ -101,6 +100,26 @@ RSpec.describe Agents::Ask, type: :service do
       "content" => "Logged 1h 30m of Coding.", "model" => "gemini-3.5-flash-lite",
       "input_tokens" => 700, "output_tokens" => 20,
       "thinking" => "The user coded for 90 minutes.", "finish_reason" => "stop")
+  end
+
+  it "prices the usage with Daybook's own rates, not ruby_llm's registry" do
+    gemini = AgentRequest::PROVIDERS["gemini"].merge(
+      pricing: { text_tokens: { standard: { input_per_million: 2, output_per_million: 10 } } }
+    )
+    stub_const("AgentRequest::PROVIDERS", AgentRequest::PROVIDERS.merge("gemini" => gemini))
+
+    described_class.call(user:, text: "coded for 90 minutes")
+
+    expect(user.agent_requests.sole.cost).to eq(BigDecimal("0.0032"))
+  end
+
+  it "prices cached input at the cache-read rate" do
+    allow(chat).to receive(:tokens)
+      .and_return(RubyLLM::Tokens.new(input: 200, output: 20, cache_read: 1000))
+
+    described_class.call(user:, text: "coded for 90 minutes")
+
+    expect(user.agent_requests.sole.cost).to eq(BigDecimal("0.00014"))
   end
 
   it "charges the credits of the user's chosen AI" do
@@ -125,6 +144,8 @@ RSpec.describe Agents::Ask, type: :service do
     expect(request.error).to start_with("RubyLLM::OverloadedError")
     expect(request.reply).to be_nil
     expect(request.credits).to eq(0)
+    expect(request).to have_attributes(input_tokens: 1200, output_tokens: 80,
+      cost: BigDecimal("0.00056"))
     expect(request.transcript.pluck("role")).to eq(%w[ system user ])
   end
 

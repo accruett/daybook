@@ -38,6 +38,15 @@ RSpec.describe AgentRequest, type: :model do
   it { is_expected.to belong_to(:conversation).class_name("AgentRequest").optional }
   it { is_expected.to validate_inclusion_of(:provider).in_array(%w[ anthropic openai gemini ]) }
 
+  it "prices input, output and cache reads for every provider" do
+    AgentRequest::PROVIDERS.each_value do |provider|
+      expect(provider[:pricing][:text_tokens][:standard]).to include(
+        input_per_million: a_value > 0, output_per_million: a_value > 0,
+        cache_read_input_per_million: a_value > 0
+      )
+    end
+  end
+
   describe "#entries" do
     it "has only the agent entries it created" do
       request = create(:agent_request)

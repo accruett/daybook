@@ -33,9 +33,24 @@
 #
 class AgentRequest < ApplicationRecord
   PROVIDERS = {
-    "anthropic" => { name: "Claude", model: "claude-haiku-4-5", icon: "bi-claude", credits: 3 },
-    "openai" => { name: "ChatGPT", model: "gpt-6-luna", icon: "bi-openai", credits: 1 },
-    "gemini" => { name: "Gemini", model: "gemini-3.5-flash-lite", icon: "bi-google", credits: 1 }
+    "anthropic" => {
+      name: "Claude", model: "claude-haiku-4-5", icon: "bi-claude", credits: 3,
+      pricing: { text_tokens: { standard: {
+        input_per_million: 1, output_per_million: 5, cache_read_input_per_million: 0.1
+      } } }
+    },
+    "openai" => {
+      name: "ChatGPT", model: "gpt-6-luna", icon: "bi-openai", credits: 1,
+      pricing: { text_tokens: { standard: {
+        input_per_million: 0.1, output_per_million: 0.5, cache_read_input_per_million: 0.01
+      } } }
+    },
+    "gemini" => {
+      name: "Gemini", model: "gemini-3.5-flash-lite", icon: "bi-google", credits: 1,
+      pricing: { text_tokens: { standard: {
+        input_per_million: 0.3, output_per_million: 2.5, cache_read_input_per_million: 0.03
+      } } }
+    }
   }.freeze
 
   belongs_to :user, optional: true
