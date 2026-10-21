@@ -465,8 +465,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Each `AgentRequest` records the `credits` it cost: the provider's `credits` in
   `AgentRequest::PROVIDERS` (1 credit ≈ $0.0015 of real cost, a whole number, so cheaper models
   round up to 1). Follow-ups in a conversation cost 0, and a failed request is refunded to 0.
-  Blank text and the no-email wait create no request. Nothing is refused yet; a monthly and
-  daily limit is planned.
+  Blank text and the no-email wait create no request.
+- Credits are limited per calendar month (`User::MONTHLY_AGENT_CREDITS`, back on the 1st) and
+  per day (`User::DAILY_AGENT_CREDITS`, a quarter of the month), both in Mumbai time.
+  `Agents::Credits.call(user)` is the read model and returns `{ month_left:, today_left: }`,
+  summed from `agent_requests.credits`. `Agents::Ask` checks and creates the request under
+  `user.with_lock`, so two tabs can't both spend the last credit. When there aren't enough
+  credits it refuses without calling the AI, and says which limit ran out and when the credits
+  come back. Follow-ups cost 0, so a question Tell Daybook asked can always be answered. Paid
+  plans will raise these numbers.
 - No-email accounts wait `User::NO_EMAIL_AGENT_WAIT` (7 days) for Tell Daybook:
   `user.agent_unlocks_on` is that date while they wait (nil otherwise). `Agents::Ask` refuses
   with "Tell Daybook unlocks on Monday 26 Oct.", the button stays hidden, and Settings → AI

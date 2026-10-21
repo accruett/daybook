@@ -138,6 +138,17 @@ RSpec.describe "Agents", type: :request do
       end
     end
 
+    it "says when the credits run out and keeps the typed text" do
+      create(:agent_request, user:, credits: User::DAILY_AGENT_CREDITS)
+
+      post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("You&#39;ve used today&#39;s credits.")
+      assert_select "textarea[name=text]", text: "coded 90 min"
+      expect(DaybookAgent).not_to have_received(:chat)
+    end
+
     it "says so when the AI provider fails" do
       allow(chat).to receive(:ask).and_raise(RubyLLM::OverloadedError)
 

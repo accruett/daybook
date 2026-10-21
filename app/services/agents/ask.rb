@@ -35,10 +35,21 @@ module Agents
       provider = AgentRequest::PROVIDERS[@user.ai_provider]
       model = provider[:model]
       credits = conversation ? 0 : provider[:credits]
-      request = @user.agent_requests.create!(
-        provider: @user.ai_provider, model:,
-        message: @text, conversation:, credits:
-      )
+      request = @user.with_lock do
+        if enough_credits?(credits)
+          @user.agent_requests.create!(
+            provider: @user.ai_provider, model:,
+            message: @text, conversation:, credits:
+          )
+        end
+      end
+      if request.nil?
+        return {
+          entries: [], changed: [], deleted: [],
+          reply: out_of_credits_reply(credits),
+          failed: false, conversation_id: nil
+        }
+      end
 
       # Renders app/prompts/daybook_agent/instructions.txt.erb (found by the agent's class name)
       # with today's date and the user's trackers, as the chat's system message. It's sent with
@@ -74,6 +85,20 @@ module Agents
     end
 
     private
+      def enough_credits?(credits)
+        left = Agents::Credits.call(@user)
+        left[:month_left] >= credits && left[:today_left] >= credits
+      end
+
+      def out_of_credits_reply(credits)
+        if Agents::Credits.call(@user)[:month_left] < credits
+          next_month = Date.current.next_month.beginning_of_month
+          "You've used this month's credits. They're back on #{next_month.strftime("%A %-d %b")}."
+        else
+          "You've used today's credits. They're back tomorrow."
+        end
+      end
+
       def earlier_turns(conversation)
         [ conversation, *conversation.follow_ups.where(error: nil).order(:id) ]
       end

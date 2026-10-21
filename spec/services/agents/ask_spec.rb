@@ -229,6 +229,49 @@ RSpec.describe Agents::Ask, type: :service do
     end
   end
 
+  context "when the credits run out" do
+    around { |example| travel_to(Time.zone.local(2026, 10, 21, 10)) { example.run } }
+
+    it "allows a message that uses the last of today's credits" do
+      create(:agent_request, user:, credits: 24)
+
+      described_class.call(user:, text: "coded for 90 minutes")
+
+      expect(chat).to have_received(:ask)
+    end
+
+    it "refuses without asking the AI once today's credits are used" do
+      create(:agent_request, user:, credits: 25)
+
+      result = described_class.call(user:, text: "coded for 90 minutes")
+
+      expect(result).to eq(entries: [], changed: [], deleted: [],
+        reply: "You've used today's credits. They're back tomorrow.", failed: false,
+        conversation_id: nil)
+      expect(DaybookAgent).not_to have_received(:chat)
+      expect(user.agent_requests.count).to eq(1)
+    end
+
+    it "refuses once this month's credits are used" do
+      create(:agent_request, user:, credits: 100, created_at: Time.zone.local(2026, 10, 5))
+
+      result = described_class.call(user:, text: "coded for 90 minutes")
+
+      expect(result[:reply])
+        .to eq("You've used this month's credits. They're back on Sunday 1 Nov.")
+      expect(DaybookAgent).not_to have_received(:chat)
+    end
+
+    it "still answers a question it asked, since follow-ups are free" do
+      first = create(:agent_request, user:, credits: 25, message: "slept at 10pm",
+        reply: "What time did you wake up?")
+
+      described_class.call(user:, text: "6:30 am", conversation_id: first.id)
+
+      expect(chat).to have_received(:ask).with("6:30 am")
+    end
+  end
+
   it "refuses a blank message without asking the AI" do
     result = described_class.call(user:, text: "  \n ")
 

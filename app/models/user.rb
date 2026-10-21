@@ -24,6 +24,8 @@
 #
 class User < ApplicationRecord
   NO_EMAIL_AGENT_WAIT = 7.days
+  MONTHLY_AGENT_CREDITS = 100
+  DAILY_AGENT_CREDITS = MONTHLY_AGENT_CREDITS / 4
 
   has_secure_password
   has_many :sessions, dependent: :destroy
