@@ -1,0 +1,29 @@
+- content_for :title, "Chats · Daybook"
+- content_for :head, turbo_refreshes_with(method: :replace, scroll: :preserve)
+
+.page-head
+  %div
+    %h1.page-title.mb-1 Chats
+    %p.text-body-secondary.mb-0 What you've told Daybook in the last 30 days
+
+- if @history[:days].empty?
+  .card.db-card.empty-state
+    .card-body
+      %span.empty-state-icon{ "aria-hidden": "true" }
+        %i.bi.bi-chat-dots
+      %h2.h5.fw-bold.mb-0 No chats yet
+      %p.text-body-secondary.mb-0
+        Tap Tell Daybook and say what you did. Your chats show up here, and you can pick one
+        up again if Tell Daybook asked you something today.
+- else
+  - @history[:days].each do |day|
+    %section.chat-day
+      %h2.chat-day-title= chat_day(day[:date])
+      .card.db-card
+        %ul.list-unstyled.mb-0
+          - day[:chats].each do |chat|
+            %li= render "agents/chat_row", chat:
+  %p.small.text-body-secondary.text-center
+    Chats are kept for 30 days. The entries they logged stay.
+
+= render "shared/agent_panel"

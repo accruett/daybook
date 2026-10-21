@@ -70,7 +70,7 @@ RSpec.describe Accounts::Export, type: :service do
       .to eq([ { name: "Claude", connected_at: Time.zone.local(2026, 10, 10, 9) } ])
     expect(result[:tell_daybook_requests]).to contain_exactly(include(
       "id" => user.agent_requests.sole.id, "provider" => "anthropic", "credits" => 3,
-      "message" => "slept 7h", "reply" => "Logged Sleep."))
+      "message" => "slept 7h", "reply" => "Logged Sleep.", "asked" => false))
   end
 
   it "includes recovery codes as dates only" do

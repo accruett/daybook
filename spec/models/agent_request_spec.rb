@@ -6,6 +6,7 @@ require "rails_helper"
 # Database name: primary
 #
 #  id              :bigint           not null, primary key
+#  asked           :boolean          default(FALSE), not null
 #  cost            :decimal(12, 8)
 #  credits         :integer          default(0), not null
 #  error           :string

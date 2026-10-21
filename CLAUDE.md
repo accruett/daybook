@@ -102,11 +102,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Web (HTML)
 
 - Hotwire minimal: Turbo Drive default. Add Frames/Streams/Stimulus only when asked.
-- Main nav is Habits · Finance (`shared/_nav_links`), matching "habits and finance" in the
-  descriptor, shown in the navbar from `sm` up and as a floating pill tab bar (`.app-tabbar`) on
-  phones. Finance always shows, even when off. The two sections work the same way: each owns its
-  logging, review and on/off controls (Edit habits is reached from the Habits page head, Finance
-  turns on/off on its own page), so don't add a third tab for setup.
+- Main nav is Habits · Finance · Chats (`shared/_nav_links`), shown in the navbar from `sm` up
+  and as a floating pill tab bar (`.app-tabbar`) on phones. Finance and Chats always show, even
+  when off (Chats then links to Settings → AI). Each section owns its logging, review and on/off
+  controls (Edit habits is reached from the Habits page head, Finance turns on/off on its own
+  page), so don't add a tab for setup.
 - Don't use "Today" as a page, nav or card label: the home page is Habits (`dashboard#show`) and
   the day's log card is titled with the date.
   Account links (Settings, Privacy policy, Terms of use, Sign out) live in the navbar's account
@@ -459,7 +459,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   (edit, delete…) is a new tool in its `tools` list plus a line in its instructions, not a new
   agent, so the model picks the right tool itself. `Agents::Ask` refuses blank text, records an
   `AgentRequest`, replays the conversation's earlier turns and runs
-  `DaybookAgent.chat(user:, provider:, model:).ask(text)`, returning
+  `DaybookAgent.chat(user:, provider:, model:).ask(text)`, saving `asked` (whether this turn
+  called `ask_user`) on the request and returning
   `{ entries:, changed:, deleted:, reply:, failed:, conversation_id: }`. `entries` (logged), `changed` and
   `deleted` come from the tools themselves (`chat.tools[:log_entry].entries`, and likewise
   `:modify_entry` and `:delete_entry`), never a timestamp query, so entries saved elsewhere meanwhile aren't credited, and they're
@@ -518,11 +519,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   raised). `Agents::Cleanup` (daily,
   `config/recurring.yml`; `bin/rails agents:cleanup`) clears the text fields after 30 days,
   as the privacy policy promises, and keeps the row for usage and cost.
+- Chats (`/chats`, `AgentsController#index`, the third nav tab) lists the last 30 days of
+  conversations by day from `Agents::History.call(user)`: `{ days: [{ date:, chats: [{ id:,
+  message:, reply:, at:, messages:, state:, entries: }] }] }`, where `state` is `:waiting`,
+  `:failed`, `:unanswered` or `:done` and `entries` are those the chat logged (still existing;
+  changes and deletes aren't recorded, so they show only in the reply). While `agent_on?` is
+  false it renders `agents/off` (a link to Settings → AI, or the no-email unlock date). A row
+  is a `data-turbo-stream` GET to `agents#show` (`/chats/:id`), which fills `#agent-messages`
+  with the chat (`agents/_chat`) and replaces the composer; its divider is the panel's `loaded`
+  target, whose connect opens the panel. There's no separate chat page or panel.
+- Only one conversation can be resumed: `user.open_agent_conversation`, the conversation of
+  the latest error-free request if that request `asked` today (Mumbai). It's "Waiting for your
+  answer" in Chats and opens with its `conversation_id` in the composer; any other chat opens
+  read-only, so sending starts a new one. Today-only keeps the replayed turns' dates right and
+  caps free follow-ups.
 - UI: `shared/agent_panel` renders the floating `.agent-fab` (in a fixed `.agent-fab-dock`
   holding a `.container`, so it lines up with the content's right edge; above `.app-tabbar` on
-  phones; a `bi-stars` + "Tell Daybook" pill from `sm` up, icon-only circle on phones) on Habits
-  and Finance once a provider is set, plus the chat panel it opens: `agents/panel`, a Bootstrap
-  offcanvas `#agent-panel` with a static backdrop, inside a fixed `#agent-panel-dock` holding a
+  phones; a `bi-stars` + "Tell Daybook" pill from `sm` up, icon-only circle on phones) on Habits,
+  Finance and Chats once a provider is set (Chats has no "New chat" button of its own), plus
+  the chat panel it opens: `agents/panel`, a Bootstrap offcanvas `#agent-panel` with a static backdrop, inside a fixed `#agent-panel-dock` holding a
   `.container` (a card on the container's right edge from `sm` up, full screen on phones). The
   dock is `data-turbo-permanent`, so the panel, its thread and Bootstrap's backdrop (which
   offcanvas puts in its parent) survive the page refresh; CSS locks body scroll while it's open.
@@ -534,10 +549,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   through `requestSubmit(sendTarget)` so Turbo disables the button as on a click (Enter is
   skipped while it's disabled), puts a "New chat" divider before a message that starts a new
   conversation in a non-empty thread, and empties the thread and ends the conversation on
-  close (resetting the composer's "Your answer…" placeholder, shown while a question is open). `AgentsController#create` answers only with Turbo Streams, no toast: append
+  close or the head's New chat button (resetting the composer's "Your answer…" placeholder,
+  shown while a question is open). The head's All chats link hides the panel and visits
+  Chats only once it's hidden (and not at all on Chats itself): navigating mid-animation
+  races the permanent dock. `AgentsController#create` answers only with Turbo Streams, no toast: append
   `agents/reply` (the reply or an error, with chips for entries logged, changed or deleted) to
   `#agent-messages`, replace `#agent-status` and `#agent-composer` (with the
-  `conversation_id`), and `refresh` when something changed; a turn that neither changed
+  `conversation_id`), and `refresh` when something changed or it asked (so Chats shows the
+  waiting chat); a turn that neither changed
   anything nor asked is 422 and keeps the typed text.
 - Specs never call a real API: they stub `DaybookAgent.chat` to return a real chat whose `ask`
   is faked (adding messages and running the tool); `spec/support/ruby_llm.rb` sets dummy keys

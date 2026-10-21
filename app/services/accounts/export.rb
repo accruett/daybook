@@ -24,7 +24,7 @@ module Accounts
           .map do |request|
             request.slice(
               :id, :conversation_id, :created_at, :provider, :credits, :message,
-              :reply
+              :reply, :asked
             )
           end,
         recovery_codes: @user.recovery_codes.order(:id)

@@ -6,9 +6,7 @@
   - if updated.any? || deleted.any?
     .agent-chips
       - updated.each do |entry|
-        %span.agent-chip{ class: "tint-#{entry.tracker.color}" }
-          = tracker_icon(entry.tracker)
-          #{entry.tracker.name} · #{entry_summary(entry, entry.tracker)}
+        = render "agents/entry_chip", entry:
       - deleted.each do |entry|
         %span.agent-chip.is-deleted
           = tracker_icon(entry.tracker)

@@ -1,9 +1,26 @@
 import { Controller } from "@hotwired/stimulus";
+import "bootstrap";
 
 export default class extends Controller {
   static targets = [
     "thread", "messages", "message", "template", "divider", "input", "conversation", "send",
+    "loaded",
   ];
+
+  loadedTargetConnected() {
+    window.bootstrap.Offcanvas.getOrCreateInstance(this.element).show();
+  }
+
+  close(event) {
+    event.preventDefault();
+    const url = new URL(event.currentTarget.href);
+    this.element.addEventListener("hidden.bs.offcanvas", () => {
+      if (url.pathname !== window.location.pathname) {
+        window.Turbo.visit(url);
+      }
+    }, { once: true });
+    window.bootstrap.Offcanvas.getOrCreateInstance(this.element).hide();
+  }
 
   prefill(event) {
     const text = event.relatedTarget?.dataset.agentText;

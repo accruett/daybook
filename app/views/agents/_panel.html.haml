@@ -13,9 +13,15 @@
         .flex-grow-1
           %h2.h5.mb-0#agent-panel-title Tell Daybook
           = render "agents/status"
+        %button.btn.agent-head-action{ type: "button", "aria-label": "New chat",
+          data: { action: "agent-panel#clear" } }
+          %i.bi.bi-pencil-square{ "aria-hidden": "true" }
+        = link_to chats_path, class: "btn agent-head-action", "aria-label": "All chats",
+          data: { action: "agent-panel#close" } do
+          %i.bi.bi-clock-history{ "aria-hidden": "true" }
         %button.btn-close{ type: "button", "data-bs-dismiss": "offcanvas", "aria-label": "Close" }
       .agent-thread{ role: "log", "aria-live": "polite", data: { agent_panel_target: "thread" } }
-        .agent-bubble.agent-bubble-reply
+        .agent-bubble.agent-bubble-reply.agent-intro
           Tell me what you did and I'll log it. I can also change or delete an entry.
         - if suggestions.any?
           .agent-suggestions
@@ -31,7 +37,8 @@
           %span
           %span
       .agent-panel-foot
-        %p.agent-note When Tell Daybook asks you something, it remembers the chat until you answer.
+        %p.agent-note
+          When Tell Daybook asks you something, you can answer any time today from Chats.
         = render "agents/composer", text: nil, conversation_id: nil
       %template{ data: { agent_panel_target: "template" } }
         .agent-bubble.agent-bubble-user{ data: { agent_panel_target: "message" } }

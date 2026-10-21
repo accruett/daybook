@@ -1,0 +1,14 @@
+.agent-divider.agent-chat-start{ role: "separator", data: { agent_panel_target: "loaded" } }
+  #{chat_day(turns.first.created_at.to_date)}, #{chat_time(turns.first.created_at)}
+- turns.each do |turn|
+  .agent-bubble.agent-bubble-user{ data: { agent_panel_target: "message" } }= turn.message
+  - if turn.error
+    = render "agents/reply", reply: "Tell Daybook stopped here.", error: true,
+      updated: turn.entries, deleted: []
+  - else
+    = render "agents/reply", reply: turn.reply, error: false, updated: turn.entries, deleted: []
+%p.agent-note.mb-0
+  - if open
+    Picked up where you left off. Answer below, or start a new chat.
+  - else
+    This chat is finished. What you send now starts a new one.

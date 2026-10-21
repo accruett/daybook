@@ -1,0 +1,27 @@
+= link_to chat_path(chat[:id]), class: "chat-row", data: { turbo_stream: true } do
+  - if chat[:entries].any?
+    = tracker_icon(chat[:entries].first.tracker)
+  - else
+    %span.tracker-icon.tint-blue{ "aria-hidden": "true" }
+      %i.bi.bi-stars
+  .chat-row-body
+    .fw-bold.text-truncate= chat[:message]
+    - if chat[:state] == :failed
+      .small.text-body-secondary.text-truncate Tell Daybook stopped before answering.
+    - else
+      .small.text-truncate{ class: chat[:state] == :waiting ? "text-primary fw-semibold" :
+        "text-body-secondary" }= chat[:reply]
+  .chat-row-meta
+    .small.text-body-secondary
+      = chat_time(chat[:at])
+      - if chat[:messages] > 1
+        · #{chat[:messages]} messages
+    .agent-chips
+      - if chat[:state] == :waiting
+        %span.chat-state.is-waiting Waiting for your answer
+      - elsif chat[:state] == :unanswered
+        %span.chat-state Not answered
+      - elsif chat[:state] == :failed
+        %span.chat-state.is-failed Didn't go through
+      - chat[:entries].each do |entry|
+        = render "agents/entry_chip", entry:

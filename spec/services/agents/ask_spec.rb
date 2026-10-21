@@ -38,6 +38,7 @@ RSpec.describe Agents::Ask, type: :service do
     expect(chat).to have_received(:ask).with("coded for 90 minutes")
     expect(result).to eq(entries: user.entries.to_a, changed: [], deleted: [],
       reply: "Logged 1h 30m of Coding.", failed: false, conversation_id: nil)
+    expect(user.agent_requests.sole).not_to be_asked
     expect(result[:entries].sole.source).to eq("agent")
   end
 
@@ -176,6 +177,7 @@ RSpec.describe Agents::Ask, type: :service do
       reply: "Logged Coding. What time did you wake up?", failed: false,
       conversation_id: request.id)
     expect(request.conversation).to be_nil
+    expect(request).to be_asked
   end
 
   context "with a conversation" do

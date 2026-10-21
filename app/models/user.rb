@@ -97,6 +97,11 @@ class User < ApplicationRecord
     ai_provider.present? && agent_unlocks_on.nil?
   end
 
+  def open_agent_conversation
+    latest = agent_requests.where(error: nil).last
+    latest.conversation || latest if latest&.asked? && latest.created_at.today?
+  end
+
   def connected_at(application)
     access_tokens.where(application:, revoked_at: nil).maximum(:connected_at)
   end

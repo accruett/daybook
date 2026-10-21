@@ -108,8 +108,7 @@ RSpec.describe "Agents", type: :request do
       post agent_path, params: { text: "slept at 10pm" }, headers: turbo_stream
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("What time did you wake up?")
-      expect(response.body).not_to include('action="refresh"')
+      expect(response.body).to include("What time did you wake up?", 'action="refresh"')
       assert_select "textarea[name=text][placeholder=?]", "Your answer…", text: ""
       assert_select "input[name=conversation_id][value=?]", user.agent_requests.sole.id.to_s
     end
@@ -199,6 +198,95 @@ RSpec.describe "Agents", type: :request do
 
       expect(response).to have_http_status(:not_found)
       expect(DaybookAgent).not_to have_received(:chat)
+    end
+  end
+
+  describe "GET /chats" do
+    it "lists the user's chats with the panel to open them in" do
+      conversation = create(:agent_request, user:, message: "slept at 11:40",
+        reply: "What time did you wake up?", asked: true)
+      create(:agent_request, message: "not mine")
+
+      get chats_path
+
+      expect(response).to have_http_status(:ok)
+      assert_select ".app-nav-link[aria-current=page]", text: "Chats"
+      assert_select "a.chat-row[href=?][data-turbo-stream]", chat_path(conversation),
+        text: /slept at 11:40.*What time did you wake up\?.*Waiting for your answer/m
+      assert_select ".chat-row", count: 1
+      assert_select "#agent-panel"
+    end
+
+    it "says when there are no chats yet" do
+      get chats_path
+
+      expect(response.body).to include("No chats yet")
+    end
+
+    it "offers Settings → AI while Tell Daybook is off" do
+      user.update!(ai_provider: nil)
+
+      get chats_path
+
+      expect(response).to have_http_status(:ok)
+      assert_select "a[href=?]", ai_setting_path, text: "Turn on in Settings"
+      assert_select "#agent-panel", count: 0
+    end
+
+    context "for a new no-email account" do
+      let(:user) { create(:user, :no_email, ai_provider: "anthropic") }
+
+      around { |example| travel_to(Time.zone.local(2026, 10, 19, 10)) { example.run } }
+
+      it "says when Tell Daybook unlocks" do
+        get chats_path
+
+        expect(response.body).to include("Tell Daybook unlocks on Monday 26 Oct")
+        assert_select "a[href=?]", ai_setting_path, count: 0
+      end
+    end
+  end
+
+  describe "GET /chats/:id" do
+    let(:conversation) do
+      create(:agent_request, user:, message: "slept at 11:40", reply: "What time did you wake up?",
+        asked: true)
+    end
+
+    it "opens a waiting chat in the panel so it can be answered" do
+      get chat_path(conversation), headers: turbo_stream
+
+      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+      expect(response.body).to include('action="update" target="agent-messages"',
+        "slept at 11:40", "What time did you wake up?", "Picked up where you left off.")
+      assert_select ".agent-chat-start[data-agent-panel-target=loaded]"
+      assert_select "input[name=conversation_id][value=?]", conversation.id.to_s
+      assert_select "textarea[name=text][placeholder=?]", "Your answer…"
+    end
+
+    it "shows a finished chat with its entries and starts a new one from the composer" do
+      answer = create(:agent_request, user:, conversation:, message: "7:10",
+        reply: "Logged Coding.")
+      create(:entry, tracker_subscription: user.tracker_subscriptions.sole,
+        data: { duration: 90 }, source: "agent", source_id: answer.id)
+
+      get chat_path(conversation), headers: turbo_stream
+
+      expect(response.body).to include("7:10", "Logged Coding.", "Coding · 1h 30m",
+        "This chat is finished.")
+      assert_select "input[name=conversation_id]:not([value])"
+    end
+
+    it "sends a direct visit to the Chats page" do
+      get chat_path(conversation)
+
+      expect(response).to redirect_to(chats_path)
+    end
+
+    it "is not found for someone else's chat" do
+      get chat_path(create(:agent_request, message: "not mine")), headers: turbo_stream
+
+      expect(response).to have_http_status(:not_found)
     end
   end
 end

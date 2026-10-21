@@ -40,6 +40,7 @@ Rails.application.routes.draw do
   end
   resource :ai_setting, only: %i[ show update ], path: "settings/ai"
   resource :agent, only: :create
+  resources :chats, only: %i[ index show ], controller: "agents"
   resources :trackers, only: :index do
     resource :subscription, only: %i[ create destroy ], module: :trackers
   end

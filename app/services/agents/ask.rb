@@ -77,8 +77,8 @@ module Agents
           conversation_id: conversation&.id
         }
       end
-      request.update!(reply: response.content, **usage(chat))
       asked = chat.tools[:ask_user].question.present?
+      request.update!(reply: response.content, asked:, **usage(chat))
 
       { entries:, changed:, deleted:, reply: response.content, failed: false,
         conversation_id: (request.conversation_id || request.id if asked) }

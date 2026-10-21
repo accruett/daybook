@@ -1,5 +1,28 @@
 class AgentsController < ApplicationController
-  before_action :require_ai_provider
+  before_action :require_ai_provider, except: :index
+
+  def index
+    return render :off unless Current.user.agent_on?
+
+    @history = Agents::History.call(Current.user)
+  end
+
+  def show
+    conversation = Current.user.agent_requests.where(conversation_id: nil).find(params[:id])
+    turns = [ conversation, *conversation.follow_ups.order(:id) ]
+    open = conversation == Current.user.open_agent_conversation
+
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: [
+          turbo_stream.update("agent-messages", partial: "agents/chat", locals: { turns:, open: }),
+          turbo_stream.replace("agent-composer", partial: "agents/composer",
+            locals: { text: nil, conversation_id: (conversation.id if open) })
+        ]
+      end
+      format.html { redirect_to chats_path }
+    end
+  end
 
   def create
     @text = params[:text].to_s.first(500)
@@ -39,7 +62,7 @@ class AgentsController < ApplicationController
         turbo_stream.replace("agent-composer", partial: "agents/composer",
           locals: { text: (@text unless answered), conversation_id: result[:conversation_id] })
       ]
-      streams << turbo_stream.refresh(request_id: nil) if done
+      streams << turbo_stream.refresh(request_id: nil) if answered
 
       render turbo_stream: streams, status: answered ? :ok : :unprocessable_entity
     end

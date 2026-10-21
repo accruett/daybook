@@ -1,0 +1,26 @@
+- content_for :title, "Chats · Daybook"
+
+.page-head
+  %div
+    %h1.page-title.mb-1 Chats
+    %p.text-body-secondary.mb-0 Log by telling Daybook what you did
+
+.card.db-card.empty-state
+  .card-body
+    %span.empty-state-icon{ "aria-hidden": "true" }
+      %i.bi.bi-stars
+    - if Current.user.ai_provider
+      %h2.h5.fw-bold.mb-0
+        Tell Daybook unlocks on #{Current.user.agent_unlocks_on.strftime("%A %-d %b")}
+      %p.text-body-secondary.mb-0
+        New no-email accounts wait a week for Tell Daybook. Your chats will show up here.
+    - else
+      %h2.h5.fw-bold.mb-0 Tell Daybook is off
+      %p.text-body-secondary.mb-1
+        Type one sentence, like "Slept 11 to 7 and spent ₹450 on lunch", and our built-in AI
+        logs it for you. Your chats show up here.
+      = link_to "Turn on in Settings", ai_setting_path, class: "btn btn-primary btn-lg"
+      %p.small.text-body-secondary.mb-0
+        You choose
+        #{AgentRequest::PROVIDERS.values.pluck(:name).to_sentence(last_word_connector: " or ")}.
+        Nothing goes to an AI until you do.

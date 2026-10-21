@@ -77,14 +77,15 @@ RSpec.describe "Dashboard", type: :request do
     assert_select "a", text: /Edit habits/, count: 0
   end
 
-  it "shows Habits and Finance in the nav" do
+  it "shows Habits, Finance and Chats in the nav" do
     sign_in(user)
 
     get root_path
 
     assert_select ".app-nav-link[aria-current=page]", text: "Habits"
     assert_select ".app-nav-link[href=?]", finance_path, text: "Finance"
-    assert_select ".app-nav-link", count: 2
+    assert_select ".app-nav-link[href=?]", chats_path, text: "Chats"
+    assert_select ".app-nav-link", count: 3
   end
 
   describe "theme" do

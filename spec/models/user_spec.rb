@@ -211,6 +211,38 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#open_agent_conversation" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    let(:user) { create(:user, ai_provider: "anthropic") }
+
+    it "is the conversation whose latest turn asked something today" do
+      first = create(:agent_request, user:, asked: true)
+      expect(user.open_agent_conversation).to eq(first)
+
+      create(:agent_request, user:, conversation: first, asked: true)
+      expect(user.open_agent_conversation).to eq(first)
+
+      create(:agent_request, user:, error: "Faraday::TimeoutError")
+      expect(user.open_agent_conversation).to eq(first)
+    end
+
+    it "is nil once the latest turn asks nothing" do
+      first = create(:agent_request, user:, asked: true)
+      create(:agent_request, user:, conversation: first)
+
+      expect(user.open_agent_conversation).to be_nil
+    end
+
+    it "is nil the next day" do
+      create(:agent_request, user:, asked: true)
+
+      travel_to(Date.tomorrow.beginning_of_day) do
+        expect(user.open_agent_conversation).to be_nil
+      end
+    end
+  end
+
   describe "#finance_on?" do
     let(:user) { create(:user) }
 
