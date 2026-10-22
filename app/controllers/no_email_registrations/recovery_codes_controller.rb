@@ -9,7 +9,7 @@ module NoEmailRegistrations
     end
 
     def update
-      Users::ConfirmRecoveryCodes.call(user: @user, code: params[:code])
+      Accounts::ConfirmRecoveryCodes.call(user: @user, code: params[:code])
 
       if @user.errors.none?
         session.delete(:recovery_codes)

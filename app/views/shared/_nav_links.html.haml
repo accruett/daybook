@@ -1,8 +1,0 @@
-- links = [ [ "Habits", root_path, "check2-square",
-      controller_name == "dashboard" || controller_path.start_with?("trackers") ],
-    [ "Finance", finance_path, "wallet2", controller_path.start_with?("finance") ],
-    [ "Chats", chats_path, "chat-dots", controller_name == "agents" ] ]
-- links.each do |name, path, icon, active|
-  = link_to path, class: link_class, "aria-current": ("page" if active) do
-    %i.bi{ class: "bi-#{icon}", "aria-hidden": "true" }
-    %span= name

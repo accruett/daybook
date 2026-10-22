@@ -33,7 +33,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   keep it in step when a tracker's required fields change (user-made trackers have none). It
   shows only while `user.agent_on?`: as "Try one" chips in the Tell Daybook panel, as an
   `agents/try` button (opens the panel pre-filled, through the offcanvas `relatedTarget`) in
-  the empty Entries card and an empty Finance tab, and as a "Say …" line on Edit habits cards.
+  the empty Entries card and an empty Finance tab, and as a "Say …" line on Subscribe habits cards.
   Settings → AI lists them even while it's off, since that's where people opt in. Not on the
   week grid: that's for logging by hand.
 - Choice options are stored as their display labels (`"Gym"`, `"Mutual fund"`), so like field
@@ -62,8 +62,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `#update_budget` answers like entries. Both answer 404 while Finance is off.
 - Finance is opt-in and all-or-nothing: `Finance::Enable` / `Finance::Disable` switch all finance
   trackers on/off together (`user.finance_on?`), from the Finance page itself. There is no
-  per-tracker switch for them — Edit habits (`/trackers`) and `Trackers::SubscriptionsController`
-  handle habits only.
+  per-tracker switch for them — Subscribe habits (`/trackers`) and
+  `Trackers::SubscriptionsController` handle habits only.
 - `Finance::Month.call` is the read model for the Finance page and returns a plain Hash:
   `date`, `current`, `income`, `expense`, `investment` (each `{ entries:, total: }`, from
   `user.entries.finance`, including switched-off trackers) and `left_over`. Future months clamp
@@ -80,7 +80,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `TrackerSubscription` is a user switching a tracker on. Switching off sets `active: false` —
   never delete the row. Go through `Trackers::Subscribe` / `Trackers::Unsubscribe`; re-subscribing
   resets `started_on` to today so the days it was off don't count as missed.
-- `Trackers::Week.call` is the read model for the Habits page (`dashboard#show`) and returns a
+- `Habits::Week.call` is the read model for the Habits page (`habits#show`) and returns a
   plain Hash: `days`, `today`, `current`, `previous_week`, `next_week`, `trackers`, each
   with `tracker`, `logged`, `counted` and `days` (`{ date, state, loggable }`), and `entries`,
   the shown week's entries grouped by `logged_on` (newest day and entry first). Day states are
@@ -134,17 +134,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Web (HTML)
 
 - Hotwire minimal: Turbo Drive default. Add Frames/Streams/Stimulus only when asked.
-- Main nav is Habits · Finance · Chats (`shared/_nav_links`), shown in the navbar from `sm` up
-  and as a floating pill tab bar (`.app-tabbar`, on `--db-surface-2` with an accent border; the active tab is a solid accent pill) on phones. Finance and Chats always show, even
+- Main nav is Habits · Finance · Chats (`layouts/application/_nav_links`), shown in the navbar
+  from `sm` up and as a floating pill tab bar (`.app-tabbar`, on `--db-surface-2` with an accent
+  border; the active tab is a solid accent pill) on phones. Finance and Chats always show, even
   when off (Chats then links to Settings → AI). Each section owns its logging, review and on/off
-  controls (Edit habits is reached from the Habits page head, Finance turns on/off on its own
+  controls (Subscribe habits is reached from the Habits page head, Finance turns on/off on its own
   page), so don't add a tab for setup.
-- Don't use "Today" as a page, nav or card label: the home page is Habits (`dashboard#show`) and
+- Don't use "Today" as a page, nav or card label: the home page is Habits (`habits#show`) and
   the day's log card is titled with the date.
   Account links (Settings, Privacy policy, Terms of use, Sign out) live in the navbar's account
   dropdown (the user's name, an icon on phones). New account-level pages become Settings tabs,
   not dropdown items.
-- Entry modal (the one exception so far): the dashboard and Finance page render
+- Entry modal (the one exception so far): the Habits and Finance pages render
   `shared/entry_modal`, a Bootstrap `#entry-modal` around `turbo_frame_tag "entry_modal"`
   (pages using it also set `turbo_refreshes_with(method: :replace, scroll: :preserve)`). New
   finance entries get an "Add entry" title, an Income/Expense/Investment switch (links that
@@ -159,14 +160,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   Popover; reuse it rather than writing tooltips.
 - Page header: every page starts with `.page-head`. The nav tabs (Habits, Finance) have no back
   link: an `h1.page-title` on the left and actions in `.page-head-title` on the right. Sub-pages
-  (Edit habits, Settings) put the back link on the left via
+  (Subscribe habits, Settings) put the back link on the left via
   `render "shared/back_link", path:, label:` ("Back to habits") and the title block on the right
   in `.page-head-title`. Use this partial for every back link; don't hand-roll one. Its icon is
   `bi-arrow-left-circle fs-2` inside the bordered `.back-link-ring` on purpose (the circle
   inside a ring is the intended look); don't swap it for a plain arrow. On phones only the ring
   shows (the label is `.back-link-label`, visually hidden there), so the back link and title
   share one line; a sub-page's subtitle then moves into an info popover beside the title
-  (`.d-sm-none` button, `.page-subtitle.d-none.d-sm-block`), as on Edit habits.
+  (`.d-sm-none` button, `.page-subtitle.d-none.d-sm-block`), as on Subscribe habits.
 - Prev/next paging (the week on Habits, the month on Finance) uses the `.pager` pill:
   `.pager-step` links either side of a `.pager-label`, and a disabled step is a
   `span.pager-step.is-disabled` with `aria-disabled`.
@@ -176,9 +177,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Flash in the `auth` layout is plain inline Bootstrap alerts at the top of the auth card
   (`layouts/auth/_flash`): notice is `alert-primary` `role="status"`, anything else
   `alert-danger` `role="alert"`. No toasts on signed-out pages.
-- Flash in the `application` layout shows as Bootstrap toasts via `shared/flash` (a `#toasts`
-  container aligned to `.container`, `toast-container-sticky` just below the navbar so it never
-  covers the nav). Each toast is `shared/_toast` (`type:`, `message:`; colour from
+- Flash in the `application` layout shows as Bootstrap toasts via `layouts/application/_flash`
+  (a `#toasts` container aligned to `.container`, `toast-container-sticky` just below the navbar
+  so it never covers the nav). Each toast is `shared/_toast` (`type:`, `message:`; colour from
   `toast_class`: notices are a green-tinted `.toast-notice` with a green border and check,
   `alert`/`error` `text-bg-danger` with an exclamation icon), rendered hidden (`.fade`, no `.show`; pre-showing it makes Bootstrap's `show()`
   blink it) and faded in by `toast_controller.js` once it sits in `#toasts`; it removes itself
@@ -197,9 +198,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Announcements (in-app notices to every signed-in user) are `Announcement` rows created from
   the console (`title`, `body`, `starts_at`, `ends_at`, all required; no admin page). The
   `application` layout shows the `live` ones as dismissible `.alert-primary`s under the navbar
-  (`shared/_announcements`). The body is plain text with line breaks and may hold `<a href>`
-  links to the page it's about; everything else is stripped. Dismissing one adds its id to the
-  `dismissed_announcements` cookie (`announcement_controller.js`), read by
+  (`layouts/application/_announcements`). The body is plain text with line breaks and may hold
+  `<a href>` links to the page it's about; everything else is stripped. Dismissing one adds its
+  id to the `dismissed_announcements` cookie (`announcement_controller.js`), read by
   `live_announcements`.
 - A redirect that crosses layouts (e.g. sign-out) triggers Turbo's full reload, which loses the
   flash; submit those forms without Turbo (`form: { data: { turbo: false } }`).
@@ -207,10 +208,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Three layouts: `application` (signed-in app, navbar), `auth` (sign-in/up and password pages,
   split with the brand panel on the left) and `marketing` (the public landing page). Each keeps its
   **own full `<head>` on purpose** — don't extract a shared head partial; they must be changeable
-  independently.
-- `/` is `dashboard#show` for everyone: signed-in users get the dashboard, guests get
+  independently. A partial only one layout uses lives in `layouts/<layout>/`; `shared/` is for
+  partials used from more than one place, and a feature's own partials stay in its folder
+  (`agents/launcher`, not `shared/`).
+- `/` is `habits#show` for everyone: signed-in users get the Habits page, guests get
   `landing/show` in the `marketing` layout (users open the bookmarked root, so no redirect and no
-  separate dashboard URL). Every other signed-in page still sends guests to sign-in.
+  separate `/habits` URL). When a real dashboard arrives, `/` becomes `dashboard#show` (taking
+  the guest branch) and Habits moves to `/habits`. Every other signed-in page still sends guests
+  to sign-in.
 - The landing page's product previews are static HAML built from the app's own classes
   (`.week-table`, `.db-icon`, `.db-stat-*`, and the real `finance/summary` partial fed
   a literal month), marked `inert`; its own styles are `.landing-*`. It shows both ways to log
@@ -280,16 +285,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - App icons in `public/`: `icon.svg`/`icon.png` (rounded), `icon-maskable.png` (full-bleed, mark
   in the safe zone) and `apple-touch-icon.png` (180px, square). Both layouts link the PWA manifest
   (`app/views/pwa/manifest.json.haml`) and set `theme-color` to the paper colour.
-- Light/dark: the navbar's theme menu (`shared/_theme_menu`, `theme_controller.js`) offers
-  Light, Dark and System and saves the choice in a `theme` cookie (no cookie = System), read by
-  `theme_choice`. The `application` layout renders `data-theme-choice` (plus `data-bs-theme` for
-  an explicit choice) and two `theme-color` metas whose `media` follows the choice
-  (`theme_color_media`) so there's no flash. Its inline head script is the one place that turns
-  the choice into `data-bs-theme` and meta `media` (System follows the OS; Bootstrap 5.3 dark
-  mode); `theme_controller.js` only saves the choice and dispatches `theme:change`. The `auth` and
-  `marketing` layouts honour the same cookie with their own copy of the head markup and script
-  (no `theme:change` listener), but have no theme menu; their styles use only `--db-*` tokens
-  so they work in both themes.
+- Light/dark: the navbar's theme menu (`layouts/application/_theme_menu`, `theme_controller.js`)
+  offers Light, Dark and System and saves the choice in a `theme` cookie (no cookie = System),
+  read by `theme_choice`. The `application` layout renders `data-theme-choice` (plus
+  `data-bs-theme` for an explicit choice) and two `theme-color` metas whose `media` follows the
+  choice (`theme_color_media`) so there's no flash. Its inline head script is the one place that
+  turns the choice into `data-bs-theme` and meta `media` (System follows the OS; Bootstrap 5.3
+  dark mode); `theme_controller.js` only saves the choice and dispatches `theme:change`. The
+  `auth` and `marketing` layouts honour the same cookie with their own copy of the head markup
+  and script (no `theme:change` listener), but have no theme menu; their styles use only
+  `--db-*` tokens so they work in both themes.
 - Every Bootstrap var overridden in the light token block must also be overridden in the `[data-bs-theme="dark"]` block — the light block also matches `:root`, so a missing dark override silently leaks light values into dark mode.
 
 ## CSS components
@@ -390,11 +395,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   gem) per request through a stateless `StreamableHTTPTransport` with JSON responses, passing
   `server_context: { user: }`. `dns_rebinding_protection` is off because Rails `config.hosts`
   checks the host and every call needs a bearer token.
-- Tools live in `app/tools/<name>_tool.rb` (`MCP::Tool` subclasses, `tool_name` in snake_case),
+- Tools live in `app/tools/mcp/<name>_tool.rb` (`Mcp::` module, not the gem's `MCP`;
+  `MCP::Tool` subclasses, `tool_name` in snake_case),
   are listed in `McpController#server`, and stay thin: scope through `server_context[:user]` and
   call the same services as the web (`log_entry` → `Entries::Create`). Return failures as
   `MCP::Tool::Response.new(…, error: true)` with text the AI can act on; the gem already checks
-  arguments against `input_schema`. Specs go through `tools/call` in `spec/requests/mcp_spec.rb`.
+  arguments against `input_schema`. Each tool's specs go through `tools/call` in
+  `spec/tools/mcp/<name>_tool_spec.rb` (request specs sharing the `"MCP client"` context in
+  `spec/support/mcp_client.rb`); authentication, rate limits and the protocol stay in
+  `spec/requests/mcp_spec.rb`.
 - `/mcp` is rate limited to 60 requests a minute per user (all their tokens together; by IP
   before authentication). Over the limit it answers 429 with `Retry-After` and a JSON-RPC error
   the AI can read.
@@ -437,46 +446,58 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - The consent page is `app/views/doorkeeper/authorizations/new` in the `auth` layout; its forms
   are `turbo: false` because the response redirects to the client's site. It leads with the
   redirect host, not the self-chosen client name, which is capped at 100 chars.
-- "Connected apps" (`Oauth::AuthorizedApplicationsController`, `/oauth/authorized_applications`)
+- "Connected apps" (`Settings::ConnectedAppsController`, `/settings/connected_apps`)
   lists `Doorkeeper::Application.authorized_for(user)`, each with "Expires in N days"
   (`connection_expiry(user.connected_at(application))`); Disconnect revokes that user's tokens and
-  grants for the app but keeps the client row. OAuth-related web pages go under `Oauth::`.
+  grants for the app but keeps the client row. Other OAuth web pages and endpoints go under
+  `Oauth::`. The old `/oauth/authorized_applications` URL (in expiry emails already sent)
+  redirects to it.
 
 ## Settings
 
-- Settings is a set of tabs, each its own page and URL: Account (`/account`), Connected apps
-  (`/oauth/authorized_applications`) and AI (`/settings/ai`, `AiSettingsController`). Each page starts with `render "settings/header", tab:,
+- Settings is a set of tabs, each its own page and URL under `namespace :settings`, with its
+  controllers in `app/controllers/settings/` and views in `app/views/settings/`: Account
+  (`/settings/account`, `Settings::AccountsController`), Connected apps
+  (`/settings/connected_apps`, `Settings::ConnectedAppsController`) and AI (`/settings/ai`,
+  `Settings::AiController`). Each page starts with `render "settings/header", tab:,
   subtitle:`, which draws the "Settings" page head and the `.db-nav-underline` nav (a
   `nav-underline` of links, the one matching `tab:` `active` with `aria-current`). The tab is
   passed explicitly because `current_page?` is false on the failed PATCH that re-renders a page.
   Add a new tab by adding its link there; don't use Bootstrap JS tabs, so failed submits and
   deep links land on the right tab.
-- `/account` (`AccountsController`, singular `resource :account`) is the signed-in user's own
-  page; account features (delete, export, devices) go on it, with services under `Accounts::`.
+- `/settings/account` (`Settings::AccountsController`, singular `resource :account`) is the
+  signed-in user's own page; account features (delete, export, devices) go on it, their
+  controllers under `Settings::Account::` (`app/controllers/settings/account/`) and services
+  under `Accounts::`.
   Its forms work on a fresh `User.find(Current.user.id)` so a failed submit doesn't change the
-  navbar name.
-- Name: `Accounts::Update`. Password: `Accounts::PasswordsController` → `Accounts::ChangePassword`,
-  which needs the current password (`password_challenge`, saved on context `:password_change`)
-  and signs out every other session, keeping the current one, and revokes all the user's OAuth
-  tokens and grants (connected apps), all in one transaction so a new password never leaves
-  old sessions or tokens live. It's rate limited like sign-in (10 per 3 minutes).
+  navbar name. Its `show` view declares strict locals (`user:`, `delete_attempts_left:`), so
+  every controller that renders it, including the `Settings::Account::` ones on a failed
+  submit, passes them.
+- Name: `Accounts::Update`. Password: `Settings::Account::PasswordsController` →
+  `Accounts::ChangePassword`, which needs the current password (`password_challenge`, saved on
+  context `:password_change`) and signs out every other session, keeping the current one, and
+  revokes all the user's OAuth tokens and grants (connected apps), all in one transaction so a
+  new password never leaves old sessions or tokens live. It's rate limited like sign-in (10 per
+  3 minutes).
 - Devices: the account page lists the user's sessions (`accounts/_device`, named by
   `device_name` from the `useragent` gem), this device first with a "This device" badge and no
-  Sign out of its own (the navbar's Sign out covers it). `Accounts::SessionsController#destroy`
-  and `Accounts::OtherSessionsController#destroy` scope through
+  Sign out of its own (the navbar's Sign out covers it).
+  `Settings::Account::SessionsController#destroy` and
+  `Settings::Account::OtherSessionsController#destroy` scope through
   `Current.user.sessions.where.not(id: Current.session.id)`, so the current session and other
   users' sessions answer 404.
-- Download your data: `Accounts::ExportsController#show` (`/account/export.json`, 5 an hour per
-  user) sends `Accounts::Export.call(user)` as a JSON attachment: a plain Hash of `account`,
-  `trackers` (every subscription, switched-off included; `fields` for user-made ones), `entries`,
-  `budgets`, `devices`, `connected_apps`, `tell_daybook_requests` and `recovery_codes`. When we start storing something new
-  about a user, add it to the export (the privacy policy points users to it).
+- Download your data: `Settings::Account::ExportsController#show`
+  (`/settings/account/export.json`, 5 an hour per user) sends `Accounts::Export.call(user)` as
+  a JSON attachment: a plain Hash of `account`, `trackers` (every subscription, switched-off
+  included; `fields` for user-made ones), `entries`, `budgets`, `devices`, `connected_apps`,
+  `tell_daybook_requests` and `recovery_codes`. When we start storing something new about a
+  user, add it to the export (the privacy policy points users to it).
 - A session's name for display is `Session#device_name`.
 - Email can't be changed at all yet, by the user or through support; the page shows it as
   plain text (no input) and doesn't offer a way to change it.
-- Delete account: `AccountsController#destroy` → `Accounts::Destroy`, confirmed by the current
-  password (`current_password`, its own error key so the Password card isn't marked). It deletes
-  the user at once (no grace period) through the `dependent:` associations, keeps their
+- Delete account: `Settings::AccountsController#destroy` → `Accounts::Destroy`, confirmed by the
+  current password (`current_password`, its own error key so the Password card isn't marked).
+  It deletes the user at once (no grace period) through the `dependent:` associations, keeps their
   `agent_requests` anonymised (`user_id` nulled, text cleared, usage and cost kept), emails
   `UsersMailer#account_deleted` with the name and address as plain strings (the job can't load a
   deleted user), and redirects to the landing page (`turbo: false`, so `turbo_confirm` can't
@@ -544,7 +565,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `:modify_entry` and `:delete_entry`), never a timestamp query, so entries saved elsewhere meanwhile aren't credited, and they're
   returned even when the AI fails partway.
 - Agent tools are `RubyLLM::Tool`s in `app/tools/agents/`, kept separate from the MCP tools in
-  `app/tools/` (no shared wrapper); both call the same services (`Agents::LogEntryTool` →
+  `app/tools/mcp/` (no shared wrapper); both call the same services (`Agents::LogEntryTool` →
   `Entries::Create`). Return recoverable failures as `{ error: "…" }` so the model can retry.
 - Each `AgentRequest` records the `credits` it cost: the provider's `credits` in
   `AgentRequest::PROVIDERS` (1 credit ≈ $0.0015 of real cost, a whole number, so cheaper models
@@ -617,7 +638,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   answer" in Chats and opens with its `conversation_id` in the composer; any other chat opens
   read-only, so sending starts a new one. Today-only keeps the replayed turns' dates right and
   caps free follow-ups.
-- UI: `shared/agent_panel` renders the floating `.agent-fab` (in a fixed `.agent-fab-dock`
+- UI: `agents/launcher` renders the floating `.agent-fab` (in a fixed `.agent-fab-dock`
   holding a `.container`, so it lines up with the content's right edge; above `.app-tabbar` on
   phones; a `bi-stars` + "Tell Daybook" pill from `sm` up, icon-only circle on phones) on Habits,
   Finance and Chats once a provider is set (Chats has no "New chat" button of its own), plus
@@ -695,7 +716,7 @@ Write the plainest Rails code that works; every line must be easy to follow on f
 - Add an action to the existing controller for that area (e.g. `RegistrationsController#choice`)
   rather than a new controller for one or two actions.
 
-- Read models and services return plain Hashes (see `Finance::Month`, `Trackers::Week`) — no
+- Read models and services return plain Hashes (see `Finance::Month`, `Habits::Week`) — no
   `Data.define`/`Struct` value objects or small query-method wrappers around the data.
 - Use associations and scopes (`user.entries.finance`) over manual joins.
 - Use plain multi-line `if`/`elsif`; no `if … then` one-liner chains or stacked endless methods.

@@ -7,7 +7,7 @@ RSpec.describe "Error reporting", type: :request do
   before do
     Rails.error.subscribe(subscriber)
     sign_in(user)
-    allow(Trackers::Week).to receive(:call).and_raise(NoMethodError, "boom")
+    allow(Habits::Week).to receive(:call).and_raise(NoMethodError, "boom")
   end
 
   after { Rails.error.unsubscribe(subscriber) }
@@ -19,6 +19,14 @@ RSpec.describe "Error reporting", type: :request do
 
     expect(ErrorReport.last).to have_attributes(exception_class: "NoMethodError",
       source: "application.action_dispatch",
-      context: a_hash_including("action" => "dashboard#show", "path" => "/"))
+      context: a_hash_including("action" => "habits#show", "path" => "/"))
+  end
+
+  it "names a namespaced controller by its path" do
+    allow(Agents::Credits).to receive(:call).and_raise(NoMethodError, "boom")
+
+    expect { get settings_ai_path }.to raise_error(NoMethodError)
+
+    expect(ErrorReport.last.context).to include("action" => "settings/ai#show")
   end
 end

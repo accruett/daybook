@@ -64,11 +64,11 @@ class McpController < ActionController::API
         website_url: root_url,
         icons: [ { src: "#{root_url}icon.png", mime_type: "image/png", sizes: [ "512x512" ] } ],
         tools: [
-          ListTrackersTool,
-          ListEntriesTool,
-          LogEntryTool,
-          ModifyEntryTool,
-          DeleteEntryTool
+          Mcp::ListTrackersTool,
+          Mcp::ListEntriesTool,
+          Mcp::LogEntryTool,
+          Mcp::ModifyEntryTool,
+          Mcp::DeleteEntryTool
         ],
         server_context: {
           user: doorkeeper_token.user

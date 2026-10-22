@@ -230,7 +230,7 @@ RSpec.describe "Agents", type: :request do
       get chats_path
 
       expect(response).to have_http_status(:ok)
-      assert_select "a[href=?]", ai_setting_path, text: "Turn on in Settings"
+      assert_select "a[href=?]", settings_ai_path, text: "Turn on in Settings"
       assert_select "#agent-panel", count: 0
     end
 
@@ -243,7 +243,7 @@ RSpec.describe "Agents", type: :request do
         get chats_path
 
         expect(response.body).to include("Tell Daybook unlocks on Monday 26 Oct")
-        assert_select "a[href=?]", ai_setting_path, count: 0
+        assert_select "a[href=?]", settings_ai_path, count: 0
       end
     end
   end

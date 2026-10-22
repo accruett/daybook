@@ -60,16 +60,16 @@
               Daybook
               %span.brand-by by Accruett
           .nav.db-segmented.d-none.d-sm-flex
-            = render "shared/nav_links", link_class: "nav-link"
+            = render "layouts/application/nav_links", link_class: "nav-link"
           .d-flex.align-items-center.gap-2
-            = render "shared/theme_menu", theme:
+            = render "layouts/application/theme_menu", theme:
             .dropdown
               %button.btn.btn-sm.dropdown-toggle{ type: "button",
                 "data-bs-toggle": "dropdown", "aria-expanded": "false", "aria-label": "Account" }
                 %i.bi.bi-person-circle.d-sm-none
                 %span.d-none.d-sm-inline= Current.user.name
               .dropdown-menu.dropdown-menu-end
-                = link_to account_path, class: "dropdown-item" do
+                = link_to settings_account_path, class: "dropdown-item" do
                   %i.bi.bi-gear.me-2
                   Settings
                 = link_to privacy_path, class: "dropdown-item" do
@@ -83,11 +83,11 @@
                   form: { data: { turbo: false } } do
                   %i.bi.bi-box-arrow-right.me-2
                   Sign out
-    = render "shared/flash"
+    = render "layouts/application/flash"
     - if authenticated?
-      = render "shared/announcements"
+      = render "layouts/application/announcements"
     %main.container.py-md-2
       = yield
     - if authenticated?
       %nav.app-tabbar.d-sm-none{ "aria-label": "Main" }
-        = render "shared/nav_links", link_class: "app-tabbar-link"
+        = render "layouts/application/nav_links", link_class: "app-tabbar-link"

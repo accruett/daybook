@@ -62,7 +62,7 @@ RSpec.describe "Sessions", type: :request do
       assert_select "meta[name=theme-color][content='#0d1317'][media=all]"
     end
 
-    it "sends signed-in users to the dashboard" do
+    it "sends signed-in users home" do
       sign_in(user)
 
       get new_session_path
@@ -72,7 +72,7 @@ RSpec.describe "Sessions", type: :request do
   end
 
   describe "POST /session" do
-    it "signs in and redirects to the dashboard" do
+    it "signs in and redirects home" do
       sign_in(user)
 
       expect(response).to redirect_to(root_url)

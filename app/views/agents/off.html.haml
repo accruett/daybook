@@ -19,7 +19,7 @@
       %p.text-body-secondary.mb-1
         Type one sentence, like "Slept 11 to 7 and spent ₹450 on lunch", and our built-in AI
         logs it for you. Your chats show up here.
-      = link_to "Turn on in Settings", ai_setting_path, class: "btn btn-primary btn-lg"
+      = link_to "Turn on in Settings", settings_ai_path, class: "btn btn-primary btn-lg"
       %p.small.text-body-secondary.mb-0
         You choose
         #{AgentRequest::PROVIDERS.values.pluck(:name).to_sentence(last_word_connector: " or ")}.

@@ -21,7 +21,7 @@ RSpec.describe "Registrations", type: :request do
       assert_select ".auth-panel .auth-panel-title", text: /Every day,\s*accounted for\./
     end
 
-    it "sends signed-in users to the dashboard" do
+    it "sends signed-in users home" do
       sign_in(create(:user))
 
       get new_registration_path
@@ -40,7 +40,7 @@ RSpec.describe "Registrations", type: :request do
       assert_select ".auth-switch a[href=?]", new_registration_path, text: "Back"
     end
 
-    it "sends signed-in users to the dashboard" do
+    it "sends signed-in users home" do
       sign_in(create(:user))
 
       get new_email_registration_path

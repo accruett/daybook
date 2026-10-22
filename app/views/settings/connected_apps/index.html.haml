@@ -1,0 +1,39 @@
+- content_for :title, "Connected apps · Daybook"
+
+= render "settings/header", tab: :connected_apps,
+  subtitle: "AI assistants that can see your trackers and entries, and add, change or delete them."
+
+- if @applications.any?
+  .d-grid.gap-3.mb-4
+    - @applications.each do |application|
+      .card.db-card
+        .card-body.d-flex.flex-wrap.align-items-center.gap-3
+          %span.db-icon.tint-blue{ "aria-hidden": "true" }
+            %i.bi.bi-robot
+          .flex-grow-1.min-w-0
+            .fw-bold= application.name
+            .small.text-body-secondary
+              = URI(application.redirect_uri.split.first).host
+              ·
+              = connection_expiry(Current.user.connected_at(application))
+          = button_to "Disconnect", settings_connected_app_path(application),
+            method: :delete, class: "btn btn-outline-danger btn-sm",
+            form: { data: { turbo_confirm: "Disconnect #{application.name} from Daybook?" } }
+- else
+  %p.text-body-secondary.mb-4 No AI apps connected yet.
+
+.card.db-card
+  .card-body
+    %h2.card-title.mb-1 Connect an AI assistant
+    %p.small.text-body-secondary.mb-2
+      In Claude or ChatGPT, add a custom connector with this URL, then sign in and allow access.
+    %code #{request.base_url}/mcp
+    .d-flex.flex-wrap.gap-2.mt-3
+      = link_to "https://claude.ai/new#customize/connectors/yours",
+        class: "btn btn-outline-secondary btn-sm", target: "_blank", rel: "noopener" do
+        Open Claude connectors
+        %i.bi.bi-box-arrow-up-right.ms-1
+      = link_to "https://chatgpt.com/plugins",
+        class: "btn btn-outline-secondary btn-sm", target: "_blank", rel: "noopener" do
+        Open ChatGPT plugins
+        %i.bi.bi-box-arrow-up-right.ms-1

@@ -28,7 +28,7 @@ RSpec.describe "No-email registrations", type: :request do
       assert_select ".db-steps li:not(.is-current):not(.is-done)", text: /Recovery codes/
     end
 
-    it "sends signed-in users to the dashboard" do
+    it "sends signed-in users home" do
       sign_in(create(:user))
 
       get new_no_email_registration_path
@@ -174,7 +174,7 @@ RSpec.describe "No-email registrations", type: :request do
       expect(codes_on_page).to eq(codes)
     end
 
-    it "sends a finished account to the dashboard" do
+    it "sends a finished account home" do
       sign_in(create(:user, :no_email))
 
       get no_email_recovery_codes_path
@@ -197,7 +197,7 @@ RSpec.describe "No-email registrations", type: :request do
     end
 
     it "brings every signed-in page back to step 2" do
-      [ root_path, account_path, trackers_path, "/oauth/authorize" ].each do |path|
+      [ root_path, settings_account_path, trackers_path, "/oauth/authorize" ].each do |path|
         get path
 
         expect(response).to redirect_to(no_email_recovery_codes_path)

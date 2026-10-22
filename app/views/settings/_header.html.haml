@@ -5,10 +5,11 @@
     %p.page-subtitle= subtitle
 
 %nav.nav.nav-underline.db-nav-underline.mb-4{ "aria-label": "Settings" }
-  = link_to "Account", account_path, class: class_names("nav-link", active: tab == :account),
+  = link_to "Account", settings_account_path,
+    class: class_names("nav-link", active: tab == :account),
     "aria-current": ("page" if tab == :account)
-  = link_to "Connected apps", oauth_authorized_applications_path,
+  = link_to "Connected apps", settings_connected_apps_path,
     class: class_names("nav-link", active: tab == :connected_apps),
     "aria-current": ("page" if tab == :connected_apps)
-  = link_to "AI", ai_setting_path, class: class_names("nav-link", active: tab == :ai),
+  = link_to "AI", settings_ai_path, class: class_names("nav-link", active: tab == :ai),
     "aria-current": ("page" if tab == :ai)

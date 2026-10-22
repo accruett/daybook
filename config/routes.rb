@@ -5,9 +5,6 @@ Rails.application.routes.draw do
   end
   match "mcp", to: "mcp#handle", via: %i[ get post delete ]
   post "oauth/register", to: "oauth/registrations#create", as: :oauth_registration
-  namespace :oauth do
-    resources :authorized_applications, only: %i[ index destroy ]
-  end
   scope ".well-known", controller: :well_known do
     get "oauth-authorization-server", action: :oauth_authorization_server
     get "oauth-protected-resource", action: :oauth_protected_resource
@@ -31,14 +28,20 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
   resource :recovery, only: :create, path: "recover"
   get "recover", to: "recoveries#new", as: :new_recovery
-  resource :account, only: %i[ show update destroy ] do
-    resource :password, only: :update, module: :accounts
-    resources :sessions, only: :destroy, module: :accounts
-    resource :other_sessions, only: :destroy, module: :accounts
-    resource :export, only: :show, module: :accounts
-    resource :recovery_codes, only: :create, module: :accounts
+  namespace :settings do
+    resource :account, only: %i[ show update destroy ] do
+      scope module: :account do
+        resource :password, only: :update
+        resources :sessions, only: :destroy
+        resource :other_sessions, only: :destroy
+        resource :export, only: :show
+        resource :recovery_codes, only: :create
+      end
+    end
+    resources :connected_apps, only: %i[ index destroy ]
+    resource :ai, only: %i[ show update ], controller: "ai"
   end
-  resource :ai_setting, only: %i[ show update ], path: "settings/ai"
+  get "oauth/authorized_applications", to: redirect("/settings/connected_apps")
   resource :agent, only: :create
   resources :chats, only: %i[ index show ], controller: "agents"
   resources :trackers, only: :index do
@@ -60,5 +63,5 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
-  root "dashboard#show"
+  root "habits#show"
 end

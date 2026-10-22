@@ -1,0 +1,15 @@
+- content_for :title, "Recovery codes · Daybook"
+- content_for :head do
+  %meta{ name: "turbo-cache-control", content: "no-cache" }/
+
+.page-head
+  = render "shared/back_link", path: settings_account_path, label: "Back to account"
+  .page-head-title
+    %h1.h3.mb-1 Recovery codes
+    %p.page-subtitle Save these now. You won't see them again.
+
+.row
+  .col-lg-6
+    = render "settings/account/recovery_codes/sheet", username: @user.username, codes: @codes
+    %p.small.text-body-secondary.mt-3
+      Each code works once. Your old codes no longer work.

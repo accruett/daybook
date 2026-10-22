@@ -1,0 +1,17 @@
+.card.db-card.h-100
+  .card-body
+    %h2.card-title.mb-3 Profile
+    - if user.username
+      .form-label Username
+      .fw-semibold= user.username
+    - else
+      .mb-3
+        .form-label Email
+        .fw-semibold= user.email_address
+      = form_with model: user, url: settings_account_path, method: :patch do |form|
+        .mb-3
+          = form.label :name, class: "form-label"
+          = form.text_field :name, class: field_class(user, :name), required: true,
+            maxlength: 100, autocomplete: "name"
+          = field_error(user, :name)
+        = form.submit "Save name", class: "btn btn-primary"

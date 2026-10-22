@@ -17,7 +17,7 @@ RSpec.describe OauthMailer, type: :mailer do
 
     it "has a See connected apps button" do
       expect(mail.html_part.body.decoded).to include(
-        %(<a class="button" href="http://example.com/oauth/authorized_applications">) +
+        %(<a class="button" href="http://example.com/settings/connected_apps">) +
           "See connected apps</a>"
       )
     end
@@ -25,7 +25,7 @@ RSpec.describe OauthMailer, type: :mailer do
     it "says the app will ask to sign in again and links to Connected apps in both parts" do
       [ mail.html_part, mail.text_part ].each do |part|
         expect(part.body.decoded).to include("Hi Asha Rao", "expires tomorrow",
-          "sign in again", "/oauth/authorized_applications")
+          "sign in again", "/settings/connected_apps")
       end
     end
   end
