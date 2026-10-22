@@ -72,7 +72,7 @@ gem "simplecov", "~> 1.3", group: :test
 gem "capybara", "~> 3.40", group: :test
 gem "selenium-webdriver", "~> 4.50", group: :test
 
-gem "bullet", "~> 8.2", groups: [ :development, :test ]
+gem "bullet", "~> 8.3", groups: [ :development, :test ]
 gem "annotaterb", "~> 4.25", group: :development
 gem "letter_opener", "~> 1.10", group: :development
 gem "awesome_print", "~> 1.9", group: :development
