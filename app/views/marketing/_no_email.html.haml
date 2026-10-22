@@ -1,0 +1,48 @@
+:ruby
+  points = [ [ "person", "blue", "A username, made for you",
+               "Something like calm-otter-4821. You sign in with it and your password." ],
+             [ "key", "violet", "Recovery codes, not reset emails",
+               "Ten one-time codes to download, print or copy. Forget your password, and one " \
+               "of them gets you back in." ],
+             [ "bell", "teal", "News shows inside Daybook",
+               "With no email to write to, notices about your account appear when you sign in." ] ]
+  codes = %w[ 4mxq-8tkd r2vn-6hpa z9cw-3fje b7ty-5knu h3ps-9xwe q6dl-2vmr w8fa-4ncz e5jk-7bqs
+              n2ux-6gdt t9hm-3rwy ]
+  actions = [ [ "download", "Download" ], [ "printer", "Print" ], [ "copy", "Copy" ] ]
+
+%section.marketing-section#no-email{ "aria-labelledby": "no-email-title" }
+  .container.marketing-split
+    .d-grid.gap-4
+      .marketing-head.mb-0
+        %p.eyebrow.mb-0 No-email account
+        %h2#no-email-title No email? No problem.
+        %p
+          Rather not share an email? You can sign up without one. We'll give you a username and a
+          set of recovery codes, and that's all you need to sign in.
+      = render "marketing/points", points:
+      %p.small.text-body-secondary.mb-0
+        Good to know: an email can't be added later, Accru AI unlocks a week after you sign up,
+        and an account unused for 6 months is deleted.
+      %p.mb-0= link_to "Create a no-email account", new_no_email_registration_path,
+        class: "fw-bold"
+    %figure.card.db-card.marketing-sheet.mb-0{ "aria-label": "Example: a no-email account's " \
+      "username and recovery codes" }
+      .card-body{ inert: true }
+        %p.fw-bold.mb-1 Keep this sheet safe
+        %p.small.text-body-secondary
+          It's the only way back in if you forget your password.
+        .card.db-card-panel.recovery-sheet.mb-3
+          .card-body
+            .recovery-sheet-username
+              %span.recovery-sheet-label Username
+              %span.font-monospace calm-otter-4821
+            %p.recovery-sheet-label.mb-2 Recovery codes · each works once
+            %ol.row.row-cols-2.g-2.list-unstyled.mb-0
+              - codes.each do |code|
+                %li.col
+                  %code.recovery-sheet-code= code
+        .d-grid.gap-2.recovery-sheet-actions
+          - actions.each do |icon, label|
+            %span.btn.btn-soft
+              %i.bi{ class: "bi-#{icon}" }
+              = label

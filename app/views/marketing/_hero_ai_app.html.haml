@@ -1,0 +1,33 @@
+%figure.marketing-source.is-ai-app{ "aria-label": "Example: telling an AI app connected to " \
+  "Daybook about two hours of deep work, which it logs in Daybook" }
+  %figcaption.marketing-caption
+    %b Your AI app
+    A separate app, connected to Daybook
+  = render "marketing/hero_arrow", at: 79
+  .marketing-window.marketing-ext
+    .marketing-screen{ inert: true }
+      .marketing-ext-bar
+        %i
+        %i
+        %i
+      .marketing-ext-head
+        %span.marketing-ext-glyph
+          %i.bi.bi-chat-square
+        %div
+          .fw-bold AI app
+          .marketing-works
+            %span.marketing-chip Claude
+            %span.marketing-chip ChatGPT
+            %span.marketing-chip.is-open Other
+      .marketing-chat.marketing-ext-thread
+        %p.marketing-bubble.is-user.marketing-pop.marketing-at-64
+          Did 2 hours of deep work on the Q3 report
+        %span.marketing-tool.marketing-pop.marketing-at-68 Daybook · log_entry
+        %p.marketing-bubble.is-ai.marketing-pop.marketing-at-75
+          Done. 2 hours of Deep work on the Q3 report is logged for today.
+      .marketing-ext-foot
+        .marketing-ext-input
+          = render "marketing/hero_compose", placeholder: "Reply…",
+            text: "Did 2 hours of deep work on the Q3 report", at: 52
+          %span.marketing-ext-send
+            %i.bi.bi-arrow-up

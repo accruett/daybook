@@ -1,0 +1,25 @@
+%section.marketing-hero
+  .container
+    %h1.visually-hidden Daybook by Accruett
+    .marketing-intro
+      .marketing-signup
+        %span.marketing-noemail
+          = link_to "#no-email", class: "marketing-noemail-tag" do
+            %i.bi.bi-lock{ "aria-hidden": "true" }
+            No email
+          = link_to new_no_email_registration_path, class: "marketing-noemail-go" do
+            Sign up with just a username
+            %i.bi.bi-arrow-right{ "aria-hidden": "true" }
+        %span.small.text-body-secondary or
+        = link_to new_email_registration_path, class: "btn btn-outline-secondary marketing-email" do
+          %i.bi.bi-envelope{ "aria-hidden": "true" }
+          Sign up with email
+      %p.marketing-tagline Every day, accounted for.
+    .marketing-stage.is-playing{ data: { controller: "loop", loop_length_value: 17_100 } }
+      = render "marketing/hero_agent"
+      = render "marketing/hero_ai_app"
+      = render "marketing/hero_form"
+      .marketing-lands-on{ "aria-hidden": "true" }
+        %i.bi.bi-arrow-down
+        All of it lands in Daybook
+      = render "marketing/hero_daybook"

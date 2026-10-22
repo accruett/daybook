@@ -1,0 +1,83 @@
+:ruby
+  days = [ [ "Mon", 19 ], [ "Tue", 20 ], [ "Wed", 21 ], [ "Thu", 22 ], [ "Fri", 23 ],
+           [ "Sat", 24 ], [ "Sun", 25 ] ]
+  rows = [ [ "Sleep", %i[ logged logged logged new future future future ], "4/4", "3/4", 41 ],
+           [ "Deep work", %i[ missed logged logged new future future future ], "3/4", "2/4", 86 ],
+           [ "Workout", %i[ logged missed logged today future future future ], "2/4" ],
+           [ "Reading", %i[ logged missed missed today future future future ], "1/4" ] ]
+  thursday = [ [ "Deep work", "laptop", "green", "Q3 report", "2h", 88 ],
+               [ "Sleep", "moon-stars", "violet", "Good", "7h 15m", 43 ] ]
+  wednesday = [ [ "Workout", "lightning-charge", "orange", "Gym", "45m" ],
+                [ "Deep work", "laptop", "green", "Slides", "1h 30m" ] ]
+  groups = [ [ "Thursday", "22 Oct", 43, thursday ], [ "Wednesday", "21 Oct", nil, wednesday ] ]
+
+%figure.marketing-window.marketing-page.is-habits{ "aria-label": "Example Habits page: " \
+  "this week's grid with today's Sleep and Deep work logged" }
+  .marketing-screen{ inert: true }
+    .marketing-appbar
+      %b Daybook
+      %span.is-current Habits
+      %span Finance
+      %span Chats
+    .marketing-page-body
+      .page-head.page-head-toolbar.page-head-inline
+        %p.page-title.mb-0 Habits
+        .pager
+          %span.pager-step
+            %i.bi.bi-chevron-left
+          %span.pager-label 19 – 25 Oct
+          %span.pager-step
+            %i.bi.bi-chevron-right
+      .marketing-page-cols
+        .card.db-card
+          .px-2.pt-3
+            %table.week-table
+              %thead
+                %tr
+                  %th.tracker-col Tracker
+                  - days.each do |day, date|
+                    %th
+                      %span.dayhead{ class: ("is-today" if day == "Thu") }
+                        = day
+                        %b= date
+                  %th.days-col Days
+              %tbody
+                - rows.each do |name, states, count, before, at|
+                  - at_class = "marketing-at-#{at}"
+                  %tr
+                    %td.tracker-col= name
+                    - states.each do |state|
+                      %td
+                        - if state == :new
+                          %span.marketing-cell
+                            %span.week-cell.today
+                              %i.bi.bi-plus
+                            %span.week-cell.logged.is-new.marketing-fill{ class: at_class }
+                        - else
+                          %span.week-cell{ class: state }
+                            - if state == :today
+                              %i.bi.bi-plus
+                    %td.days-col
+                      - if before
+                        = render "marketing/hero_swap", from: before, to: count, at:
+                      - else
+                        = count
+        .card.db-card-outline
+          .card-body
+            - groups.each do |day, date, group_at, entries|
+              .db-group{ class: ("marketing-group marketing-at-#{group_at}" if group_at) }
+                %p.db-group-title
+                  = day
+                  %span= date
+                %ul.list-unstyled.d-grid.gap-2.mb-0
+                  - entries.each do |name, icon, tint, tag, value, at|
+                    - new_class = "is-new marketing-tile marketing-at-#{at}" if at
+                    %li.card.db-card.db-card-tile{ class: new_class }
+                      .card-body.db-tile-row
+                        %span.db-icon{ class: "tint-#{tint}" }
+                          %i.bi{ class: "bi-#{icon}" }
+                        .flex-grow-1.min-w-0
+                          .fw-bold= name
+                          .d-flex.flex-wrap.gap-1.mt-1
+                            %span.badge.db-badge= tag
+                        .db-tile-value= value

@@ -1,0 +1,76 @@
+:ruby
+  agent_points = [ [ "sliders", "blue", "You choose the AI",
+                     "Claude, ChatGPT or Gemini. Switch or turn it off in Settings any time." ],
+                   [ "eye", "violet", "Only what it needs",
+                     "Your messages and your trackers, plus up to 14 days of entries when you " \
+                     "ask about them. Never your name or email." ],
+                   [ "clock", "teal", "Cleared after 30 days",
+                     "What you typed and the replies are deleted from your chats after 30 days." ] ]
+  app_points = [ [ "shield-lock", "blue", "You approve access",
+                   "Nothing connects until you sign in to Daybook and press Allow." ],
+                 [ "eye", "violet", "Only what it needs",
+                   "It can see your trackers and entries, and add, change or delete entries. " \
+                   "That's all." ],
+                 [ "clock", "teal", "Lasts 90 days",
+                   "Then you sign in again. We email you before it ends." ],
+                 [ "plug", "orange", "Disconnect any time",
+                   "Connected apps lists every assistant you've allowed, one click to remove." ] ]
+
+%section.marketing-section{ "aria-labelledby": "setup-title" }
+  .container
+    .marketing-head
+      %p.eyebrow.mb-0 Set up in a minute
+      %h2#setup-title Start in the app. Add AI only if you want it.
+      %p
+        Daybook sends nothing to an AI unless you choose to. Each way of adding AI stays off until
+        you turn it on, and you can turn it off any time.
+        = link_to "Read the privacy policy", privacy_path, class: "fw-bold"
+    %ol.marketing-steps
+      %li.card.db-card.card-body
+        %h3 Create an account
+        %p
+          With your email, or with
+          = succeed "." do
+            = link_to "just a username", "#no-email"
+      %li.card.db-card.card-body
+        %h3 Pick what to track
+        %p
+          Choose the habits you want to keep. Turn on Finance for income, spending, investments
+          and a monthly budget.
+      %li.card.db-card.card-body
+        %h3 Log it in the app
+        %p Tap a day in your week, or add an entry from the form. On your phone or your laptop.
+    .row.g-3.mt-0
+      .col-lg-6
+        .card.db-card.h-100
+          .card-body.d-grid.gap-3.align-content-start
+            .d-flex.align-items-center.gap-3
+              %span.db-icon.tint-blue{ "aria-hidden": "true" }
+                %i.bi.bi-stars
+              %h3.flex-grow-1 Accru AI
+              %span.badge.db-badge Optional
+            %p.marketing-how
+              Daybook's built-in AI agent, powered by the AI you choose. Turn it on in Settings,
+              then tap
+              %span.btn.btn-primary.btn-sm.marketing-fab
+                %i.bi.bi-stars{ "aria-hidden": "true" }
+                Ask Accru AI
+              on Habits, Finance or Chats.
+            = render "marketing/points", points: agent_points
+      .col-lg-6
+        .card.db-card.h-100
+          .card-body.d-grid.gap-3.align-content-start
+            .d-flex.align-items-center.gap-3
+              %span.db-icon.tint-blue{ "aria-hidden": "true" }
+                %i.bi.bi-plug
+              %h3.flex-grow-1 Your AI app
+              %span.badge.db-badge Optional
+            .marketing-how
+              %p.mb-2
+                Add a custom connector with this URL, then sign in to Daybook and allow access.
+              %code #{request.base_url}/mcp
+              .marketing-works.mt-2
+                %span.marketing-chip Claude
+                %span.marketing-chip ChatGPT
+                %span.marketing-chip.is-open Other MCP apps
+            = render "marketing/points", points: app_points

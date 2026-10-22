@@ -1,0 +1,67 @@
+:ruby
+  expenses = [ [ "Thu", 22, "Groceries", "UPI", "Fresh Mart", 640 ],
+               [ "Wed", 21, "Food", "UPI", "Lunch", 380 ],
+               [ "Wed", 21, "Transport", "UPI", "Metro", 220 ] ]
+  months = [ [ "marketing-swap-from", 41_250, 23_750 ], [ "marketing-swap-to", 41_890, 23_110 ] ]
+
+%figure.marketing-window.marketing-page.is-finance{ "aria-label": "Example Finance page: " \
+  "income ₹85,000, spent ₹41,890, invested ₹20,000, left over ₹23,110, with today's " \
+  "₹640 groceries expense" }
+  .marketing-screen{ inert: true }
+    .marketing-appbar
+      %b Daybook
+      %span Habits
+      %span.is-current Finance
+      %span Chats
+    .marketing-page-body
+      %span.btn.btn-primary.marketing-fab.mx-1
+        %i.bi.bi-stars
+        Ask Accru AI
+      .page-head.page-head-toolbar.page-head-inline
+        %p.page-title.mb-0 Finance
+        .pager
+          %span.pager-step
+            %i.bi.bi-chevron-left
+          %span.pager-label October
+          %span.pager-step.is-disabled
+            %i.bi.bi-chevron-right
+      .marketing-page-cols
+        .d-grid.gap-3
+          .marketing-swap.d-grid
+            - months.each do |swap, spent, left_over|
+              %div{ class: [ swap, "marketing-at-131" ] }
+                = render "finance/summary", month: { income: { total: 85_000 },
+                  expense: { total: spent }, investment: { total: 20_000 }, left_over: }
+          .card.db-card
+            .card-body.d-grid.gap-2
+              %p.card-title.mb-0 Budget
+              .db-stat-value.db-stat-value-lg.text-primary
+                = render "marketing/hero_swap", from: "#{rupees(8_750)} left",
+                  to: "#{rupees(8_110)} left", at: 131
+              .small.text-body-secondary of #{rupees(50_000)} for October · 10 days left
+              .progress.db-progress
+                -# haml-lint:disable InlineStyles
+                .progress-bar.tint-red{ style: "width: 84%" }
+        .card.db-card-outline
+          .card-body
+            .db-chip-tabs
+              - [ [ "Income", 2 ], [ "Expenses", 18 ], [ "Investments", 3 ] ].each do |name, count|
+                .db-chip-tab{ class: ("is-current" if name == "Expenses") }
+                  %span.db-chip-tab-link
+                    %span.db-chip-tab-name= name
+                    %span.badge.db-badge= count
+            %hr
+            %ul.list-unstyled.d-grid.gap-2.mb-0
+              - expenses.each do |day, date, category, paid_via, where, amount|
+                %li.card.db-card.db-card-tile{ class: ("is-new marketing-tile marketing-at-131" if
+                  date == 22) }
+                  .card-body.db-tile-row
+                    .db-tile-date
+                      %span= day
+                      %b= date
+                    .flex-grow-1.min-w-0
+                      .fw-bold= category
+                      .d-flex.flex-wrap.gap-1.mt-1
+                        %span.badge.db-badge= paid_via
+                        %span.badge.db-badge= where
+                    .db-tile-value= rupees(amount)

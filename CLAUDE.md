@@ -217,11 +217,30 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   the guest branch) and Habits moves to `/habits`. Every other signed-in page still sends guests
   to sign-in.
 - The marketing page's product previews are static HAML built from the app's own classes
-  (`.week-table`, `.db-icon`, `.db-stat-*`, and the real `finance/summary` partial fed
-  a literal month), marked `inert`; its own styles are `.marketing-*`. It shows both ways to log
-  (tap it in the app, or say it to an AI assistant) and keeps AI optional: name "Claude,
-  ChatGPT or another AI app", never only those two, and keep the "Daybook sends nothing to an AI
-  unless you choose to" promise true by making any new AI feature opt-in.
+  (`.week-table`, `.db-icon`, `.db-stat-*`, `.recovery-sheet`, and the real `finance/summary`
+  partial fed a literal month), marked `inert`; its own styles are `.marketing-*`. Top to
+  bottom: the hero, "Things you can ask" (`marketing/examples`), "No email? No problem."
+  (`marketing/no_email`, `#no-email`), set up merged with AI privacy (`marketing/setup`: three
+  steps, then an Optional card each for Accru AI and "Your AI app" with their points from
+  `marketing/points`) and the CTA. The "lands" block is commented out in `show`.
+- The hero (`marketing/hero`) opens with the sign-up choice: the highlighted `.marketing-noemail`
+  pill (its "No email" tag jumps to `#no-email`, its text goes to `/register/no_email`; a sheen
+  sweeps it), "or" a plain "Sign up with email" (`/register/email`), then the tagline. Below is
+  a collage: Accru AI, "Your AI app" (neutral `--db-ext-*` colours so it reads as a separate
+  app) and the entry form, each with an arrow into one Daybook card holding mini Habits and
+  Finance pages (Finance has the `bi-stars` "Ask Accru AI" pill). Each window is the app's real
+  classes shrunk with CSS `zoom`.
+- The hero and "Things you can ask" play as CSS sequences: elements start at their
+  `.marketing-at-N` (N tenths of a second; the asks set it per card from `:nth-child`) while
+  their container is `.is-playing`, which the HTML starts with, so they play once without JS
+  and end on the finished state the markup holds. `loop_controller.js` (`length` in ms: 17100
+  for the hero, 13600 for the asks) restarts the sequence when it first scrolls into view, adds
+  `.is-ending` (clears the new bits) before each restart and loops; reduced motion shows the
+  finished state.
+- The marketing page shows every way to log (tap it in the app, ask Accru AI, or connect an AI
+  app) and keeps AI optional: name "Claude, ChatGPT or another AI app", never only those two,
+  and keep the "Daybook sends nothing to an AI unless you choose to" promise true by making
+  any new AI feature opt-in. Copy says "type" or "ask", never "say": there's no voice input.
 - The privacy policy is `/privacy` (`PrivacyController`, `marketing` layout, sections in
   `app/views/privacy/`), written for India's DPDP Act 2023 with Accruett (an individual in India)
   as Data Fiduciary, data in AWS Mumbai, requests to support@accruett.com, deletion within 30 days
@@ -277,7 +296,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   confirmation and OAuth consent) puts its content in a `.card.db-card.auth-form-card` at every
   size, with the centred title and lead above it and the `.auth-switch` link below it; only
   Sign in has an icon above its title. The marketing page uses regular `btn`s,
-  not `btn-lg`, and its header shows only Sign in on phones (the hero has Create an account).
+  not `btn-lg`, and its header shows only Sign in on phones (the hero has both sign-up links).
 - All colours are `--db-*` tokens in `app/assets/stylesheets/application.css`, mapped onto Bootstrap's `--bs-*` vars (including `--bs-primary`/`--bs-danger` and their
   `-rgb`, so `text-bg-*` and `text-danger` use Ocean colours). Prefer Bootstrap utilities and these tokens over new hard-coded colours.
 - A tracker's colour is its `tint-*` class (Income green, Expense red, Investment teal); anything

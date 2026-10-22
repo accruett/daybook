@@ -13,7 +13,7 @@ RSpec.describe "Habits", type: :request do
 
       expect(response).to have_http_status(:ok)
       assert_select "meta[name=daybook-layout][content=marketing]"
-      assert_select "h1", "Tap it in, or just say it."
+      assert_select "h1.visually-hidden", "Daybook by Accruett"
       assert_select "a[href=?]", new_session_path, text: "Sign in"
       assert_select "a[href=?]", new_registration_path, text: "Create an account"
     end
@@ -45,10 +45,36 @@ RSpec.describe "Habits", type: :request do
       assert_select "meta[name=theme-color][content='#0d1317'][media=all]"
     end
 
-    it "shows the connector URL for this host" do
+    it "shows the three ways to log landing in Habits and Finance" do
       get root_path
 
-      assert_select "code", "http://www.example.com/mcp"
+      assert_select "figure.marketing-source", 3
+      captions = css_select("figure.marketing-source figcaption b").map(&:text)
+      expect(captions).to eq([ "Accru AI", "Your AI app", "Entry form" ])
+      assert_select ".marketing-daybook figure.marketing-page", 2
+      assert_select "figure .marketing-screen[inert]", 5
+    end
+
+    it "offers both ways to sign up above the hero, no email first" do
+      get root_path
+
+      assert_select ".marketing-signup" do
+        assert_select ".marketing-noemail a[href='#no-email']", "No email"
+        assert_select ".marketing-noemail a[href=?]", new_no_email_registration_path,
+          text: "Sign up with just a username"
+        assert_select "a[href=?]", new_email_registration_path, text: "Sign up with email"
+      end
+      assert_select "p.marketing-tagline", "Every day, accounted for."
+    end
+
+    it "loops the hero and renders its finished state for when nothing plays" do
+      get root_path
+
+      assert_select ".marketing-stage.is-playing[data-controller=loop]"
+      assert_select ".marketing-swap-to [aria-label='Month summary'] .db-stat-value", "₹41,890"
+      expect(css_select(".is-habits .marketing-tile .fw-bold").map(&:text))
+        .to eq([ "Deep work", "Sleep" ])
+      assert_select ".is-finance .marketing-tile .fw-bold", "Groceries"
     end
 
     it "previews the month with the Finance summary" do
@@ -60,10 +86,34 @@ RSpec.describe "Habits", type: :request do
     it "keeps the sample cards out of the page's heading outline" do
       get root_path
 
-      assert_select "h2", text: "Habits", count: 0
-      assert_select "h2", text: "This week", count: 0
-      assert_select ".marketing-result .card-title", "Thursday, 8 Oct"
-      assert_select "h2#lands-title"
+      assert_select %w[ h1 h2 h3 h4 h5 h6 ].map { ".marketing-stage #{it}" }.join(", "), count: 0
+    end
+
+    it "plays the things you can ask, ending on the entries they log" do
+      get root_path
+
+      assert_select ".marketing-asks.is-playing[data-controller=loop] > li", 6
+      expect(css_select(".marketing-asks .marketing-land .fw-bold").map(&:text))
+        .to eq(%w[ Sleep Expense Workout Income Investment Workout ])
+      assert_select ".marketing-asks .db-badge-accent", "Changed"
+    end
+
+    it "explains the no-email account with a sample recovery sheet" do
+      get root_path
+
+      assert_select "section#no-email" do
+        assert_select "h2", "No email? No problem."
+        assert_select "a[href=?]", new_no_email_registration_path
+        assert_select "figure .recovery-sheet .recovery-sheet-code", 10
+      end
+    end
+
+    it "shows how to add each optional AI, with the connector URL for this host" do
+      get root_path
+
+      assert_select ".marketing-steps > li", 3
+      assert_select ".marketing-fab", text: "Ask Accru AI", count: 2
+      assert_select "code", "http://www.example.com/mcp"
     end
   end
 

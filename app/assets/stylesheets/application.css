@@ -70,6 +70,11 @@
   --db-tint-red-bg: #f6e0e2;
   --db-tint-teal: #157a83;
   --db-tint-teal-bg: #dcefef;
+  --db-ext-surface: #fafafa;
+  --db-ext-surface-2: #ececee;
+  --db-ext-line: #e0e0e4;
+  --db-ext-ink: #18181b;
+  --db-ext-muted: #6b6b73;
 
   color-scheme: light;
   --bs-body-bg: var(--db-paper);
@@ -130,6 +135,11 @@
   --db-tint-red-bg: #3a2226;
   --db-tint-teal: #6fd0d6;
   --db-tint-teal-bg: #173133;
+  --db-ext-surface: #1c1c1f;
+  --db-ext-surface-2: #2a2a2e;
+  --db-ext-line: #36363c;
+  --db-ext-ink: #f4f4f5;
+  --db-ext-muted: #a1a1aa;
 
   color-scheme: dark;
   --bs-body-bg: var(--db-paper);
