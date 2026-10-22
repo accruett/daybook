@@ -1,8 +1,8 @@
-.landing-demo
-  .landing-ways
-    %figure.card.db-card.landing-way{ "aria-label": "Example: logging a one-hour Gym workout " \
+.marketing-demo
+  .marketing-ways
+    %figure.card.db-card.marketing-way{ "aria-label": "Example: logging a one-hour Gym workout " \
       "in the app" }
-      .card-header.landing-way-label
+      .card-header.marketing-way-label
         %b Tap it
         %span In the app, on phone or laptop
       .card-body.d-grid.gap-3{ inert: true }
@@ -24,34 +24,34 @@
         .d-flex.justify-content-end.gap-2
           %span.btn.btn-sm.btn-outline-secondary Cancel
           %span.btn.btn-sm.btn-primary Save
-    .landing-or{ "aria-hidden": "true" } or
-    %figure.card.db-card.landing-way.is-ai{ "aria-label": "Example: telling an AI assistant " \
+    .marketing-or{ "aria-hidden": "true" } or
+    %figure.card.db-card.marketing-way.is-ai{ "aria-label": "Example: telling an AI assistant " \
       "about a ₹640 groceries expense" }
-      .card-header.landing-way-label
+      .card-header.marketing-way-label
         %b Say it
         %span In Claude, ChatGPT or another AI app
-      .card-body.landing-chat
-        %p.landing-bubble.is-user ₹640 on groceries via UPI
-        %span.landing-tool Daybook · log_entry
-        %p.landing-bubble.is-ai Done. I logged a ₹640 Groceries expense, paid by UPI.
-  .landing-arrow{ "aria-hidden": "true" }
+      .card-body.marketing-chat
+        %p.marketing-bubble.is-user ₹640 on groceries via UPI
+        %span.marketing-tool Daybook · log_entry
+        %p.marketing-bubble.is-ai Done. I logged a ₹640 Groceries expense, paid by UPI.
+  .marketing-arrow{ "aria-hidden": "true" }
     %i.bi.bi-arrow-down
     Both land in Daybook
-  .landing-result
+  .marketing-result
     .card.db-card.overflow-hidden
       .card-header
         %p.card-title= l(Date.current, format: "%A, %-d %b")
       %ul.list-unstyled.mb-0{ inert: true }
-        %li.landing-log-row.is-new
+        %li.marketing-log-row.is-new
           %span.db-icon.tint-orange
             %i.bi.bi-lightning-charge
           .flex-grow-1.min-w-0
             .fw-bold Workout
             .small.text-body-secondary 1h · Gym · Hard
-          %span.landing-new Just now
-    .card.db-card-panel.landing-left-over{ "aria-label":
+          %span.marketing-new Just now
+    .card.db-card-panel.marketing-left-over{ "aria-label":
       "Left over this month: #{rupees(23_110)}, " \
       "down #{rupees(640)}" }
       .db-stat-label Left over this month
       .db-stat-value= rupees(23_110)
-      .landing-delta −#{rupees(640)} just now
+      .marketing-delta −#{rupees(640)} just now

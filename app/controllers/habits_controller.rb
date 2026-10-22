@@ -5,7 +5,7 @@ class HabitsController < ApplicationController
     if authenticated?
       @week = Habits::Week.call(user: Current.user, week_of: week_param || Date.current)
     else
-      render "landing/show", layout: "marketing"
+      render "marketing/show", layout: "marketing"
     end
   end
 

@@ -44,7 +44,7 @@ RSpec.describe "Privacy policy", type: :request do
     assert_select "a[href=?]", new_session_path, false
   end
 
-  it "is linked from the landing page, sign-in, sign-up and the account menu" do
+  it "is linked from the marketing page, sign-in, sign-up and the account menu" do
     get root_path
     assert_select "footer a[href=?]", privacy_path
     assert_select "main a[href=?]", privacy_path, text: "Read the privacy policy"

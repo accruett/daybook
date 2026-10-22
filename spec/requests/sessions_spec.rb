@@ -24,7 +24,7 @@ RSpec.describe "Sessions", type: :request do
       expect(response.body).to include("by Accruett", "Daybook is an Accruett product")
     end
 
-    it "leaves search and link preview tags to the landing page" do
+    it "leaves search and link preview tags to the marketing page" do
       get new_session_path
 
       assert_select "meta[property='og:description']", false

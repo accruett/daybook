@@ -37,7 +37,7 @@ RSpec.describe "Terms of use", type: :request do
     assert_select "a[href=?]", root_path, text: "Open Daybook"
   end
 
-  it "is linked from the landing page, sign-in, sign-up, consent line and the account menu" do
+  it "is linked from the marketing page, sign-in, sign-up, consent line and the account menu" do
     get root_path
     assert_select "footer a[href=?]", terms_path
 

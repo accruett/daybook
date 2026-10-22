@@ -206,26 +206,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   flash; submit those forms without Turbo (`form: { data: { turbo: false } }`).
 - Mark invalid fields with the `field_class(record, attr)` / `field_error(record, attr)` helpers (Bootstrap `is-invalid` + `invalid-feedback`); Rails' `field_with_errors` wrapper is disabled in `config/initializers/field_error_proc.rb`.
 - Three layouts: `application` (signed-in app, navbar), `auth` (sign-in/up and password pages,
-  split with the brand panel on the left) and `marketing` (the public landing page). Each keeps its
+  split with the brand panel on the left) and `marketing` (the public home page). Each keeps its
   **own full `<head>` on purpose** — don't extract a shared head partial; they must be changeable
   independently. A partial only one layout uses lives in `layouts/<layout>/`; `shared/` is for
   partials used from more than one place, and a feature's own partials stay in its folder
   (`agents/launcher`, not `shared/`).
 - `/` is `habits#show` for everyone: signed-in users get the Habits page, guests get
-  `landing/show` in the `marketing` layout (users open the bookmarked root, so no redirect and no
+  `marketing/show` in the `marketing` layout (users open the bookmarked root, so no redirect and no
   separate `/habits` URL). When a real dashboard arrives, `/` becomes `dashboard#show` (taking
   the guest branch) and Habits moves to `/habits`. Every other signed-in page still sends guests
   to sign-in.
-- The landing page's product previews are static HAML built from the app's own classes
+- The marketing page's product previews are static HAML built from the app's own classes
   (`.week-table`, `.db-icon`, `.db-stat-*`, and the real `finance/summary` partial fed
-  a literal month), marked `inert`; its own styles are `.landing-*`. It shows both ways to log
+  a literal month), marked `inert`; its own styles are `.marketing-*`. It shows both ways to log
   (tap it in the app, or say it to an AI assistant) and keeps AI optional: name "Claude,
   ChatGPT or another AI app", never only those two, and keep the "Daybook sends nothing to an AI
   unless you choose to" promise true by making any new AI feature opt-in.
 - The privacy policy is `/privacy` (`PrivacyController`, `marketing` layout, sections in
   `app/views/privacy/`), written for India's DPDP Act 2023 with Accruett (an individual in India)
   as Data Fiduciary, data in AWS Mumbai, requests to support@accruett.com, deletion within 30 days
-  and users 18+. It's linked from the landing and auth footers, the sign-up consent line, the
+  and users 18+. It's linked from the marketing and auth footers, the sign-up consent line, the
   account dropdown, the OAuth consent page and `op_policy_uri` in the auth-server metadata.
   **Update it (and its "Last updated" date) whenever what we collect, store, share or send to
   third parties changes**; it promises to email users before changes that affect their data
@@ -246,7 +246,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Daybook is an Accruett product, shown as "Daybook by Accruett": "Daybook" leads and "by
   Accruett" is smaller muted text (`.brand-by`), never the accent colour. It appears under the
-  brand in every layout, in the auth and landing footers, emails, the
+  brand in every layout, in the auth and marketing footers, emails, the
   marketing layout's description/Open Graph tags, the static error pages in `public/` (self-contained HTML with
   inline CSS copying the Ocean tokens, since the app may be down) and the MCP server's `title` and
   `resource_name`; MCP tool responses carry no branding.
@@ -262,7 +262,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   The finance summary is light cards: Income, Spent, Invested and Left over as `.col-6` cards
   (two to a row at every width), then a `.progress-stacked` split bar and legend in a full-width
   card; the dark `--db-panel` (`.db-card-panel`) is only for the auth panel, the recovery sheet
-  and landing tiles.
+  and marketing tiles.
 - Phones (below `sm`) use a 93.75% root size, so rem-based text, spacing and icons all tighten
   together for a more native feel; size new things in `rem` so they follow. Real inputs and
   selects stay at 16px there, because iOS Safari zooms into any field smaller than that.
@@ -276,7 +276,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   push it off-centre). Every auth-layout page (sign-in, sign-up, password, recovery,
   confirmation and OAuth consent) puts its content in a `.card.db-card.auth-form-card` at every
   size, with the centred title and lead above it and the `.auth-switch` link below it; only
-  Sign in has an icon above its title. The landing page uses regular `btn`s,
+  Sign in has an icon above its title. The marketing page uses regular `btn`s,
   not `btn-lg`, and its header shows only Sign in on phones (the hero has Create an account).
 - All colours are `--db-*` tokens in `app/assets/stylesheets/application.css`, mapped onto Bootstrap's `--bs-*` vars (including `--bs-primary`/`--bs-danger` and their
   `-rgb`, so `text-bg-*` and `text-danger` use Ocean colours). Prefer Bootstrap utilities and these tokens over new hard-coded colours.
@@ -300,14 +300,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## CSS components
 
 - Styles live in `app/assets/stylesheets`: `application.css` (tokens, base, `tint-*`),
-  `components/` (one file per component) and `layouts/` (`app`, `auth`, `landing`). Propshaft
+  `components/` (one file per component) and `layouts/` (`app`, `auth`, `marketing`). Propshaft
   loads them sorted by path, so layouts come last; keep a component and its modifiers in one
   file, with its phone `@media` block beside it.
 - Classes are generic and never named after a page: no `.finance-*`, `.habits-*` or `.chat-*`.
   Our classes start with `db-` (Daybook) and sit on the Bootstrap class they extend; button
   variants follow Bootstrap's `btn-*` (`.btn-soft`, `.btn-icon`). Use Bootstrap utilities for
   spacing and flex before adding a class. Only the public layouts keep their own `.auth-*` and
-  `.landing-*` styles.
+  `.marketing-*` styles.
 - Anything card-like is a `.card` with a `db-card` modifier, never a hand-made box:
   `.db-card` (surface + shadow; `.is-selected` adds an accent ring), `.db-card-soft`,
   `.db-card-outline` (bordered, no background), `.db-card-tile` (smaller radius and padding, for
@@ -417,7 +417,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   tool tells the AI to send only what the user asked to change. `delete_entry` calls
   `entry.destroy` (like the web) and returns the deleted entry, so the AI can say what went or
   log it again. The consent scope text, the Connected apps subtitle, the
-  privacy policy's "AI connectors" section, the terms and the landing's "Only what it needs"
+  privacy policy's "AI connectors" section, the terms and the marketing page's "Only what it needs"
   point all say what a connected app can do; keep them in step when a tool adds a new ability.
 - OAuth 2.1 is Doorkeeper 5.x (`config/initializers/doorkeeper.rb`): authorization code only,
   PKCE S256 forced, refresh tokens rotated, tokens hashed, 1-hour access tokens from the
@@ -500,7 +500,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   It deletes the user at once (no grace period) through the `dependent:` associations, keeps their
   `agent_requests` anonymised (`user_id` nulled, text cleared, usage and cost kept), emails
   `UsersMailer#account_deleted` with the name and address as plain strings (the job can't load a
-  deleted user), and redirects to the landing page (`turbo: false`, so `turbo_confirm` can't
+  deleted user), and redirects to the marketing page (`turbo: false`, so `turbo_confirm` can't
   work; `confirm_controller.js` asks with `window.confirm` on submit instead). The form lives in
   the `#delete-account-modal` Bootstrap modal, opened from the card's button; after a failed
   submit `modal_controller.js` reopens it (`data-modal-open-value`), and closing it resets the
@@ -546,7 +546,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - A built-in agent that logs entries from a typed sentence, for users who won't connect their
   own AI app. Code says "agent"; the UI says "Accru AI", never "Accru" alone (Settings tab
   "Accru AI"; its button says "Ask Accru AI"). Where people first meet it (the Settings card,
-  the landing page, privacy and terms) it's introduced as "Daybook's (built-in) AI agent",
+  the marketing page, privacy and terms) it's introduced as "Daybook's (built-in) AI agent",
   "powered by the AI you choose", so it never reads as Accruett's own model; the agent's
   instructions open with the same name.
 - Opt-in: `users.ai_provider` (`anthropic` / `openai` / `gemini`, null = off) is chosen in
@@ -740,7 +740,7 @@ Write the plainest Rails code that works; every line must be easy to follow on f
   parties (AI providers, connected apps, AWS), what a connected app or Accru AI can do,
   retention, account features and anything they promise. Say in the plan which one changes or
   that neither does; if one changes, bump its "Last updated" date and keep the copy that repeats
-  it (consent scope text, landing page) in step.
+  it (consent scope text, marketing page) in step.
 - Leave branching, commits and PRs to the user — don't create branches, commit, or open PRs unless explicitly asked.
 - After finishing a major task (new feature, domain model, architectural decision, new convention
   or tooling change), update this CLAUDE.md to reflect it — add new conventions, revise anything

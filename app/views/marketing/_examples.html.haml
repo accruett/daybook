@@ -1,12 +1,12 @@
-%section.landing-section{ "aria-labelledby": "say-title" }
+%section.marketing-section{ "aria-labelledby": "say-title" }
   .container
-    .landing-head
+    .marketing-head
       %p.eyebrow.mb-0 With an AI assistant
       %h2#say-title Things you can just say
       %p
         Your assistant picks the tracker and fills in the details. Forgot yesterday? Say so, and
         it logs the right day.
-    %ul.landing-says
+    %ul.marketing-says
       - examples = [ [ "Slept 11:40 to 6:50, slept well", "moon-stars", "violet", "Sleep",
           "7h 10m · Good" ],
         [ "Gym for an hour, a hard one", "lightning-charge", "orange", "Workout",
@@ -20,8 +20,8 @@
           "₹5,000 · Mutual fund" ] ]
       - examples.each do |said, icon, color, tracker, entry|
         %li.card.db-card.card-body
-          %p.landing-bubble.is-user= said
-          .landing-says-entry
+          %p.marketing-bubble.is-user= said
+          .marketing-says-entry
             %span.db-icon{ class: "tint-#{color}", "aria-hidden": "true" }
               %i.bi{ class: "bi-#{icon}" }
             %div

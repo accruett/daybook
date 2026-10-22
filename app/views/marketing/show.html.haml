@@ -1,31 +1,31 @@
 - content_for :title, "Daybook by Accruett · Every day, accounted for."
 
-%section.landing-hero
+%section.marketing-hero
   .container
-    .landing-hero-copy
+    .marketing-hero-copy
       %p.eyebrow.mb-0 Every day, accounted for.
-      %h1.landing-title Tap it in, or just say it.
-      %p.landing-lead
+      %h1.marketing-title Tap it in, or just say it.
+      %p.marketing-lead
         Daybook is a daily log for habits and finance. Log in a few taps in the app, or connect
         Claude, ChatGPT or another AI app and log with a sentence.
-      .landing-hero-actions
+      .marketing-hero-actions
         = link_to "Create an account", new_registration_path, class: "btn btn-primary"
         = link_to "See how it works", "#lands", class: "btn btn-outline-secondary"
-      %p.landing-lock
+      %p.marketing-lock
         %i.bi.bi-shield-check{ "aria-hidden": "true" }
         The AI connector is optional. Daybook works fully without it.
-    = render "landing/hero_demo"
+    = render "marketing/hero_demo"
 
-%section.landing-section#lands{ "aria-labelledby": "lands-title" }
+%section.marketing-section#lands{ "aria-labelledby": "lands-title" }
   .container
-    .landing-head
+    .marketing-head
       %p.eyebrow.mb-0 Where it all lands
       %h2#lands-title Your week and your month, added up
       %p Every entry, tapped in the app or said to your assistant, counts in the same place.
-    .landing-lands
+    .marketing-lands
       %div
         %h3 Habits: Monday to Sunday
-        = render "landing/week_preview"
+        = render "marketing/week_preview"
       %div
         %h3 Finance: what's left over
         %figure.mb-4.mb-lg-0{ "aria-label": "Example month: income ₹85,000, spent ₹41,890, " \
@@ -35,12 +35,12 @@
         %p.small.text-body-secondary.mb-0
           Finance is optional. Income, Expense and Investment switch on together.
 
-%section.landing-section#setup{ "aria-labelledby": "setup-title" }
+%section.marketing-section#setup{ "aria-labelledby": "setup-title" }
   .container
-    .landing-head
+    .marketing-head
       %p.eyebrow.mb-0 Set up in a minute
       %h2#setup-title Start with the app, add AI if you like
-    %ol.landing-steps
+    %ol.marketing-steps
       %li.card.db-card.card-body
         %h3 Create your account
         %p Pick the habits you want to keep, and turn on Finance if you want it.
@@ -52,22 +52,22 @@
       %li.card.db-card.card-body
         %h3
           Add Daybook to your AI app
-          %span.landing-optional (optional)
+          %span.marketing-optional (optional)
         %p Add a custom connector with this URL, then sign in to Daybook and allow access.
         %p
           %code #{request.base_url}/mcp
-        .landing-works
-          %span.landing-chip Claude
-          %span.landing-chip ChatGPT
-          %span.landing-chip.is-open Other MCP apps
+        .marketing-works
+          %span.marketing-chip Claude
+          %span.marketing-chip ChatGPT
+          %span.marketing-chip.is-open Other MCP apps
 
-= render "landing/privacy"
+= render "marketing/privacy"
 
-= render "landing/examples"
+= render "marketing/examples"
 
-%section.landing-section{ "aria-labelledby": "cta-title" }
+%section.marketing-section{ "aria-labelledby": "cta-title" }
   .container
-    .card.db-card-panel.landing-cta
+    .card.db-card-panel.marketing-cta
       %h2#cta-title Start your daybook.
       %p Create an account and log your first entry today, in a few taps or in a sentence.
       = link_to "Create an account", new_registration_path, class: "btn"

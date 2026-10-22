@@ -59,7 +59,7 @@
     = stylesheet_link_tag :app, "data-turbo-track": "reload"
     = javascript_importmap_tags
   %body
-    %header.landing-header
+    %header.marketing-header
       .container.d-flex.align-items-center.justify-content-between.gap-3
         = link_to root_path, class: "brand" do
           = render "shared/logo"
@@ -70,13 +70,13 @@
           - if authenticated?
             = link_to "Open Daybook", root_path, class: "btn btn-primary btn-sm"
           - else
-            = link_to "Sign in", new_session_path, class: "landing-signin"
+            = link_to "Sign in", new_session_path, class: "marketing-signin"
             = link_to "Create an account", new_registration_path,
               class: "btn btn-primary btn-sm d-none d-sm-inline-block"
     %main
       = render "layouts/marketing/flash"
       = yield
-    %footer.landing-footer
+    %footer.marketing-footer
       .container.d-flex.flex-wrap.justify-content-between.gap-2
         %span © #{Date.current.year} Accruett. Daybook is an Accruett product.
         %span.d-flex.gap-3

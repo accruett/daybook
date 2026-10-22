@@ -150,7 +150,7 @@ RSpec.describe "Settings account", type: :request do
         "Delete your Daybook account? This can't be undone."
     end
 
-    it "deletes the account, signs out and shows a notice on the landing page" do
+    it "deletes the account, signs out and shows a notice on the marketing page" do
       delete_account
 
       expect(response).to redirect_to(root_path)

@@ -8,7 +8,7 @@ RSpec.describe "Habits", type: :request do
   around { |example| travel_to(Time.zone.local(2026, 10, 8, 18)) { example.run } }
 
   describe "for guests" do
-    it "shows the landing page with links to sign in and sign up" do
+    it "shows the marketing page with links to sign in and sign up" do
       get root_path
 
       expect(response).to have_http_status(:ok)
@@ -62,7 +62,7 @@ RSpec.describe "Habits", type: :request do
 
       assert_select "h2", text: "Habits", count: 0
       assert_select "h2", text: "This week", count: 0
-      assert_select ".landing-result .card-title", "Thursday, 8 Oct"
+      assert_select ".marketing-result .card-title", "Thursday, 8 Oct"
       assert_select "h2#lands-title"
     end
   end
