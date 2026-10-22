@@ -3,7 +3,7 @@
   %figcaption.marketing-caption
     %b Your AI app
     A separate app, connected to Daybook
-  = render "marketing/hero_arrow", at: 79
+  = render "marketing/hero/arrow", at: 79
   .marketing-window.marketing-ext
     .marketing-screen{ inert: true }
       .marketing-ext-bar
@@ -27,7 +27,7 @@
           Done. 2 hours of Deep work on the Q3 report is logged for today.
       .marketing-ext-foot
         .marketing-ext-input
-          = render "marketing/hero_compose", placeholder: "Reply…",
+          = render "marketing/hero/compose", placeholder: "Reply…",
             text: "Did 2 hours of deep work on the Q3 report", at: 52
           %span.marketing-ext-send
             %i.bi.bi-arrow-up

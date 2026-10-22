@@ -3,7 +3,7 @@
   %figcaption.marketing-caption
     %b Accru AI
     Daybook's built-in AI agent, powered by the AI you choose
-  = render "marketing/hero_arrow", at: 34
+  = render "marketing/hero/arrow", at: 34
   .card.db-card.marketing-window
     .marketing-screen{ inert: true }
       .agent-panel-head
@@ -33,7 +33,7 @@
       .agent-panel-foot
         .agent-form
           .form-control.agent-input.text-body-secondary
-            = render "marketing/hero_compose", placeholder: "What did you do?",
+            = render "marketing/hero/compose", placeholder: "What did you do?",
               text: "Slept 11:30 to 6:45, felt rested", at: 2
           %span.btn.btn-primary.agent-send
             %i.bi.bi-arrow-up

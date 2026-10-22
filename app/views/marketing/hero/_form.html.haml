@@ -3,7 +3,7 @@
   %figcaption.marketing-caption
     %b Entry form
     Tap it in, on your phone or laptop
-  = render "marketing/hero_arrow", at: 124
+  = render "marketing/hero/arrow", at: 124
   .modal-content.marketing-window
     .marketing-screen{ inert: true }
       .modal-header
@@ -31,11 +31,11 @@
           .col-6
             .form-label Category
             .form-select
-              = render "marketing/hero_swap", from: "Choose", to: "Groceries", at: 107
+              = render "marketing/hero/swap", from: "Choose", to: "Groceries", at: 107
           .col-6
             .form-label Paid via
             .form-select
-              = render "marketing/hero_swap", from: "Choose", to: "UPI", at: 110
+              = render "marketing/hero/swap", from: "Choose", to: "UPI", at: 110
           .col-12
             .form-label Where
             .form-control
