@@ -634,6 +634,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   is faked (adding messages and running the tool); `spec/support/ruby_llm.rb` sets dummy keys
   so chats can be built.
 
+## Error reporting
+
+- Instead of Sentry, `config/initializers/error_reporting.rb` subscribes `Errors::Subscriber` to
+  `Rails.error` (production only). It passes unhandled errors to `Errors::Report`, which keeps one
+  `ErrorReport` row per fingerprint (class + first backtrace line under `Rails.root/app`) with an `occurrences`
+  count, and emails support@accruett.com (`ErrorMailer#reported`, text only) at most once an hour
+  per fingerprint. The message is never stored (it can quote emails or entries); only the class,
+  backtrace and context are. Errors Rails answers with a non-500 status, and any with an
+  `action_mailer/` backtrace frame (so a failing mail can't report itself), are ignored.
+- Only `action`, `method`, `path` (no query) and `request_id` are kept as context, set in
+  the `ErrorContext` concern (a `prepend_before_action`, so it also covers authentication
+  failures), included by `ApplicationController` and `McpController`; never params or user details. Rails 8.1 puts the whole
+  controller in the reported context, so `Errors::Report` slices it. Jobs have only a `source`.
+  The API doesn't set context yet.
+- `Errors::Cleanup` (daily, `config/recurring.yml`; `bin/rails errors:cleanup`) deletes reports
+  not seen for 30 days, as the privacy policy says. Read them in the console; there's no admin page.
+
 ## API (mobile)
 
 - Routes under `namespace :api { namespace :v1 }` → `/api/v1/...`; controllers in `app/controllers/api/v1/`, module `Api::V1`.

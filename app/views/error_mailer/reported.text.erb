@@ -1,0 +1,8 @@
+<%= @error_report.exception_class %>
+
+Seen <%= @error_report.occurrences %> times, first <%= l(@error_report.first_seen_at, format: :long) %>,
+last <%= l(@error_report.last_seen_at, format: :long) %>.
+Source: <%= @error_report.source %>
+Context: <%= @error_report.context.to_json %>
+
+<%= @error_report.backtrace %>

@@ -1,4 +1,6 @@
 class McpController < ActionController::API
+  include ErrorContext
+
   rate_limit to: 60, within: 1.minute,
     by: -> { doorkeeper_token&.resource_owner_id || request.remote_ip },
     with: -> { render_rate_limited }

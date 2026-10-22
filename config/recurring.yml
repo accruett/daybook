@@ -14,6 +14,9 @@ production:
   accounts_delete_abandoned:
     command: "Accounts::DeleteAbandoned.call"
     schedule: every day at 4:30am Asia/Kolkata
+  errors_cleanup:
+    command: "Errors::Cleanup.call"
+    schedule: every day at 5am Asia/Kolkata
   oauth_notify_expiring:
     command: "Oauth::NotifyExpiringConnections.call"
     schedule: every day at 9am Asia/Kolkata

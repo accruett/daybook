@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_21_194538) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_22_094849) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -66,7 +66,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_21_194538) do
     t.bigint "source_id"
     t.index ["tracker_subscription_id", "logged_on"], name: "index_entries_on_tracker_subscription_id_and_logged_on"
     t.check_constraint "jsonb_typeof(data) = 'object'::text", name: "entries_data_is_object"
-    t.check_constraint "source::text = ANY (ARRAY['web'::character varying::text, 'mcp'::character varying::text, 'agent'::character varying::text])", name: "entries_source_valid"
+    t.check_constraint "source::text = ANY (ARRAY['web'::character varying, 'mcp'::character varying, 'agent'::character varying]::text[])", name: "entries_source_valid"
+  end
+
+  create_table "error_reports", force: :cascade do |t|
+    t.string "fingerprint", null: false
+    t.string "exception_class", null: false
+    t.text "backtrace"
+    t.string "source"
+    t.jsonb "context", default: {}, null: false
+    t.integer "occurrences", default: 1, null: false
+    t.datetime "first_seen_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.datetime "notified_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fingerprint"], name: "index_error_reports_on_fingerprint", unique: true
+    t.index ["last_seen_at"], name: "index_error_reports_on_last_seen_at"
   end
 
   create_table "oauth_access_grants", force: :cascade do |t|

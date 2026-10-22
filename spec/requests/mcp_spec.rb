@@ -479,4 +479,17 @@ RSpec.describe "MCP endpoint", type: :request do
       expect(response).to have_http_status(:too_many_requests)
     end
   end
+
+  it "reports an unexpected error with the request as context" do
+    subscriber = Errors::Subscriber.new
+    Rails.error.subscribe(subscriber)
+    allow_any_instance_of(McpController).to receive(:transport).and_raise(NoMethodError, "boom")
+
+    expect { rpc("tools/list") }.to raise_error(NoMethodError)
+
+    expect(ErrorReport.last.context).to include("action" => "mcp#handle", "method" => "POST",
+      "path" => "/mcp")
+  ensure
+    Rails.error.unsubscribe(subscriber)
+  end
 end
