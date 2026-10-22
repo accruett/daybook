@@ -1,12 +1,18 @@
 :ruby
-  expenses = [ [ "Thu", 22, "Groceries", "UPI", "Fresh Mart", 640 ],
+  expenses = [ [ "Thu", 22, "Food", "UPI", "Lunch", 450, 179 ],
+               [ "Thu", 22, "Groceries", "UPI", "Fresh Mart", 640, 131 ],
                [ "Wed", 21, "Food", "UPI", "Lunch", 380 ],
                [ "Wed", 21, "Transport", "UPI", "Metro", 220 ] ]
-  months = [ [ "marketing-swap-from", 41_250, 23_750 ], [ "marketing-swap-to", 41_890, 23_110 ] ]
+  months = [ [ 41_250, 23_750 ], [ 41_890, 23_110 ], [ 42_340, 22_660 ] ]
+  summaries = months.map do |spent, left_over|
+    render "finance/summary", month: { income: { total: 85_000 }, expense: { total: spent },
+      investment: { total: 20_000 }, left_over: }
+  end
 
-%figure.marketing-window.marketing-page.is-finance{ "aria-label": "Example Finance page: " \
-  "income ₹85,000, spent ₹41,890, invested ₹20,000, left over ₹23,110, with today's " \
-  "₹640 groceries expense" }
+%figure.marketing-window.marketing-page.is-finance{ class: "marketing-rise marketing-at-110",
+  "aria-label": "Example Finance page: " \
+  "income ₹85,000, spent ₹42,340, invested ₹20,000, left over ₹22,660, with today's " \
+  "₹640 groceries and ₹450 lunch expenses" }
   .marketing-screen{ inert: true }
     .marketing-appbar
       %b Daybook
@@ -28,16 +34,18 @@
       .marketing-page-cols
         .d-grid.gap-3
           .marketing-swap.d-grid
-            - months.each do |swap, spent, left_over|
-              %div{ class: [ swap, "marketing-at-131" ] }
-                = render "finance/summary", month: { income: { total: 85_000 },
-                  expense: { total: spent }, investment: { total: 20_000 }, left_over: }
+            .marketing-swap-from.marketing-at-179
+              .marketing-swap.d-grid
+                .marketing-swap-from.marketing-at-131= summaries[0]
+                .marketing-swap-to.marketing-at-131= summaries[1]
+            .marketing-swap-to.marketing-at-179= summaries[2]
           .card.db-card
             .card-body.d-grid.gap-2
               %p.card-title.mb-0 Budget
               .db-stat-value.db-stat-value-lg.text-primary
-                = render "marketing/hero/swap", from: "#{rupees(8_750)} left",
-                  to: "#{rupees(8_110)} left", at: 131
+                = render "marketing/hero/swap", at: 179, to: "#{rupees(7_660)} left",
+                  from: render("marketing/hero/swap", from: "#{rupees(8_750)} left",
+                    to: "#{rupees(8_110)} left", at: 131)
               .small.text-body-secondary of #{rupees(50_000)} for October · 10 days left
               .progress.db-progress
                 -# haml-lint:disable InlineStyles
@@ -52,9 +60,9 @@
                     %span.badge.db-badge= count
             %hr
             %ul.list-unstyled.d-grid.gap-2.mb-0
-              - expenses.each do |day, date, category, paid_via, where, amount|
-                %li.card.db-card.db-card-tile{ class: ("is-new marketing-tile marketing-at-131" if
-                  date == 22) }
+              - expenses.each do |day, date, category, paid_via, where, amount, at|
+                - new_class = "is-new marketing-tile marketing-at-#{at}" if at
+                %li.card.db-card.db-card-tile{ class: new_class }
                   .card-body.db-tile-row
                     .db-tile-date
                       %span= day

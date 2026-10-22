@@ -227,13 +227,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   pill (its "No email" tag jumps to `#no-email`, its text goes to `/register/no_email`; a sheen
   sweeps it), "or" a plain "Sign up with email" (`/register/email`), then the tagline. Below is
   a collage: Accru AI, "Your AI app" (neutral `--db-ext-*` colours so it reads as a separate
-  app) and the entry form, each with an arrow into one Daybook card holding mini Habits and
-  Finance pages (Finance has the `bi-stars` "Ask Accru AI" pill). Each window is the app's real
+  app) and the entry form, each with an arrow into the mini Habits or Finance page under a
+  "Daybook" caption (no box around them; Finance has the `bi-stars` "Ask Accru AI" pill). The
+  two pages overlap: Habits plays in front until 11s, then they shuffle (`marketing-sink` /
+  `marketing-rise`) and Finance comes forward. Habits' Entries card has a fixed height so new
+  entries push older ones down instead of moving Finance. Each window is the app's real
   classes shrunk with CSS `zoom`.
 - The hero and "Things you can ask" play as CSS sequences: elements start at their
   `.marketing-at-N` (N tenths of a second; the asks set it per card from `:nth-child`) while
   their container is `.is-playing`, which the HTML starts with, so they play once without JS
-  and end on the finished state the markup holds. `loop_controller.js` (`length` in ms: 17100
+  and end on the finished state the markup holds. `loop_controller.js` (`length` in ms: 22000
   for the hero, 13600 for the asks) restarts the sequence when it first scrolls into view, adds
   `.is-ending` (clears the new bits) before each restart and loops; reduced motion shows the
   finished state.

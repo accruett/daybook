@@ -2,6 +2,7 @@
   .container
     %h1.visually-hidden Daybook by Accruett
     .marketing-intro
+      %p.marketing-tagline Every day, accounted for.
       .marketing-signup
         %span.marketing-noemail
           = link_to "#no-email", class: "marketing-noemail-tag" do
@@ -14,8 +15,7 @@
         = link_to new_email_registration_path, class: "btn btn-outline-secondary marketing-email" do
           %i.bi.bi-envelope{ "aria-hidden": "true" }
           Sign up with email
-      %p.marketing-tagline Every day, accounted for.
-    .marketing-stage.is-playing{ data: { controller: "loop", loop_length_value: 17_100 } }
+    .marketing-stage.is-playing{ data: { controller: "loop", loop_length_value: 22_000 } }
       = render "marketing/hero/agent"
       = render "marketing/hero/ai_app"
       = render "marketing/hero/form"

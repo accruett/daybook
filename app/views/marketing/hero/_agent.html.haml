@@ -1,9 +1,11 @@
 %figure.marketing-source.is-agent{ "aria-label": "Example: telling Accru AI about last " \
-  "night's sleep, which it logs as 7 hours 15 minutes of Sleep" }
+  "night's sleep, which it logs as 7 hours 15 minutes of Sleep, then about a ₹450 lunch, " \
+  "which it logs as a Food expense" }
   %figcaption.marketing-caption
     %b Accru AI
     Daybook's built-in AI agent, powered by the AI you choose
-  = render "marketing/hero/arrow", at: 34
+  = render "marketing/hero/arrow", at: 34, length: 88
+  = render "marketing/hero/arrow", at: 172
   .card.db-card.marketing-window
     .marketing-screen{ inert: true }
       .agent-panel-head
@@ -30,10 +32,27 @@
                 %span.db-icon.tint-violet
                   %i.bi.bi-moon-stars
                 Sleep · 7h 15m · Good
+        .agent-bubble.agent-bubble-user.marketing-pop.marketing-at-151
+          Spent 450 on lunch, paid by UPI
+        .marketing-reply-slot
+          .agent-typing.marketing-typing.marketing-at-154
+            %span
+            %span
+            %span
+          .agent-bubble.agent-bubble-reply.marketing-pop.marketing-at-166
+            Logged ₹450 on Food for today, paid by UPI.
+            .agent-chips
+              %span.agent-chip.tint-red.is-new.marketing-chip-pop.marketing-at-169
+                %span.db-icon.tint-red
+                  %i.bi.bi-receipt
+                Expense · ₹450 · Food
       .agent-panel-foot
         .agent-form
           .form-control.agent-input.text-body-secondary
-            = render "marketing/hero/compose", placeholder: "What did you do?",
-              text: "Slept 11:30 to 6:45, felt rested", at: 2
+            = render "marketing/hero/swap", at: 140,
+              from: render("marketing/hero/compose", placeholder: "What did you do?",
+                text: "Slept 11:30 to 6:45, felt rested", at: 2),
+              to: render("marketing/hero/compose", placeholder: "What did you do?",
+                text: "Spent 450 on lunch, paid by UPI", at: 140)
           %span.btn.btn-primary.agent-send
             %i.bi.bi-arrow-up

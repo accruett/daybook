@@ -71,16 +71,22 @@ RSpec.describe "Habits", type: :request do
       get root_path
 
       assert_select ".marketing-stage.is-playing[data-controller=loop]"
-      assert_select ".marketing-swap-to [aria-label='Month summary'] .db-stat-value", "₹41,890"
+      expect(css_select("[aria-label='Month summary'] .db-stat-value").map(&:text))
+        .to include("₹41,250", "₹41,890", "₹42,340")
+      assert_select ".marketing-swap-to.marketing-at-179 > [aria-label='Month summary'] " \
+        ".db-stat-value", "₹42,340"
       expect(css_select(".is-habits .marketing-tile .fw-bold").map(&:text))
         .to eq([ "Deep work", "Sleep" ])
-      assert_select ".is-finance .marketing-tile .fw-bold", "Groceries"
+      expect(css_select(".is-finance .marketing-tile .fw-bold").map(&:text))
+        .to eq([ "Food", "Groceries" ])
+      assert_select ".is-agent .agent-chip", text: /Expense · ₹450 · Food/
+      assert_select ".is-agent .marketing-link-arrow", 2
     end
 
     it "previews the month with the Finance summary" do
       get root_path
 
-      assert_select "[aria-label='Month summary'] .db-stat-value", text: "₹23,110"
+      assert_select "[aria-label='Month summary'] .db-stat-value", text: "₹22,660"
     end
 
     it "keeps the sample cards out of the page's heading outline" do

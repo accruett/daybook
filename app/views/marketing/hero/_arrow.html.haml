@@ -1,4 +1,6 @@
-%svg.marketing-link-arrow.marketing-flow{ class: "marketing-at-#{at}", viewBox: "0 0 56 40",
-  "aria-hidden": "true" }
-  %path.marketing-link-curve{ d: "M2 8 C 28 8 26 32 50 32" }
-  %path{ d: "M43 26 L50 32 L43 38" }
+- length = local_assigns.fetch(:length, 56)
+- tip = length - 6
+%svg.marketing-link-arrow.marketing-flow{ class: "marketing-at-#{at}",
+  viewBox: "0 0 #{length} 40", "aria-hidden": "true" }
+  %path.marketing-link-curve{ d: "M2 8 H#{tip - 48} C #{tip - 22} 8 #{tip - 24} 32 #{tip} 32" }
+  %path{ d: "M#{tip - 7} 26 L#{tip} 32 L#{tip - 7} 38" }
