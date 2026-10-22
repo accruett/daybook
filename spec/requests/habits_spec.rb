@@ -55,6 +55,16 @@ RSpec.describe "Habits", type: :request do
       assert_select "figure .marketing-screen[inert]", 5
     end
 
+    it "lets the three ways to log take turns above Daybook on small screens" do
+      get root_path
+
+      expect(css_select(".marketing-turns[aria-hidden=true] span").map(&:text))
+        .to eq([ "Accru AI", "Your AI app", "Entry form" ])
+      assert_select ".marketing-sources > figure.marketing-source", 3
+      assert_select ".marketing-sources > svg.marketing-drop[aria-hidden=true]"
+      assert_select ".is-agent .marketing-grow", 4
+    end
+
     it "offers both ways to sign up above the hero, no email first" do
       get root_path
 

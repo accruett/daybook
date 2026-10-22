@@ -9,17 +9,24 @@
             %i.bi.bi-lock{ "aria-hidden": "true" }
             No email
           = link_to new_no_email_registration_path, class: "marketing-noemail-go" do
-            Sign up with just a username
+            Sign up
+            %span.d-none.d-sm-inline with just a username
             %i.bi.bi-arrow-right{ "aria-hidden": "true" }
         %span.small.text-body-secondary or
         = link_to new_email_registration_path, class: "btn btn-outline-secondary marketing-email" do
           %i.bi.bi-envelope{ "aria-hidden": "true" }
-          Sign up with email
+          Sign up
+          %span.d-none.d-sm-inline with email
     .marketing-stage.is-playing{ data: { controller: "loop", loop_length_value: 22_000 } }
-      = render "marketing/hero/agent"
-      = render "marketing/hero/ai_app"
-      = render "marketing/hero/form"
-      .marketing-lands-on{ "aria-hidden": "true" }
-        %i.bi.bi-arrow-down
-        All of it lands in Daybook
+      .marketing-turns.d-lg-none{ "aria-hidden": "true" }
+        %span Accru AI
+        %span Your AI app
+        %span Entry form
+      .marketing-sources
+        %svg.marketing-drop.d-lg-none{ viewBox: "0 0 30 162", "aria-hidden": "true" }
+          %path.marketing-link-curve{ d: "M30 2 H18 C11 2 8 5 8 12 V158" }
+          %path{ d: "M3 152 L8 159 L13 152" }
+        = render "marketing/hero/agent"
+        = render "marketing/hero/ai_app"
+        = render "marketing/hero/form"
       = render "marketing/hero/daybook"

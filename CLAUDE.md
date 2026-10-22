@@ -232,7 +232,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   two pages overlap: Habits plays in front until 11s, then they shuffle (`marketing-sink` /
   `marketing-rise`) and Finance comes forward. Habits' Entries card has a fixed height so new
   entries push older ones down instead of moving Finance. Each window is the app's real
-  classes shrunk with CSS `zoom`.
+  classes shrunk with CSS `zoom`. The collage starts at `lg` (992px); below 1200px its
+  Daybook pages show only Entries (page heads, week grid, summary and Budget hidden). Below
+  `lg` the same markup fits one screen: `.marketing-turns` pills name the sources, which take
+  turns in one `.marketing-sources` slot (22s keyframes), a `.marketing-drop` arrow leads into
+  an Entries-only Daybook slot, Habits slides to Finance at 11s, and Accru AI's unsent messages
+  (`.marketing-grow`) take no space. Desktop and phone share the `marketing-at-N` timings.
 - The hero and "Things you can ask" play as CSS sequences: elements start at their
   `.marketing-at-N` (N tenths of a second; the asks set it per card from `:nth-child`) while
   their container is `.is-playing`, which the HTML starts with, so they play once without JS
