@@ -14,11 +14,11 @@ class SessionsController < ApplicationController
   def create
     if (user = authenticate).nil?
       flash.now[:alert] = "Try another email, username or password."
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     elsif user.email_address && !user.email_confirmed?
       @unconfirmed = true
       flash.now[:alert] = "Please confirm your email address before signing in."
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     else
       start_new_session_for user
       redirect_to after_authentication_url

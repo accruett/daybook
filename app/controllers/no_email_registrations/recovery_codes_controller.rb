@@ -16,7 +16,7 @@ module NoEmailRegistrations
         redirect_to root_path, notice: "Your account is ready."
       else
         @codes = recovery_codes
-        render :show, status: :unprocessable_entity
+        render :show, status: :unprocessable_content
       end
     end
 

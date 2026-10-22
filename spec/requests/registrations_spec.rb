@@ -82,7 +82,7 @@ RSpec.describe "Registrations", type: :request do
 
       expect { post registration_path, params: params }.not_to change(User, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("doesn&#39;t match Password")
       assert_select "form[action=?]", "/register/email"
     end
@@ -100,7 +100,7 @@ RSpec.describe "Registrations", type: :request do
 
         post registration_path, params: params
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include("Try again later.")
         expect(response.body).to include("asha@example.com")
       end

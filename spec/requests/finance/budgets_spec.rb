@@ -136,7 +136,7 @@ RSpec.describe "Finance budget", type: :request do
     patch budget_finance_path(month: "2026-10"), headers: turbo_stream,
       params: { budget: { amount: "1000", categories: { "Food" => "5000" } } }
 
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(user.budgets).to be_empty
     assert_select "details[open] .alert-danger", text: /add up to more than the monthly budget/
   end
@@ -145,7 +145,7 @@ RSpec.describe "Finance budget", type: :request do
     patch budget_finance_path(month: "2026-10"), headers: turbo_stream,
       params: { budget: { amount: "30000", categories: { "Food" => "abc" } } }
 
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     assert_select "input[name='budget[categories][Food]'][value='abc']"
   end
 

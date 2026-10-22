@@ -11,7 +11,7 @@ module Settings
           @codes = Accounts::GenerateRecoveryCodes.call(@user)
         else
           @user.errors.add(:recovery_codes_password, "is incorrect")
-          render "settings/accounts/show", locals: { user: @user }, status: :unprocessable_entity
+          render "settings/accounts/show", locals: { user: @user }, status: :unprocessable_content
         end
       end
     end

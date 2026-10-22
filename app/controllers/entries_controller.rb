@@ -17,7 +17,7 @@ class EntriesController < ApplicationController
     if @entry.persisted?
       refresh_page notice: "#{@subscription.tracker.name} logged."
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -33,7 +33,7 @@ class EntriesController < ApplicationController
     if @entry.errors.none?
       refresh_page notice: "Entry updated."
     else
-      render :edit, status: :unprocessable_entity
+      render :edit, status: :unprocessable_content
     end
   end
 

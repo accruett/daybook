@@ -9,7 +9,7 @@ module Settings
       if @user.update(ai_provider: params.expect(user: :ai_provider)[:ai_provider].presence)
         redirect_to settings_ai_path, notice: notice_for(@user)
       else
-        render :show, status: :unprocessable_entity
+        render :show, status: :unprocessable_content
       end
     end
 

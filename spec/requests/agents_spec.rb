@@ -93,7 +93,7 @@ RSpec.describe "Agents", type: :request do
 
       post agent_path, params: { text: "watered the plants" }, headers: turbo_stream
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("I couldn&#39;t match that to a tracker.")
       expect(response.body).not_to include('action="refresh"')
       assert_select "textarea[name=text]", text: "watered the plants"
@@ -133,7 +133,7 @@ RSpec.describe "Agents", type: :request do
       it "says when Accru AI unlocks" do
         post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include("Accru AI unlocks on Monday 26 Oct.")
         expect(DaybookAgent).not_to have_received(:chat)
       end
@@ -144,7 +144,7 @@ RSpec.describe "Agents", type: :request do
 
       post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("You&#39;ve used today&#39;s credits.")
       assert_select "textarea[name=text]", text: "coded 90 min"
       assert_select "#agent-status .text-danger", text: "0 credits left today"
@@ -156,7 +156,7 @@ RSpec.describe "Agents", type: :request do
 
       post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Accru AI isn&#39;t available right now.")
     end
 
@@ -165,7 +165,7 @@ RSpec.describe "Agents", type: :request do
 
       post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Accru AI isn&#39;t available right now.")
     end
 
@@ -185,7 +185,7 @@ RSpec.describe "Agents", type: :request do
     it "doesn't ask the AI about a blank message" do
       post agent_path, params: { text: "   " }, headers: turbo_stream
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Type what should be logged.")
       expect(DaybookAgent).not_to have_received(:chat)
       expect(user.agent_requests).to be_empty

@@ -36,7 +36,7 @@ RSpec.describe "Account passwords", type: :request do
     it "rejects a wrong current password" do
       change_password(password_challenge: "wrong")
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("is-invalid", "Current password is invalid")
       expect(user.reload.authenticate("password")).to be_truthy
       expect(Session.exists?(other_session.id)).to be(true)
@@ -57,14 +57,14 @@ RSpec.describe "Account passwords", type: :request do
     it "rejects a confirmation that doesn't match" do
       change_password(password_confirmation: "different")
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("doesn&#39;t match Password")
     end
 
     it "rejects a short new password" do
       change_password(password: "short", password_confirmation: "short")
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Password is too short")
     end
   end

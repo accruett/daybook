@@ -18,7 +18,7 @@ class RecoveriesController < ApplicationController
       redirect_to new_session_path, notice: "Password reset. You have " \
         "#{helpers.pluralize(@user.recovery_codes.unused.count, "recovery code")} left."
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 end

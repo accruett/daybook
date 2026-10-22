@@ -79,7 +79,7 @@ RSpec.describe "Account recovery codes", type: :request do
 
       make_codes(password: "wrong")
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Current password is incorrect")
       assert_select "#recovery-codes-modal[data-modal-open-value]"
       assert_select "#delete-account-modal[data-modal-open-value]", false

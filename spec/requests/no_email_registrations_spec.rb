@@ -57,7 +57,7 @@ RSpec.describe "No-email registrations", type: :request do
 
       register(password_confirmation: "different")
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(username_on_page).to eq(shown)
     end
 
@@ -66,7 +66,7 @@ RSpec.describe "No-email registrations", type: :request do
 
       expect { register(no_email_warning: "0") }.not_to change(User, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("This box must be ticked")
     end
 
@@ -91,7 +91,7 @@ RSpec.describe "No-email registrations", type: :request do
 
         expect { register }.not_to change(User, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include("Try again tomorrow.")
       end
     end
@@ -169,7 +169,7 @@ RSpec.describe "No-email registrations", type: :request do
 
       patch no_email_recovery_codes_path, params: { code: "zzzz-zzzz" }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("isn&#39;t one of your codes")
       expect(codes_on_page).to eq(codes)
     end

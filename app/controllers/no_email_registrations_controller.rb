@@ -20,7 +20,7 @@ class NoEmailRegistrationsController < ApplicationController
       start_new_session_for @user
       redirect_to no_email_recovery_codes_path
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -32,6 +32,6 @@ class NoEmailRegistrationsController < ApplicationController
     def render_rate_limited
       @user = User.new(username: session[:no_email_username])
       flash.now[:alert] = "Try again tomorrow."
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
 end

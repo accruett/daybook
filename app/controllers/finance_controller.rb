@@ -25,7 +25,7 @@ class FinanceController < ApplicationController
     if @budget.errors.none?
       refresh_page notice: "Budget saved."
     else
-      render :budget, status: :unprocessable_entity
+      render :budget, status: :unprocessable_content
     end
   end
 

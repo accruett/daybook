@@ -40,7 +40,7 @@ RSpec.describe "Recoveries", type: :request do
     it "re-renders the form with the error for a wrong code" do
       recover(code: "zzzz-zzzz")
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("That username and code don&#39;t match")
       expect(response.body).to include(user.username)
     end
@@ -49,7 +49,7 @@ RSpec.describe "Recoveries", type: :request do
       post recovery_path, params: { username: user.username, code: "abcd-2345",
         password: "new-password", password_confirmation: "different" }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("doesn&#39;t match Password")
     end
 

@@ -73,10 +73,10 @@ RSpec.describe "Entries", type: :request do
 
     it "responds 422 rather than failing on malformed params" do
       post entries_path, params: { tracker_id: tracker.id, entry: "foo" }
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
 
       post entries_path, params: { tracker_id: tracker.id, entry: { data: "x" } }
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it "redirects to Today without Turbo" do
@@ -90,14 +90,14 @@ RSpec.describe "Entries", type: :request do
 
       expect { post entries_path, params:, headers: turbo_stream }.not_to change(Entry, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("is-invalid", "Duration can&#39;t be blank")
     end
 
     it "rejects a day before the tracker started" do
       post entries_path, params: entry_params(logged_on: "2026-10-01"), headers: turbo_stream
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("isn&#39;t a day you can log")
     end
 
@@ -160,7 +160,7 @@ RSpec.describe "Entries", type: :request do
     it "rejects a future day on the date field" do
       post entries_path, params: expense_params(logged_on: "2026-10-09"), headers: turbo_stream
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       assert_select "input[type=date].is-invalid"
       assert_select ".invalid-feedback", text: /isn't a day you can log/
     end
@@ -226,7 +226,7 @@ RSpec.describe "Entries", type: :request do
     it "re-renders the form with errors when invalid" do
       patch entry_path(entry), params: entry_params(hours: "", minutes: ""), headers: turbo_stream
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(entry.reload.data).to eq("duration" => 75)
     end
 

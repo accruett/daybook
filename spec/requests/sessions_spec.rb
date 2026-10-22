@@ -106,14 +106,14 @@ RSpec.describe "Sessions", type: :request do
     it "re-renders the form when the password is wrong" do
       sign_in(user, password: "wrong-password")
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Try another email, username or password.")
     end
 
     it "refuses a wrong password for a username" do
       sign_in(create(:user, :no_email), password: "wrong-password")
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(cookies[:session_id]).to be_blank
     end
 
@@ -129,7 +129,7 @@ RSpec.describe "Sessions", type: :request do
 
       sign_in(unconfirmed)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(cookies[:session_id]).to be_blank
       expect(response.body).to include("Please confirm your email address before signing in.")
       expect(response.body)

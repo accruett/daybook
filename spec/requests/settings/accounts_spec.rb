@@ -98,7 +98,7 @@ RSpec.describe "Settings account", type: :request do
     it "re-renders with an error when the name is blank" do
       patch settings_account_path, params: { user: { name: "" } }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("is-invalid", "Name can&#39;t be blank")
       assert_select ".db-nav-underline a.active[aria-current=page][href=?]", settings_account_path
       expect(user.reload.name).to eq("Asha Rao")
@@ -107,7 +107,7 @@ RSpec.describe "Settings account", type: :request do
     it "re-renders with an error when the name is too long" do
       patch settings_account_path, params: { user: { name: "a" * 101 } }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Name is too long")
     end
 
@@ -167,7 +167,7 @@ RSpec.describe "Settings account", type: :request do
     it "keeps the account and reopens the modal with the error when the password is wrong" do
       delete_account(password: "wrong")
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(User.exists?(user.id)).to be(true)
       assert_select "#delete-account-modal[data-modal-open-value]" do
         assert_select "#current_password.is-invalid"

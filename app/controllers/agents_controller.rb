@@ -64,6 +64,6 @@ class AgentsController < ApplicationController
       ]
       streams << turbo_stream.refresh(request_id: nil) if answered
 
-      render turbo_stream: streams, status: answered ? :ok : :unprocessable_entity
+      render turbo_stream: streams, status: answered ? :ok : :unprocessable_content
     end
 end

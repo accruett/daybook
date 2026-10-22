@@ -171,7 +171,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Prev/next paging (the week on Habits, the month on Finance) uses the `.pager` pill:
   `.pager-step` links either side of a `.pager-label`, and a disabled step is a
   `span.pager-step.is-disabled` with `aria-disabled`.
-- Failed form submits render with `status: :unprocessable_entity`.
+- Failed form submits render with `status: :unprocessable_content`.
 - Flash in the `marketing` layout (e.g. after deleting an account) is the same inline alerts in
   a `.container` at the top of `%main` (`layouts/marketing/_flash`).
 - Flash in the `auth` layout is plain inline Bootstrap alerts at the top of the auth card

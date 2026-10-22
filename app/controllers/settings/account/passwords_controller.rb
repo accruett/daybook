@@ -14,7 +14,7 @@ module Settings
           redirect_to settings_account_path,
             notice: "Password changed. Other devices and connected apps are signed out."
         else
-          render "settings/accounts/show", locals: { user: @user }, status: :unprocessable_entity
+          render "settings/accounts/show", locals: { user: @user }, status: :unprocessable_content
         end
       end
 

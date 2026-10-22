@@ -18,7 +18,7 @@ class RegistrationsController < ApplicationController
       redirect_to new_session_path,
         notice: "Almost there! We've sent a confirmation link to #{@user.email_address}."
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -26,7 +26,7 @@ class RegistrationsController < ApplicationController
     def render_rate_limited
       @user = User.new(params.fetch(:user, {}).permit(:name, :email_address))
       flash.now[:alert] = "Try again later."
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
 
     def registration_params

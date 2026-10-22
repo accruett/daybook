@@ -14,7 +14,7 @@ module Settings
       if @user.errors.none?
         redirect_to settings_account_path, notice: "Your name is saved."
       else
-        render :show, locals: { user: @user }, status: :unprocessable_entity
+        render :show, locals: { user: @user }, status: :unprocessable_content
       end
     end
 
@@ -29,7 +29,7 @@ module Settings
         redirect_to root_path, status: :see_other, notice: "Your Daybook account is deleted."
       else
         render :show, locals: { user: @user, delete_attempts_left: DELETE_ATTEMPTS - attempts },
-          status: :unprocessable_entity
+          status: :unprocessable_content
       end
     end
 

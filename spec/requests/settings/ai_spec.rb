@@ -86,7 +86,7 @@ RSpec.describe "AI settings", type: :request do
     it "rejects an AI that isn't offered" do
       patch settings_ai_path, params: { user: { ai_provider: "mistral" } }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(user.reload.ai_provider).to be_nil
     end
   end

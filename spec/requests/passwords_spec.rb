@@ -31,7 +31,7 @@ RSpec.describe "Passwords", type: :request do
       put password_path(token),
         params: { password: "new-password", password_confirmation: "different" }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("doesn&#39;t match Password")
     end
 
@@ -40,7 +40,7 @@ RSpec.describe "Passwords", type: :request do
 
       put password_path(token), params: { password: "", password_confirmation: "" }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(user.sessions.count).to eq(1)
       expect(user.reload.authenticate("password")).to be_truthy
     end
@@ -48,7 +48,7 @@ RSpec.describe "Passwords", type: :request do
     it "rejects a password sent without a confirmation" do
       put password_path(token), params: { password: "new-password" }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(user.reload.authenticate("new-password")).to be(false)
     end
   end
