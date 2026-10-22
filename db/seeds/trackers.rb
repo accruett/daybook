@@ -108,10 +108,7 @@ finance = [
     fields: [
       { key: "amount", label: "Amount", type: "money", required: true },
       { key: "category", label: "Category", type: "choice", required: true,
-        options: [ "Food", "Groceries", "Transport", "Rent", "Utilities", "EMI", "Insurance",
-                   "Subscriptions", "Shopping", "Health", "Entertainment", "Education", "Travel",
-                   "Tax", "Lent to someone", "Household help", "Personal care", "Gifts given",
-                   "Other" ] },
+        options: Budget::CATEGORIES },
       { key: "payment_method", label: "Paid via", type: "choice",
         options: [ "UPI", "Credit card", "Debit card", "Cash", "Net banking" ] },
       { key: "merchant", label: "Where", type: "text" }

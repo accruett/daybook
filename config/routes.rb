@@ -47,6 +47,8 @@ Rails.application.routes.draw do
   resources :entries, only: %i[ new create show edit update destroy ]
   resource :finance, only: :show, controller: "finance" do
     resource :activation, only: %i[ create destroy ], module: :finance
+    get :budget
+    patch :budget, action: :update_budget
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

@@ -41,6 +41,17 @@ FactoryBot.define do
       fields { [ { key: "amount", label: "Amount", type: "money", required: true } ] }
     end
 
+    trait :expense do
+      finance
+      key { "expense" }
+      name { "Expense" }
+      fields do
+        [ { key: "amount", label: "Amount", type: "money", required: true },
+          { key: "category", label: "Category", type: "choice", required: true,
+            options: %w[ Food Transport Shopping Other ] } ]
+      end
+    end
+
     trait :custom do
       user
     end

@@ -37,6 +37,7 @@ class User < ApplicationRecord
   has_many :entries, through: :tracker_subscriptions
   # Trackers this user made; built-in ones have no owner.
   has_many :trackers, dependent: :destroy
+  has_many :budgets, dependent: :delete_all
   has_many :agent_requests
   has_many :recovery_codes, dependent: :delete_all
 

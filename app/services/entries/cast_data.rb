@@ -6,6 +6,17 @@ module Entries
       new(tracker:, raw:).call
     end
 
+    def self.number(value)
+      return value unless value.is_a?(String)
+
+      number = BigDecimal(value.strip)
+      return value unless number.finite? && number.abs < MAX_NUMBER
+
+      number.frac.zero? ? number.to_i : number.to_f
+    rescue ArgumentError
+      value
+    end
+
     def initialize(tracker:, raw:)
       @fields = tracker.fields
       @raw = raw.to_h.deep_stringify_keys
@@ -23,7 +34,7 @@ module Entries
 
       case type
       when "duration" then minutes(value)
-      when "number", "money" then number(value)
+      when "number", "money" then self.class.number(value)
       when "datetime" then datetime(value)
       else value.is_a?(String) ? value.strip : value
       end
@@ -42,15 +53,6 @@ module Entries
 
     def integer(value)
       value.blank? ? 0 : Integer(value.to_s, 10)
-    end
-
-    def number(value)
-      return value unless value.is_a?(String)
-
-      number = BigDecimal(value.strip)
-      return value unless number.finite? && number.abs < MAX_NUMBER
-
-      number.frac.zero? ? number.to_i : number.to_f
     end
 
     def datetime(value)

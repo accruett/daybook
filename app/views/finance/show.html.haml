@@ -37,6 +37,8 @@
 .row.g-4.align-items-start
   .col-lg-6
     = render "finance/summary", month: @month
+    %hr
+    = render "finance/budget", budget: @budget, month: @month
   .col-lg-6
     .tile-section
       %nav.finance-tabs{ "aria-label": "Finance sections" }

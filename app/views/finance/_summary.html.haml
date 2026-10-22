@@ -4,7 +4,7 @@
             [ "Left over", [ month[:left_over], 0 ].max, "left" ] ]
   base = [ income, spent + invested ].max
 
-%section.finance-summary.mb-4.mb-lg-0{ "aria-label": "Month summary" }
+%section.finance-summary{ "aria-label": "Month summary" }
   .finance-totals.row.g-3
     - [ [ "Income", income ], [ "Spent", spent ], [ "Invested", invested ],
         [ "Left over", month[:left_over] ] ].each do |label, amount|

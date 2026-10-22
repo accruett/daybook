@@ -28,7 +28,7 @@
         = render "landing/week_preview"
       %div
         %h3 Finance: what's left over
-        %figure.mb-0{ "aria-label": "Example month: income ₹85,000, spent ₹41,890, " \
+        %figure.mb-4.mb-lg-0{ "aria-label": "Example month: income ₹85,000, spent ₹41,890, " \
           "invested ₹20,000, left over ₹23,110" }
           = render "finance/summary", month: { income: { total: 85_000 },
             expense: { total: 41_890 }, investment: { total: 20_000 }, left_over: 23_110 }

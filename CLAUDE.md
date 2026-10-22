@@ -39,8 +39,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Choice options are stored as their display labels (`"Gym"`, `"Mutual fund"`), so like field
   keys **never rename an option** once entries exist.
 - Finance trackers (Income, Expense, Investment) are for managing monthly finances; amounts use
-  the `money` field type (currency is app-wide ₹, no per-field unit). Budgets are planned and
-  will key off Expense `category`, so keep those options stable.
+  the `money` field type (currency is app-wide ₹, no per-field unit). Budgets key off Expense
+  `category`, whose options are `Budget::CATEGORIES` (the seed uses it), so keep them stable.
+- A `Budget` is a user's plan for one month (`month` is the 1st; one per user per month):
+  `amount` plus optional `categories` jsonb, `{ "Food" => 8000 }`, keyed by Expense category
+  options and adding up to at most `amount`. Every month has its own row:
+  `Finance::CopyBudget` returns the month's row and, for the current month only, copies the
+  latest earlier row (`user.budgets.as_of(month)`) when there's none, so a budget carries
+  forward, browsing past months writes nothing, and saving a month never changes another (no
+  cron; months nobody opens while current get no row). The one-per-month rule is the unique
+  index alone (no uniqueness validation), so a lost insert race raises `RecordNotUnique`,
+  which `CopyBudget` handles with `create_or_find_by!` and `SetBudget` by saving the found
+  row once. The form permits only `Budget::CATEGORIES` keys with plain values. It's not a tracker or an entry, and every
+  expense counts against it. `Finance::SetBudget` saves the month's row from form input,
+  keeping `categories` when they're not given;
+  `Finance::BudgetStatus.call(budget:, month:)` (`month` is the `Finance::Month` Hash, so it
+  reuses its expense entries) is the read model, `nil` when `budget` is nil, else
+  `amount`, `spent`, `left`, `days_left` and
+  `per_day` (current month only) and `categories` (`{ category:, budget:, spent:, left: }`,
+  most used first). The card (`finance/_budget`, its own card) follows the summary and an
+  `%hr` in the left `.col-lg-6`; Edit opens `FinanceController#budget` in the entry modal and
+  `#update_budget` answers like entries. Both answer 404 while Finance is off.
 - Finance is opt-in and all-or-nothing: `Finance::Enable` / `Finance::Disable` switch all finance
   trackers on/off together (`user.finance_on?`), from the Finance page itself. There is no
   per-tracker switch for them — Edit habits (`/trackers`) and `Trackers::SubscriptionsController`
@@ -401,7 +420,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Download your data: `Accounts::ExportsController#show` (`/account/export.json`, 5 an hour per
   user) sends `Accounts::Export.call(user)` as a JSON attachment: a plain Hash of `account`,
   `trackers` (every subscription, switched-off included; `fields` for user-made ones), `entries`,
-  `devices`, `connected_apps` and `tell_daybook_requests`. When we start storing something new
+  `budgets`, `devices`, `connected_apps`, `tell_daybook_requests` and `recovery_codes`. When we start storing something new
   about a user, add it to the export (the privacy policy points users to it).
 - A session's name for display is `Session#device_name`.
 - Email can't be changed at all yet, by the user or through support; the page shows it as

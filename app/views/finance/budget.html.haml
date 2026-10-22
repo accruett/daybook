@@ -1,0 +1,38 @@
+= turbo_frame_tag "entry_modal" do
+  = form_with model: @budget, url: budget_finance_path(month: @budget.month.strftime("%Y-%m")),
+    method: :patch do |form|
+    .modal-header
+      %h2.modal-title.h5#entry-modal-title #{l(@budget.month, format: "%B %Y")} budget
+      %button.btn-close{ type: "button", "data-bs-dismiss": "modal", "aria-label": "Close" }
+    .modal-body
+      .mb-3
+        = form.label :amount, "Monthly budget", class: "form-label"
+        .input-group{ class: ("is-invalid" if @budget.errors.include?(:amount)) }
+          %span.input-group-text ₹
+          = form.number_field :amount, value: plain_amount(@budget.amount), min: 0.01,
+            step: 0.01, inputmode: "decimal", class: field_class(@budget, :amount)
+        = field_error(@budget, :amount)
+        .form-text Everything you spend in the month counts against it.
+      %details.finance-budget-form{ open: @budget.categories.any? || @budget.errors.any? }
+        %summary.form-label.mb-0
+          By category
+          %span.fw-normal.text-body-secondary (optional)
+        .form-text.mb-2
+          Leave a category blank for no limit. Together they can't be more than the monthly
+          budget.
+        - if @budget.errors.include?(:categories)
+          .alert.alert-danger.small= @budget.errors.full_messages_for(:categories).to_sentence
+        - Budget::CATEGORIES.each do |category|
+          - error = :"categories.#{category}"
+          - id = "budget_categories_#{category.parameterize(separator: "_")}"
+          .finance-budget-field
+            = label_tag id, category, class: "small"
+            .input-group{ class: ("is-invalid" if @budget.errors.include?(error)) }
+              %span.input-group-text ₹
+              = number_field_tag "budget[categories][#{category}]",
+                plain_amount(@budget.categories[category]), id:, min: 0.01, step: 0.01,
+                inputmode: "decimal", class: field_class(@budget, error)
+            = field_error(@budget, error)
+    .modal-footer
+      %button.btn.btn-outline-secondary{ type: "button", "data-bs-dismiss": "modal" } Cancel
+      = form.submit "Save budget", class: "btn btn-primary"

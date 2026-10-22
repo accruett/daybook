@@ -1510,6 +1510,104 @@ body:has(.agent-panel.show) {
   background: var(--db-accent);
 }
 
+.finance-budget {
+  display: grid;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  border-radius: var(--db-radius-card);
+  background: var(--db-surface);
+  box-shadow: var(--db-shadow);
+}
+
+.finance-budget-head,
+.finance-budget-main,
+.finance-budget-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.finance-budget-head {
+  align-items: center;
+}
+
+.finance-budget-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.finance-budget-left {
+  color: var(--db-accent);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-budget-pace {
+  color: var(--db-muted);
+  font-size: 0.8125rem;
+  text-align: right;
+}
+
+.finance-budget-bar {
+  height: 0.6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--db-surface-2);
+}
+
+.finance-budget-bar.is-thin {
+  height: 0.375rem;
+}
+
+.finance-budget-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--db-tint-red);
+}
+
+.finance-budget-meta {
+  margin: 0.375rem 0;
+  color: var(--db-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-budget-categories {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0.875rem 0 0;
+  border-top: 1px solid var(--db-line);
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.finance-budget-categories .finance-budget-meta {
+  margin: 0.125rem 0 0.375rem;
+}
+
+.finance-budget-form summary {
+  cursor: pointer;
+}
+
+.finance-budget-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9.5rem;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.finance-budget-field .invalid-feedback {
+  grid-column: 1 / -1;
+}
+
 .pager {
   display: inline-flex;
   align-items: center;

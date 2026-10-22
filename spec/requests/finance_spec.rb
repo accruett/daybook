@@ -46,7 +46,7 @@ RSpec.describe "Finance", type: :request do
       get finance_path
 
       assert_select ".row > .col-lg-6", count: 2
-      assert_select ".col-lg-6:first-child > .finance-summary"
+      assert_select ".col-lg-6:first-child > .tile-section > .finance-summary"
       assert_select ".col-lg-6:last-child > .tile-section > .finance-tabs"
     end
 

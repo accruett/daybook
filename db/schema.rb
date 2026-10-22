@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_21_115545) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_21_194538) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -43,6 +43,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_21_115545) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["starts_at", "ends_at"], name: "index_announcements_on_starts_at_and_ends_at"
+  end
+
+  create_table "budgets", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "month", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.jsonb "categories", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "month"], name: "index_budgets_on_user_id_and_month", unique: true
   end
 
   create_table "entries", force: :cascade do |t|
@@ -173,6 +183,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_21_115545) do
 
   add_foreign_key "agent_requests", "agent_requests", column: "conversation_id"
   add_foreign_key "agent_requests", "users"
+  add_foreign_key "budgets", "users"
   add_foreign_key "entries", "tracker_subscriptions"
   add_foreign_key "oauth_access_grants", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_grants", "users", column: "resource_owner_id"

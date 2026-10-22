@@ -1,0 +1,50 @@
+- edit_path = budget_finance_path(month: month[:date].strftime("%Y-%m"))
+- month_name = l(month[:date], format: "%B")
+
+%section.finance-budget{ "aria-labelledby": "finance-budget-title" }
+  .finance-budget-head
+    %h2.finance-budget-title#finance-budget-title Budget
+    = link_to edit_path, class: "btn btn-soft btn-sm", data: { turbo_frame: "entry_modal" } do
+      - if budget
+        %i.bi.bi-pencil.me-1
+        Edit
+      - else
+        Set a budget
+  - if budget.nil?
+    %p.small.text-body-secondary.mb-0
+      No budget for #{month_name} yet. Set one and every expense counts against it.
+  - else
+    .finance-budget-main
+      %div
+        - if budget[:left].negative?
+          .finance-budget-left.text-danger #{rupees(-budget[:left])} over
+        - else
+          .finance-budget-left #{rupees(budget[:left])} left
+        .small.text-body-secondary of #{rupees(budget[:amount])} for #{month_name}
+      - if budget[:days_left]
+        .finance-budget-pace
+          .fw-bold.text-body #{pluralize(budget[:days_left], "day")} left
+          - if budget[:per_day]
+            about #{rupees(budget[:per_day])} a day
+    %div
+      .finance-budget-bar{ "aria-hidden": "true" }
+        -# haml-lint:disable InlineStyles
+        %i{ style: "width: #{budget_bar_width(budget[:spent], budget[:amount])}%" }
+      .finance-budget-meta
+        #{rupees(budget[:spent])} spent · #{budget_used(budget[:spent], budget[:amount])}%
+    - if budget[:categories].any?
+      %ul.finance-budget-categories
+        - budget[:categories].each do |row|
+          %li
+            .finance-budget-row
+              %span.fw-bold= row[:category]
+              - if row[:left].negative?
+                %span.text-danger.fw-bold #{rupees(-row[:left])} over
+              - else
+                %span #{rupees(row[:left])} left
+            .finance-budget-meta.finance-budget-row
+              %span #{rupees(row[:spent])} of #{rupees(row[:budget])}
+              %span #{budget_used(row[:spent], row[:budget])}%
+            .finance-budget-bar.is-thin{ "aria-hidden": "true" }
+              -# haml-lint:disable InlineStyles
+              %i{ style: "width: #{budget_bar_width(row[:spent], row[:budget])}%" }

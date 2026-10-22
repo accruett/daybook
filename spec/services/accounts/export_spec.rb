@@ -61,6 +61,14 @@ RSpec.describe Accounts::Export, type: :service do
       source: "mcp", source_id: nil))
   end
 
+  it "includes the user's budgets" do
+    create(:budget, user:, month: Date.new(2026, 10, 1), categories: { "Food" => 8000 })
+    create(:budget, user: other_user)
+
+    expect(export[:budgets].as_json).to eq([ { "month" => "2026-10-01", "amount" => 30_000.0,
+      "categories" => { "Food" => 8000 } } ])
+  end
+
   it "includes devices, connected apps and Tell Daybook requests" do
     result = export
 

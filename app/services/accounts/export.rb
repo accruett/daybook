@@ -17,6 +17,8 @@ module Accounts
           .map { |subscription| tracker(subscription) },
         entries: @user.entries.includes(:tracker).order(:logged_on, :created_at)
           .map { |entry| entry(entry) },
+        budgets: @user.budgets.order(:month)
+          .map { |budget| budget(budget) },
         devices: @user.sessions.order(:created_at).map { |session| device(session) },
         connected_apps: Doorkeeper::Application.authorized_for(@user).order(:name)
           .map { |application| connected_app(application) },
@@ -50,6 +52,11 @@ module Accounts
         { tracker_key: entry.tracker.key, logged_on: entry.logged_on, data: entry.data,
           note: entry.note, source: entry.source, source_id: entry.source_id,
           created_at: entry.created_at, updated_at: entry.updated_at }
+      end
+
+      def budget(budget)
+        { month: budget.month, amount: budget.amount.to_f,
+          categories: budget.categories }
       end
 
       def device(session)

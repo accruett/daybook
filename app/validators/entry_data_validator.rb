@@ -3,6 +3,10 @@ class EntryDataValidator < ActiveModel::EachValidator
   TIME_FORMAT = /\A([01]\d|2[0-3]):[0-5]\d\z/
   UTC_OFFSET = /(Z|[+-]\d{2}:\d{2})\z/
 
+  def self.amount?(value)
+    value.is_a?(Numeric) && value.positive? && (value.to_d * 100).frac.zero?
+  end
+
   def validate_each(record, attribute, data)
     unless data.is_a?(Hash)
       record.errors.add(attribute, "must be an object")
@@ -33,7 +37,7 @@ class EntryDataValidator < ActiveModel::EachValidator
     when "number"
       "must be a number" unless value.is_a?(Numeric)
     when "money"
-      "must be an amount above 0" unless amount?(value)
+      "must be an amount above 0" unless self.class.amount?(value)
     when "time"
       "must be a time like 06:30" unless value.is_a?(String) && value.match?(TIME_FORMAT)
     when "datetime"
@@ -45,10 +49,6 @@ class EntryDataValidator < ActiveModel::EachValidator
     else
       "can't be logged yet"
     end
-  end
-
-  def amount?(value)
-    value.is_a?(Numeric) && value.positive? && (value.to_d * 100).frac.zero?
   end
 
   def iso8601?(value)
