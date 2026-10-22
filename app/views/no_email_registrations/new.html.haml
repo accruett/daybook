@@ -11,7 +11,7 @@
       .mb-3
         %label.form-label{ for: "username" } Your username
         .d-flex.gap-2
-          %input.form-control.no-email-username#username{ value: @user.username, readonly: true,
+          %input.form-control.db-input-highlight#username{ value: @user.username, readonly: true,
             autocomplete: "username" }
           = link_to new_no_email_registration_path, class: "btn btn-soft flex-shrink-0",
             aria: { label: "Give me another username" } do
@@ -30,13 +30,16 @@
           class: field_class(@user, :password_confirmation), autocomplete: "new-password",
           placeholder: "Repeat it"
         = field_error(@user, :password_confirmation)
-      .form-check.no-email-warning.mb-4
-        = form.check_box :no_email_warning, required: true, class: class_names("form-check-input",
-          "is-invalid": @user.errors.include?(:no_email_warning))
-        = form.label :no_email_warning, class: "form-check-label" do
-          I understand Daybook can't help if I lose my password and recovery codes, and inactive
-          accounts are deleted after 6 months.
-        = field_error(@user, :no_email_warning)
+      .card.db-card-tint.tint-orange.mb-4
+        .card-body.small
+          .form-check.mb-0
+            = form.check_box :no_email_warning, required: true,
+              class: class_names("form-check-input",
+                "is-invalid": @user.errors.include?(:no_email_warning))
+            = form.label :no_email_warning, class: "form-check-label" do
+              I understand Daybook can't help if I lose my password and recovery codes, and
+              inactive accounts are deleted after 6 months.
+            = field_error(@user, :no_email_warning)
       = form.submit "Create account", class: "btn btn-primary w-100"
       %p.form-text.text-center.mt-3.mb-0
         By creating an account you confirm you're 18 or over and agree to the

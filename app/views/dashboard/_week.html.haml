@@ -26,7 +26,7 @@
                   %span.week-cell{ class: day[:state].to_s.dasherize, role: "img",
                     "aria-label": week_cell_label(row[:tracker], day) }
             %td.days-col #{row[:logged]}/#{row[:counted]}
-  .week-legend
+  .db-legend.px-3.pt-2.pb-3
     %span
       %i.week-cell.logged
       Logged

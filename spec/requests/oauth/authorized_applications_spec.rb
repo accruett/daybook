@@ -25,9 +25,9 @@ RSpec.describe "OAuth authorized applications", type: :request do
       get oauth_authorized_applications_path
 
       assert_select "h1", text: "Settings"
-      assert_select ".settings-tabs a.active[aria-current=page][href=?]",
+      assert_select ".db-nav-underline a.active[aria-current=page][href=?]",
         oauth_authorized_applications_path, text: "Connected apps"
-      assert_select ".settings-tabs a:not(.active)[href=?]", account_path, text: "Account"
+      assert_select ".db-nav-underline a:not(.active)[href=?]", account_path, text: "Account"
     end
 
     it "shows Daybook as an Accruett product in the navbar" do

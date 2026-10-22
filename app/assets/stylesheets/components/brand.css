@@ -1,0 +1,46 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.425rem;
+  color: var(--db-ink);
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--db-ink);
+}
+
+.brand-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  line-height: 1.05;
+}
+
+.brand-by {
+  color: var(--db-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.brand-tagline {
+  margin: 0.75rem 0 0;
+  color: var(--db-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--db-accent);
+  color: var(--db-on-accent);
+}

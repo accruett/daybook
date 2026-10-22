@@ -1,0 +1,56 @@
+.app-nav {
+  border-bottom: 1px solid var(--db-line);
+  padding-block: 0.6rem;
+}
+
+.theme-option[aria-checked="true"] {
+  color: var(--db-accent);
+  font-weight: 700;
+}
+
+.app-tabbar {
+  position: fixed;
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  left: max(0.75rem, env(safe-area-inset-left, 0px));
+  z-index: 1020;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  padding: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--db-accent-rgb), 0.45);
+  background: var(--db-surface-2);
+  box-shadow:
+    var(--db-shadow),
+    0 0.75rem 2rem -0.75rem rgba(0, 0, 0, 0.5);
+}
+
+.app-tabbar-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.85rem 0;
+  border-radius: 999px;
+  color: var(--db-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.app-tabbar-link .bi {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.app-tabbar-link[aria-current="page"] {
+  background: var(--db-accent);
+  color: var(--db-on-accent);
+}
+
+@media (max-width: 575.98px) {
+  body:has(.app-tabbar) main {
+    padding-bottom: 7.25rem !important;
+  }
+}

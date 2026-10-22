@@ -8,15 +8,15 @@
         action: "show.bs.offcanvas->agent-panel#prefill shown.bs.offcanvas->agent-panel#focus " \
           "hidden.bs.offcanvas->agent-panel#clear turbo:submit-start->agent-panel#send" } }
       .agent-panel-head
-        %span.tracker-icon.tint-blue{ "aria-hidden": "true" }
+        %span.db-icon.tint-blue{ "aria-hidden": "true" }
           %i.bi.bi-stars
         .flex-grow-1
           %h2.h5.mb-0#agent-panel-title Tell Daybook
           = render "agents/status"
-        %button.btn.agent-head-action{ type: "button", "aria-label": "New chat",
+        %button.btn.btn-icon{ type: "button", "aria-label": "New chat",
           data: { action: "agent-panel#clear" } }
           %i.bi.bi-pencil-square{ "aria-hidden": "true" }
-        = link_to chats_path, class: "btn agent-head-action", "aria-label": "All chats",
+        = link_to chats_path, class: "btn btn-icon", "aria-label": "All chats",
           data: { action: "agent-panel#close" } do
           %i.bi.bi-clock-history{ "aria-hidden": "true" }
         %button.btn-close{ type: "button", "data-bs-dismiss": "offcanvas", "aria-label": "Close" }

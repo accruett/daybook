@@ -1,31 +1,31 @@
 = link_to chat_path(chat[:id]), data: { turbo_stream: true },
-  class: [ "chat-tile", ("is-waiting" if chat[:state] == :waiting) ] do
-  .chat-tile-head
+  class: "card-body db-tile-link flex-column align-items-stretch gap-1" do
+  .db-tile-row
     - if chat[:entries].any?
       = tracker_icon(chat[:entries].first.tracker)
     - else
-      %span.tracker-icon.tint-blue{ "aria-hidden": "true" }
+      %span.db-icon.tint-blue{ "aria-hidden": "true" }
         %i.bi.bi-stars
-    .chat-tile-message.fw-bold.text-truncate= chat[:message]
-    .chat-tile-time.small.text-body-secondary
+    .flex-grow-1.min-w-0.fw-bold.text-truncate= chat[:message]
+    .flex-shrink-0.small.text-body-secondary.d-none.d-sm-block
       = chat_time(chat[:at])
       - if chat[:messages] > 1
         · #{chat[:messages]} messages
-  .chat-tile-body
-    - if chat[:state] == :failed
-      .chat-tile-reply.small.text-body-secondary
+  .db-tile-row.db-tile-indent.align-items-start
+    - reply_class = "text-body-secondary d-none d-sm-block"
+    - reply_class = "text-primary fw-semibold" if chat[:state] == :waiting
+    .flex-grow-1.min-w-0.small{ class: reply_class }
+      - if chat[:state] == :failed
         Tell Daybook stopped before answering.
-    - elsif chat[:state] == :waiting
-      .chat-tile-reply.is-question.small.text-primary.fw-semibold= chat[:reply]
-    - else
-      .chat-tile-reply.small.text-body-secondary= chat[:reply]
+      - else
+        = chat[:reply]
     - if chat[:state] != :done || chat[:entries].any?
-      .agent-chips
+      .agent-chips.db-tile-aside.mt-0.d-none.d-sm-flex
         - if chat[:state] == :waiting
-          %span.chat-state.is-waiting Waiting for your answer
+          %span.badge.db-badge.db-badge-accent Waiting for your answer
         - elsif chat[:state] == :unanswered
-          %span.chat-state Not answered
+          %span.badge.db-badge Not answered
         - elsif chat[:state] == :failed
-          %span.chat-state.is-failed Didn't go through
+          %span.badge.db-badge.db-badge-danger Didn't go through
         - chat[:entries].each do |entry|
           = render "agents/entry_chip", entry:

@@ -3,11 +3,11 @@
 .page-head
   %div
     %h1.page-title.mb-1 Chats
-    %p.text-body-secondary.mb-0 Log by telling Daybook what you did
+    %p.page-subtitle Log by telling Daybook what you did
 
 .card.db-card.empty-state
   .card-body
-    %span.empty-state-icon{ "aria-hidden": "true" }
+    %span.db-icon.db-icon-lg.mb-1{ "aria-hidden": "true" }
       %i.bi.bi-stars
     - if Current.user.ai_provider
       %h2.h5.fw-bold.mb-0

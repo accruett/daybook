@@ -26,7 +26,7 @@ RSpec.describe "Entries", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('turbo-frame id="entry_modal"', "Coding",
         "Thursday, 8 October", 'name="entry[data][duration][hours]"')
-      assert_select ".entry-type-switch", count: 0
+      assert_select "nav[aria-label='Entry type']", count: 0
     end
 
     it "renders the form for an earlier day" do
@@ -141,8 +141,8 @@ RSpec.describe "Entries", type: :request do
       get new_entry_path(tracker_id: expense.id, date: "2026-09-30")
 
       assert_select "#entry-modal-title", text: "Add entry"
-      assert_select ".entry-type-switch a[aria-current=page]", text: /Expense/
-      assert_select ".entry-type-switch a[href=?]",
+      assert_select "nav[aria-label='Entry type'] a[aria-current=page]", text: /Expense/
+      assert_select "nav[aria-label='Entry type'] a[href=?]",
         new_entry_path(tracker_id: income.id, date: "2026-09-30"), text: /Income/
     end
 

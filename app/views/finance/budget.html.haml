@@ -13,7 +13,7 @@
             step: 0.01, inputmode: "decimal", class: field_class(@budget, :amount)
         = field_error(@budget, :amount)
         .form-text Everything you spend in the month counts against it.
-      %details.finance-budget-form{ open: @budget.categories.any? || @budget.errors.any? }
+      %details{ open: @budget.categories.any? || @budget.errors.any? }
         %summary.form-label.mb-0
           By category
           %span.fw-normal.text-body-secondary (optional)
@@ -25,7 +25,7 @@
         - Budget::CATEGORIES.each do |category|
           - error = :"categories.#{category}"
           - id = "budget_categories_#{category.parameterize(separator: "_")}"
-          .finance-budget-field
+          .db-field-row
             = label_tag id, category, class: "small"
             .input-group{ class: ("is-invalid" if @budget.errors.include?(error)) }
               %span.input-group-text ₹

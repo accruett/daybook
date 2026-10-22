@@ -1,13 +1,13 @@
 - content_for :title, "Habits · Daybook"
 - content_for :head, turbo_refreshes_with(method: :replace, scroll: :preserve)
 
-.page-head.habits-head
+.page-head.page-head-toolbar.page-head-inline
   %h1.page-title.mb-0 Habits
   - if @week[:trackers].any?
     = render "dashboard/week_pager", week: @week
-    = link_to trackers_path, class: "btn btn-soft" do
-      %i.bi.bi-sliders.me-1
-      Edit habits
+    = link_to trackers_path, class: "btn btn-soft", "aria-label": "Subscribe" do
+      %i.bi.bi-sliders.me-sm-1
+      %span.d-none.d-sm-inline Subscribe
 
 - if @week[:trackers].empty?
   = render "dashboard/empty_state"

@@ -8,8 +8,9 @@
         request and choose whether to allow it.
       %p= link_to "Read the privacy policy", privacy_path, class: "fw-bold"
     %ul.landing-trust
-      %li.is-lead
-        %span.tracker-icon.tint-green{ "aria-hidden": "true" }
+      -# haml-lint:disable InlineStyles
+      %li.card.db-card-tint.tint-green.is-lead{ style: "--bs-card-border-width: 1px" }
+        %span.db-icon.tint-green{ "aria-hidden": "true" }
           %i.bi.bi-check-lg
         %div
           %h3 Optional, always
@@ -26,7 +27,7 @@
           "Connected apps lists every assistant you've allowed, one click to remove." ] ]
       - points.each do |icon, color, title, text|
         %li
-          %span.tracker-icon{ class: "tint-#{color}", "aria-hidden": "true" }
+          %span.db-icon{ class: "tint-#{color}", "aria-hidden": "true" }
             %i.bi{ class: "bi-#{icon}" }
           %div
             %h3= title

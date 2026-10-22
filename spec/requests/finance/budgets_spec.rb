@@ -40,8 +40,9 @@ RSpec.describe "Finance budget", type: :request do
   it "offers to set a budget on the Finance page" do
     get finance_path
 
-    assert_select ".col-lg-6:first-child .finance-budget", text: /No budget for October yet/
-    assert_select ".finance-budget a[href='#{budget_finance_path(month: "2026-10")}']",
+    budget = ".col-lg-6:first-child [aria-labelledby=budget-title]"
+    assert_select budget, text: /No budget for October yet/
+    assert_select "#{budget} a[href='#{budget_finance_path(month: "2026-10")}']",
       text: "Set a budget"
   end
 
@@ -51,9 +52,9 @@ RSpec.describe "Finance budget", type: :request do
 
     get finance_path
 
-    assert_select ".finance-budget-left", text: "₹23,800 left"
-    assert_select ".finance-budget-pace", text: /10 days left\s+about ₹2,380 a day/
-    assert_select ".finance-budget-categories li", text: /Food\s+₹1,800 left/
+    assert_select "[aria-labelledby=budget-title] .db-stat-value", text: "₹23,800 left"
+    assert_select "[aria-labelledby=budget-title]", text: /10 days left\s+about ₹2,380 a day/
+    assert_select "[aria-labelledby=budget-title] li", text: /Food\s+₹1,800 left/
   end
 
   it "copies the latest earlier budget into the month on a visit" do
@@ -64,7 +65,7 @@ RSpec.describe "Finance budget", type: :request do
 
     expect(user.budgets.find_by!(month: Date.new(2026, 10, 1)))
       .to have_attributes(amount: 25_000, categories: { "Food" => 7500.5 })
-    assert_select ".finance-budget-left", text: "₹25,000 left"
+    assert_select "[aria-labelledby=budget-title] .db-stat-value", text: "₹25,000 left"
   end
 
   it "doesn't copy a budget into a past month on a visit" do
@@ -73,7 +74,7 @@ RSpec.describe "Finance budget", type: :request do
     get finance_path(month: "2026-09")
 
     expect(user.budgets.count).to eq(1)
-    assert_select ".finance-budget", text: /No budget for September yet/
+    assert_select "[aria-labelledby=budget-title]", text: /No budget for September yet/
   end
 
   it "changes only the month that's saved" do
@@ -161,6 +162,6 @@ RSpec.describe "Finance budget", type: :request do
 
     get finance_path
 
-    assert_select ".finance-budget", text: /No budget for October yet/
+    assert_select "[aria-labelledby=budget-title]", text: /No budget for October yet/
   end
 end

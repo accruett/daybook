@@ -2,9 +2,9 @@
   = render "shared/back_link", path: root_path, label: "Back to habits"
   .page-head-title
     %h1.h3.mb-1 Settings
-    %p.text-body-secondary.mb-0= subtitle
+    %p.page-subtitle= subtitle
 
-%nav.nav.nav-underline.settings-tabs.mb-4{ "aria-label": "Settings" }
+%nav.nav.nav-underline.db-nav-underline.mb-4{ "aria-label": "Settings" }
   = link_to "Account", account_path, class: class_names("nav-link", active: tab == :account),
     "aria-current": ("page" if tab == :account)
   = link_to "Connected apps", oauth_authorized_applications_path,

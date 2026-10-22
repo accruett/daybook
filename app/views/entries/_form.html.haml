@@ -23,10 +23,10 @@
       - if problems.any?
         .alert.alert-danger.small= problems.to_sentence
       - if new_finance_entry
-        %nav.entry-type-switch.mb-3{ "aria-label": "Entry type" }
+        %nav.nav.db-segmented.db-segmented-fill.mb-3{ "aria-label": "Entry type" }
           - finance_trackers.each do |type|
             = link_to new_entry_path(tracker_id: type.id, date: entry.logged_on&.iso8601),
-              class: "entry-type tint-#{type.color}", "aria-current": ("page" if type == tracker) do
+              class: "nav-link tint-#{type.color}", "aria-current": ("page" if type == tracker) do
               %i.bi{ class: "bi-#{type.icon}" }
               = type.name
         .mb-3

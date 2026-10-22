@@ -1,8 +1,8 @@
-%ol.signup-steps
+%ol.db-steps
   - [ "Account", "Recovery codes" ].each.with_index(1) do |label, step|
     %li{ class: class_names("is-current": step == current, "is-done": step < current),
       "aria-current": ("step" if step == current) }
-      %span.signup-step-mark{ "aria-hidden": "true" }
+      %span.db-step-mark{ "aria-hidden": "true" }
         - if step < current
           %i.bi.bi-check-lg
         - else

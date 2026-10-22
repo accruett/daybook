@@ -1,0 +1,83 @@
+.db-stat-label {
+  color: var(--bs-secondary-color);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.db-stat-value {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.db-stat-value-lg {
+  font-size: 1.6rem;
+}
+
+.db-meta {
+  color: var(--bs-secondary-color);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.db-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.6rem 1.25rem;
+}
+
+.db-details dt {
+  color: var(--db-muted);
+  font-weight: 600;
+}
+
+.db-details dd {
+  margin: 0;
+}
+
+.db-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.1rem;
+  color: var(--db-muted);
+  font-size: 0.78rem;
+}
+
+.db-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.db-prose {
+  max-width: 46rem;
+  padding-top: 3rem;
+  padding-bottom: 4rem;
+  line-height: 1.7;
+}
+
+.db-prose h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.db-prose h2 {
+  margin: 2.25rem 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.db-prose li + li {
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 575.98px) {
+  .db-legend {
+    gap: 0.35rem 0.9rem;
+    font-size: 0.72rem;
+  }
+}

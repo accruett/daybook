@@ -1,28 +1,32 @@
 - content_for :title, "Finance · Daybook"
 
 .page-head
-  %div
+  .d-flex.align-items-baseline.gap-2
     %h1.page-title.mb-1 Finance
-    %p.text-body-secondary.mb-0 Track your monthly finances
+    %p.page-subtitle Track your monthly finances
 
 .card.db-card.empty-state
   .card-body
-    %span.empty-state-icon{ "aria-hidden": "true" } ₹
+    %span.db-icon.db-icon-lg.mb-1{ "aria-hidden": "true" } ₹
     %h2.h5.fw-bold.mb-0 Finance is off
     %p.text-body-secondary.mb-1
       Log what comes in, what goes out and what you invest. Each month gets a summary of
       income, spending and what's left over.
-    .finance-features
-      - features = [ [ "Income", "wallet2", "green", "Salary, freelance, interest and dividends." ],
-          [ "Expenses", "receipt", "red", "Each purchase or bill, by category." ],
-          [ "Investments", "graph-up-arrow", "teal", "SIPs, stocks, FD, PPF, NPS and gold." ] ]
-      - features.each do |name, icon, color, text|
-        .finance-feature
-          %span.tracker-icon{ class: "tint-#{color}", "aria-hidden": "true" }
-            %i.bi{ class: "bi-#{icon}" }
-          %div
-            .fw-bold.small= name
-            .small.text-body-secondary= text
+    - features = [ [ "Income", "wallet2", "green", "Salary, freelance, interest and dividends." ],
+        [ "Expenses", "receipt", "red", "Each purchase or bill, by category." ],
+        [ "Investments", "graph-up-arrow", "teal", "SIPs, stocks, FD, PPF, NPS and gold." ] ]
+    .db-empty-features.my-2.text-start
+      .row.row-cols-1.row-cols-md-3.g-2
+        - features.each do |name, icon, color, text|
+          .col
+            -# haml-lint:disable InlineStyles
+            .card.db-card-tile.h-100{ style: "--bs-card-bg: var(--db-surface-2)" }
+              .card-body.d-flex.align-items-start.gap-2
+                %span.db-icon{ class: "tint-#{color}", "aria-hidden": "true" }
+                  %i.bi{ class: "bi-#{icon}" }
+                %div
+                  .fw-bold.small= name
+                  .small.text-body-secondary= text
     = button_to "Start tracking finances", finance_activation_path, class: "btn btn-primary btn-lg"
     %p.small.text-body-secondary.mb-0
       Turns on all three. You can turn Finance off later and keep your entries.

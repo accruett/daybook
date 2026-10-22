@@ -1,8 +1,8 @@
 - options = [ [ "light", "Light", "bi-sun" ], [ "dark", "Dark", "bi-moon-stars" ],
     [ "system", "System", "bi-circle-half" ] ]
 .dropdown{ data: { controller: "theme" } }
-  %button.theme-toggle{ type: "button", "data-bs-toggle": "dropdown", "aria-expanded": "false",
-    "aria-label": "Theme" }
+  %button.btn.btn-icon.btn-icon-filled{ type: "button", "data-bs-toggle": "dropdown",
+    "aria-expanded": "false", "aria-label": "Theme" }
     %i.bi{ class: options.find { |value, _, _| value == theme }.last,
       "aria-hidden": "true", data: { theme_target: "icon" } }
   %ul.dropdown-menu.dropdown-menu-end{ role: "menu", "aria-label": "Theme" }

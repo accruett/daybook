@@ -1,26 +1,28 @@
 %section
-  %h2.entry-list-title= title
+  %h2.card-title.mb-3.ms-1= title
   - if entries.empty?
     .small.text-body-secondary.px-1
       Nothing logged yet.
       - if Current.user.agent_on? && tracker.suggestion
         .mt-2= render "agents/try", suggestion: tracker.suggestion
   - else
-    %ul.entry-tiles
+    %ul.list-unstyled.d-grid.gap-2.mb-0
       - entries.each do |entry|
         - heading, *details = finance_entry_details(entry)
-        %li.entry-tile
-          = link_to entry_path(entry), data: { turbo_frame: "entry_modal" },
-            class: "entry-tile-link" do
-            .entry-date
-              %span= l(entry.logged_on, format: "%a")
-              %b= entry.logged_on.day
-            .entry-tile-name
-              .fw-bold= heading || entry.tracker.name
-              - if details.any?
-                .entry-tags
-                  - details.each do |detail|
-                    %span.entry-tag= detail
-            .entry-value{ class: ("is-income" if entry.tracker.key == "income") }
-              #{"+" if entry.tracker.key == "income"}#{rupees(entry.data["amount"])}
-          = render "entries/actions", entry: entry
+        - income = entry.tracker.key == "income"
+        %li.card.db-card.db-card-tile
+          .card-body.db-tile-row
+            = link_to entry_path(entry), data: { turbo_frame: "entry_modal" },
+              class: "db-tile-link" do
+              .db-tile-date
+                %span= l(entry.logged_on, format: "%a")
+                %b= entry.logged_on.day
+              .flex-grow-1.min-w-0
+                .fw-bold= heading || entry.tracker.name
+                - if details.any?
+                  .d-flex.flex-wrap.gap-1.mt-1
+                    - details.each do |detail|
+                      %span.badge.db-badge= detail
+              .db-tile-value{ class: ("text-tint tint-green" if income) }
+                #{"+" if income}#{rupees(entry.data["amount"])}
+            = render "entries/actions", entry: entry

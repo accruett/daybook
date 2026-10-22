@@ -1,0 +1,19 @@
+.modal-content {
+  border: 0;
+  border-radius: var(--db-radius-card);
+  background: var(--db-surface);
+  box-shadow: var(--db-shadow);
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--db-line);
+}
+
+@media (max-width: 575.98px) {
+  .modal-dialog {
+    width: 95%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

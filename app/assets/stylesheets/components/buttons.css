@@ -1,0 +1,62 @@
+.btn,
+.btn-sm,
+.btn-lg {
+  --bs-btn-border-radius: 999px;
+}
+
+.btn-primary {
+  --bs-btn-color: var(--db-on-accent);
+  --bs-btn-bg: var(--db-accent);
+  --bs-btn-border-color: var(--db-accent);
+  --bs-btn-hover-color: var(--db-on-accent);
+  --bs-btn-hover-bg: var(--db-accent-hover);
+  --bs-btn-hover-border-color: var(--db-accent-hover);
+  --bs-btn-active-color: var(--db-on-accent);
+  --bs-btn-active-bg: var(--db-accent-hover);
+  --bs-btn-active-border-color: var(--db-accent-hover);
+  --bs-btn-disabled-bg: var(--db-accent);
+  --bs-btn-disabled-border-color: var(--db-accent);
+  --bs-btn-focus-shadow-rgb: var(--db-accent-rgb);
+  font-weight: 700;
+}
+
+.btn-soft {
+  --bs-btn-color: var(--db-accent);
+  --bs-btn-bg: var(--db-accent-soft);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--db-on-accent);
+  --bs-btn-hover-bg: var(--db-accent);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--db-on-accent);
+  --bs-btn-active-bg: var(--db-accent-hover);
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-focus-shadow-rgb: var(--db-accent-rgb);
+  font-weight: 700;
+}
+
+.btn-icon {
+  --bs-btn-color: var(--db-muted);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--db-accent);
+  --bs-btn-hover-bg: var(--db-surface-2);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--db-accent);
+  --bs-btn-active-bg: var(--db-surface-2);
+  --bs-btn-active-border-color: transparent;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.1rem;
+}
+
+.btn-icon-filled {
+  --bs-btn-color: var(--db-ink);
+  --bs-btn-bg: var(--db-surface-2);
+  --bs-btn-hover-bg: var(--db-accent-soft);
+  --bs-btn-active-bg: var(--db-accent-soft);
+}

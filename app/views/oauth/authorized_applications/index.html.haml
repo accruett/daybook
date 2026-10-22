@@ -8,7 +8,7 @@
     - @applications.each do |application|
       .card.db-card
         .card-body.d-flex.flex-wrap.align-items-center.gap-3
-          %span.tracker-icon.tint-blue{ "aria-hidden": "true" }
+          %span.db-icon.tint-blue{ "aria-hidden": "true" }
             %i.bi.bi-robot
           .flex-grow-1.min-w-0
             .fw-bold= application.name
@@ -24,7 +24,7 @@
 
 .card.db-card
   .card-body
-    .fw-bold.mb-1 Connect an AI assistant
+    %h2.card-title.mb-1 Connect an AI assistant
     %p.small.text-body-secondary.mb-2
       In Claude or ChatGPT, add a custom connector with this URL, then sign in and allow access.
     %code #{request.base_url}/mcp

@@ -1,0 +1,22 @@
+.db-badge {
+  --bs-badge-padding-x: 0.6rem;
+  --bs-badge-padding-y: 0.3rem;
+  --bs-badge-font-size: 0.75rem;
+  --bs-badge-font-weight: 600;
+  --bs-badge-color: var(--db-muted);
+  --bs-badge-border-radius: 999px;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--db-surface-2);
+  text-overflow: ellipsis;
+}
+
+.db-badge-accent {
+  --bs-badge-color: var(--db-on-accent);
+  background: var(--db-accent);
+}
+
+.db-badge-danger {
+  --bs-badge-color: var(--db-danger);
+  background: var(--db-tint-red-bg);
+}

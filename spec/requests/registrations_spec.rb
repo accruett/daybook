@@ -7,12 +7,11 @@ RSpec.describe "Registrations", type: :request do
 
       expect(response).to have_http_status(:ok)
       assert_select "h1", "Create your account"
-      assert_select ".auth-form-card a.signup-choice", count: 2
-      assert_select "a.signup-choice[href=?] .signup-choice-steps", new_email_registration_path,
-        text: "(in 1 step)"
-      assert_select "a.signup-choice[href=?] .signup-choice-steps", new_no_email_registration_path,
-        text: "(in 2 steps)"
-      assert_select "a.signup-choice[href=?]", new_no_email_registration_path,
+      assert_select ".auth-form-card a.db-card-link", count: 2
+      assert_select "a.db-card-link[href=?]", new_email_registration_path, text: /\(in 1 step\)/
+      assert_select "a.db-card-link[href=?]", new_no_email_registration_path,
+        text: /\(in 2 steps\)/
+      assert_select "a.db-card-link[href=?]", new_no_email_registration_path,
         text: /Deleted after 6 months without use/
     end
 

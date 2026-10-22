@@ -7,7 +7,7 @@
   .col-lg-6
     .card.db-card.h-100
       .card-body
-        %h2.h5.fw-bold.mb-1 Tell Daybook
+        %h2.card-title.mb-1 Tell Daybook
         %p.small.text-body-secondary.mb-3
           Type what you did, spent or earned, or what to fix or remove, and AI does it for you.
         %hr
@@ -41,7 +41,7 @@
     .d-flex.flex-column.gap-3.h-100
       .card.db-card
         .card-body
-          %h2.h5.fw-bold.mb-1 Credits
+          %h2.card-title.mb-1 Credits
           %hr
           %p.small.text-body-secondary.mb-3
             Each message to Tell Daybook uses credits. Answers to its questions and messages that
@@ -64,7 +64,7 @@
               #{@credits[:today_left]} of #{User::DAILY_AGENT_CREDITS} left, back tomorrow
       .card.db-card.flex-grow-1
         .card-body
-          %h2.h5.fw-bold.mb-1 What's sent
+          %h2.card-title.mb-1 What's sent
           %hr
           %p.small.text-body-secondary.mb-2
             When you use Tell Daybook, your message and your switched-on trackers (their names and

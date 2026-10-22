@@ -1,0 +1,58 @@
+.db-steps {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+  color: var(--db-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.db-steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.db-steps li + li::before {
+  content: "";
+  width: 2rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--db-line);
+}
+
+.db-steps li.is-current,
+.db-steps li.is-done {
+  color: var(--db-ink);
+}
+
+.db-steps li.is-current::before {
+  background: var(--db-accent);
+}
+
+.db-step-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1.5px solid var(--db-line);
+  border-radius: 50%;
+}
+
+.is-current .db-step-mark {
+  border-color: var(--db-accent);
+  background: var(--db-accent);
+  color: var(--db-on-accent);
+}
+
+.is-done .db-step-mark {
+  border-color: var(--db-accent-soft);
+  background: var(--db-accent-soft);
+  color: var(--db-accent);
+}

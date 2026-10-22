@@ -2,11 +2,19 @@
 -# Each switch posts and redirects back here; morphing keeps the scroll position.
 - content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve)
 
-.page-head
+.page-head.flex-nowrap.align-items-center.align-items-sm-end
   = render "shared/back_link", path: root_path, label: "Back to habits"
   .page-head-title
-    %h1.h3.mb-1 Edit habits
-    %p.text-body-secondary.mb-0 Turning a habit off keeps everything you've already logged.
+    %h1.h3.mb-0.mb-sm-1
+      Subscribe habits
+      %button.btn.btn-link.p-0.ms-1.align-baseline.d-sm-none{ type: "button",
+        "aria-label": "About switching habits off",
+        data: { controller: "popover", bs_toggle: "popover", bs_trigger: "focus",
+          bs_placement: "bottom",
+          bs_content: "Turning a habit off keeps everything you've already logged." } }
+        %i.bi.bi-info-circle.fs-6{ "aria-hidden": "true" }
+    %p.page-subtitle.d-none.d-sm-block
+      Turning a habit off keeps everything you've already logged.
 
 .row.row-cols-1.row-cols-md-2.row-cols-lg-3.g-3
   - @trackers.each do |tracker|

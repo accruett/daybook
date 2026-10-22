@@ -8,7 +8,7 @@
           = l(@entry.logged_on, format: "%A, %-d %B")
     %button.btn-close{ type: "button", "data-bs-dismiss": "modal", "aria-label": "Close" }
   .modal-body
-    %dl.entry-details.mb-0
+    %dl.db-details.mb-0
       - @entry.tracker.fields.each do |field|
         %dt= field["label"]
         %dd= entry_field_value(@entry, field) || "—"

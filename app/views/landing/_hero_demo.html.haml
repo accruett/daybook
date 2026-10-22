@@ -7,7 +7,7 @@
         %span In the app, on phone or laptop
       .card-body.d-grid.gap-3{ inert: true }
         .d-flex.align-items-center.gap-3
-          %span.tracker-icon.tint-orange
+          %span.db-icon.tint-orange
             %i.bi.bi-lightning-charge
           %div
             .fw-bold Workout
@@ -42,15 +42,16 @@
       .card-header
         %p.card-title= l(Date.current, format: "%A, %-d %b")
       %ul.list-unstyled.mb-0{ inert: true }
-        %li.log-row.is-new
-          %span.tracker-icon.tint-orange
+        %li.landing-log-row.is-new
+          %span.db-icon.tint-orange
             %i.bi.bi-lightning-charge
           .flex-grow-1.min-w-0
             .fw-bold Workout
             .small.text-body-secondary 1h · Gym · Hard
           %span.landing-new Just now
-    .landing-left-over{ "aria-label": "Left over this month: #{rupees(23_110)}, " \
+    .card.db-card-panel.landing-left-over{ "aria-label":
+      "Left over this month: #{rupees(23_110)}, " \
       "down #{rupees(640)}" }
-      .finance-total-label Left over this month
-      .finance-total-value= rupees(23_110)
+      .db-stat-label Left over this month
+      .db-stat-value= rupees(23_110)
       .landing-delta −#{rupees(640)} just now

@@ -41,15 +41,15 @@
       %p.eyebrow.mb-0 Set up in a minute
       %h2#setup-title Start with the app, add AI if you like
     %ol.landing-steps
-      %li
+      %li.card.db-card.card-body
         %h3 Create your account
         %p Pick the habits you want to keep, and turn on Finance if you want it.
-      %li
+      %li.card.db-card.card-body
         %h3 Log from the app
         %p
           Tap Log beside any tracker, fill in a field or two, and save. It works on your phone
           and your laptop.
-      %li
+      %li.card.db-card.card-body
         %h3
           Add Daybook to your AI app
           %span.landing-optional (optional)
@@ -67,7 +67,7 @@
 
 %section.landing-section{ "aria-labelledby": "cta-title" }
   .container
-    .landing-cta
+    .card.db-card-panel.landing-cta
       %h2#cta-title Start your daybook.
       %p Create an account and log your first entry today, in a few taps or in a sentence.
       = link_to "Create an account", new_registration_path, class: "btn"

@@ -1,7 +1,7 @@
 .card.db-card
   .card-body.d-flex.flex-wrap.align-items-center.justify-content-between.gap-3
     %div
-      %h2.h5.fw-bold.mb-1 Download your data
+      %h2.card-title.mb-1 Download your data
       %p.small.text-body-secondary.mb-0
         Everything Daybook holds about you, as a JSON file.
     = link_to "Download", account_export_path(format: :json),

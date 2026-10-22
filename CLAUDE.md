@@ -67,7 +67,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `Finance::Month.call` is the read model for the Finance page and returns a plain Hash:
   `date`, `current`, `income`, `expense`, `investment` (each `{ entries:, total: }`, from
   `user.entries.finance`, including switched-off trackers) and `left_over`. Future months clamp
-  to the current one. Like the Habits page (week | Entries), the page under its head is two
+  to the current one. Its head is one line at every width like Habits' (`.page-head-inline`;
+  on phones the month pager, a `.pager-sm`, shows "Oct 2026" and Add entry is icon-only).
+  Like the Habits page (week | Entries), the page under its head is two
   `.col-lg-6` columns in a `.row.g-4`: the summary, then the tabs and their entries. "Add entry" in the page head and the `+` beside each tab's name open
   the entry modal for that tab's tracker, defaulting to today in the current month or the last
   day of an earlier one (`finance_entry_date`). Like the Habits page's Entries, each entry
@@ -85,17 +87,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `:logged`, `:missed`, `:today`, `:future`, `:before_start`. It loads every tracker's entries
   in one query; views use `week[:today]` rather than `Date.current` so they agree with the day
   states.
-- The Habits page is, top to bottom: the "Habits" title, the week pager and Edit habits
-  (`.habits-head`: one line from `sm` up, the title on its own line on phones); the week grid
+- The Habits page is, top to bottom: the "Habits" title, the week pager and Subscribe
+  (`.page-head.page-head-toolbar.page-head-inline`: one line at every width; on phones Subscribe
+  is icon-only, named by its `aria-label`); the week grid
   (no card header or pager; it fits a phone by wrapping tracker names, so don't give it a
   min-width); and an "Entries" section listing `week[:entries]` by day,
   each entry with a `⋯` menu (`entries/_actions`: View, Edit, Delete). Logging is through the
   grid's cells; there's no separate day's-log card.
-- Records (Habits entries, Finance entries, Chats) are separate tiles inside a `.tile-section`
-  (a bordered box with no background, its heading inside; Chats has one per day), not rows in
-  one card:
-  `.entry-tiles` of `.entry-tile` (icon or `.entry-date`, name, other values as `.entry-tag`s,
-  the main value as `.entry-value` on the right) and `.chat-tiles` of `.chat-tile`.
+- Records (Habits entries, Finance entries, Chats) are separate tiles inside a
+  `.card.db-card-outline` (bordered, no background, its heading inside; Chats has one per day,
+  Habits a `.db-group` per day under a `.db-group-title`), not rows in one card: a
+  `ul.list-unstyled.d-grid.gap-2` of `li.card.db-card.db-card-tile` > `.card-body.db-tile-row`
+  (icon or `.db-tile-date`, name, other values as `.badge.db-badge`s, the main value as
+  `.db-tile-value` on the right); the clickable part is `.db-tile-link`.
   `entry_parts(entry, tracker)` gives an entry's values with the main one first (so a tracker's
   first field should be the value people say); `entry_summary` joins them for chips.
 
@@ -131,7 +135,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Hotwire minimal: Turbo Drive default. Add Frames/Streams/Stimulus only when asked.
 - Main nav is Habits · Finance · Chats (`shared/_nav_links`), shown in the navbar from `sm` up
-  and as a floating pill tab bar (`.app-tabbar`) on phones. Finance and Chats always show, even
+  and as a floating pill tab bar (`.app-tabbar`, on `--db-surface-2` with an accent border; the active tab is a solid accent pill) on phones. Finance and Chats always show, even
   when off (Chats then links to Settings → AI). Each section owns its logging, review and on/off
   controls (Edit habits is reached from the Habits page head, Finance turns on/off on its own
   page), so don't add a tab for setup.
@@ -159,7 +163,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `render "shared/back_link", path:, label:` ("Back to habits") and the title block on the right
   in `.page-head-title`. Use this partial for every back link; don't hand-roll one. Its icon is
   `bi-arrow-left-circle fs-2` inside the bordered `.back-link-ring` on purpose (the circle
-  inside a ring is the intended look); don't swap it for a plain arrow.
+  inside a ring is the intended look); don't swap it for a plain arrow. On phones only the ring
+  shows (the label is `.back-link-label`, visually hidden there), so the back link and title
+  share one line; a sub-page's subtitle then moves into an info popover beside the title
+  (`.d-sm-none` button, `.page-subtitle.d-none.d-sm-block`), as on Edit habits.
 - Prev/next paging (the week on Habits, the month on Finance) uses the `.pager` pill:
   `.pager-step` links either side of a `.pager-label`, and a disabled step is a
   `span.pager-step.is-disabled` with `aria-disabled`.
@@ -205,8 +212,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `landing/show` in the `marketing` layout (users open the bookmarked root, so no redirect and no
   separate dashboard URL). Every other signed-in page still sends guests to sign-in.
 - The landing page's product previews are static HAML built from the app's own classes
-  (`.week-table`, `.log-row`, `.tracker-icon`, and the real `finance/summary` partial fed a
-  literal month), marked `inert`; its own styles are `.landing-*`. It shows both ways to log
+  (`.week-table`, `.db-icon`, `.db-stat-*`, and the real `finance/summary` partial fed
+  a literal month), marked `inert`; its own styles are `.landing-*`. It shows both ways to log
   (tap it in the app, or say it to an AI assistant) and keeps AI optional: name "Claude,
   ChatGPT or another AI app", never only those two, and keep the "Daybook sends nothing to an AI
   unless you choose to" promise true by making any new AI feature opt-in.
@@ -245,12 +252,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Look is "Ocean" in the Sage style: soft blue-grey ground, deep ocean-blue accent (light
   `#24597e`, dark `#8cc4e8`), Plus Jakarta Sans (vendored in `vendor/assets/stylesheets/fonts`,
   loaded via `@font-face` in `application.css`). Shapes: `.db-card`s are borderless with
-  `--db-radius-card` (22px) and `--db-shadow` (`.db-card-soft` adds a softer
-  `--db-surface-soft` background, used only on the sign-up choice page); buttons, pagers, nav links and tabs are pills
+  `--db-radius-card` (22px) and `--db-shadow`; buttons, pagers, nav links and tabs are pills
   (`.btn-soft` is the accent-tinted secondary button); tracker icons and week cells are circles.
   The finance summary is light cards: Income, Spent, Invested and Left over as `.col-6` cards
-  (two to a row at every width), then the split bar and legend in a full-width card; the dark `--db-panel` is only for the auth panel and
-  landing tiles.
+  (two to a row at every width), then a `.progress-stacked` split bar and legend in a full-width
+  card; the dark `--db-panel` (`.db-card-panel`) is only for the auth panel, the recovery sheet
+  and landing tiles.
 - Phones (below `sm`) use a 93.75% root size, so rem-based text, spacing and icons all tighten
   together for a more native feel; size new things in `rem` so they follow. Real inputs and
   selects stay at 16px there, because iOS Safari zooms into any field smaller than that.
@@ -284,6 +291,36 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   (no `theme:change` listener), but have no theme menu; their styles use only `--db-*` tokens
   so they work in both themes.
 - Every Bootstrap var overridden in the light token block must also be overridden in the `[data-bs-theme="dark"]` block — the light block also matches `:root`, so a missing dark override silently leaks light values into dark mode.
+
+## CSS components
+
+- Styles live in `app/assets/stylesheets`: `application.css` (tokens, base, `tint-*`),
+  `components/` (one file per component) and `layouts/` (`app`, `auth`, `landing`). Propshaft
+  loads them sorted by path, so layouts come last; keep a component and its modifiers in one
+  file, with its phone `@media` block beside it.
+- Classes are generic and never named after a page: no `.finance-*`, `.habits-*` or `.chat-*`.
+  Our classes start with `db-` (Daybook) and sit on the Bootstrap class they extend; button
+  variants follow Bootstrap's `btn-*` (`.btn-soft`, `.btn-icon`). Use Bootstrap utilities for
+  spacing and flex before adding a class. Only the public layouts keep their own `.auth-*` and
+  `.landing-*` styles.
+- Anything card-like is a `.card` with a `db-card` modifier, never a hand-made box:
+  `.db-card` (surface + shadow; `.is-selected` adds an accent ring), `.db-card-soft`,
+  `.db-card-outline` (bordered, no background), `.db-card-tile` (smaller radius and padding, for
+  list tiles), `.db-card-tint` + `tint-*` (tinted background), `.db-card-panel` (the dark
+  panel; it remaps the body, emphasis, secondary, link and border colours, so
+  `.text-body`, `.text-body-secondary`, links and borders work inside) and `.db-card-link` (a bordered link card).
+  A one-off tweak to a card goes in an inline `style` setting its `--bs-card-*` vars (with
+  `-# haml-lint:disable InlineStyles`), not a new class.
+- The rest: `.db-icon` (round tinted icon, `-lg`; `tracker_icon` renders it),
+  `.badge.db-badge` (muted pill; `-accent`, `-danger`), `.btn.btn-icon` (round ghost icon
+  button; `-filled`), `.nav.db-segmented` (pill switch, `-fill` for equal widths; the active
+  link takes its `tint-*`), `.db-chip-tabs`, `.nav-underline.db-nav-underline`,
+  `.progress.db-progress` (also on `.progress-stacked`; bars take `tint-*`), `.db-legend` +
+  `.db-dot`, `.db-stat-label`/`.db-stat-value`, `.db-meta`, `.db-details` (a `dl` grid),
+  `.db-group`/`.db-group-title`, `.db-tile-*`, `.db-field-row`, `.db-switch`,
+  `.db-steps`, `.db-prose` (privacy and terms), `.empty-state` (+ `.db-empty-features`), `.page-head` (+
+  `.page-head-toolbar`, `.page-title`, `.page-subtitle`), `.pager` and `.text-tint`.
+  `.modal-content` is styled globally, so every modal matches the entry modal.
 
 ## Email
 
@@ -397,7 +434,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Settings is a set of tabs, each its own page and URL: Account (`/account`), Connected apps
   (`/oauth/authorized_applications`) and AI (`/settings/ai`, `AiSettingsController`). Each page starts with `render "settings/header", tab:,
-  subtitle:`, which draws the "Settings" page head and the `.settings-tabs` nav (a
+  subtitle:`, which draws the "Settings" page head and the `.db-nav-underline` nav (a
   `nav-underline` of links, the one matching `tab:` `active` with `aria-current`). The tab is
   passed explicitly because `current_page?` is false on the failed PATCH that re-renders a page.
   Add a new tab by adding its link there; don't use Bootstrap JS tabs, so failed submits and

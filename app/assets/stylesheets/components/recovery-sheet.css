@@ -1,0 +1,48 @@
+.recovery-sheet-username {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--db-panel-line);
+  padding-bottom: 0.75rem;
+  color: var(--db-highlight);
+  font-weight: 600;
+}
+
+.recovery-sheet-label {
+  color: var(--db-panel-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.recovery-sheet-code {
+  color: var(--db-panel-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.recovery-sheet-actions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media print {
+  body:has(.recovery-sheet) * {
+    visibility: hidden;
+  }
+
+  .recovery-sheet,
+  .recovery-sheet * {
+    visibility: visible;
+    color: #000;
+  }
+
+  .recovery-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border: 1px solid #000;
+    background: #fff;
+  }
+}

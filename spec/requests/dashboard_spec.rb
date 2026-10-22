@@ -54,7 +54,7 @@ RSpec.describe "Dashboard", type: :request do
     it "previews the month with the Finance summary" do
       get root_path
 
-      assert_select ".finance-summary .finance-total-value", text: "₹23,110"
+      assert_select "[aria-label='Month summary'] .db-stat-value", text: "₹23,110"
     end
 
     it "keeps the sample cards out of the page's heading outline" do
@@ -82,10 +82,10 @@ RSpec.describe "Dashboard", type: :request do
 
     get root_path
 
-    assert_select ".app-nav-link[aria-current=page]", text: "Habits"
-    assert_select ".app-nav-link[href=?]", finance_path, text: "Finance"
-    assert_select ".app-nav-link[href=?]", chats_path, text: "Chats"
-    assert_select ".app-nav-link", count: 3
+    assert_select ".app-nav .nav-link[aria-current=page]", text: "Habits"
+    assert_select ".app-nav .nav-link[href=?]", finance_path, text: "Finance"
+    assert_select ".app-nav .nav-link[href=?]", chats_path, text: "Chats"
+    assert_select ".app-nav .nav-link", count: 3
   end
 
   describe "theme" do
@@ -141,7 +141,7 @@ RSpec.describe "Dashboard", type: :request do
 
       assert_select "h1", "Habits"
       assert_select ".page-head .pager .pager-label", "5–11 Oct"
-      assert_select ".page-head a[href=?]", trackers_path, text: /Edit habits/
+      assert_select ".page-head a[href=?][aria-label=?]", trackers_path, "Subscribe"
       assert_select ".db-card .pager", count: 0
       expect(response.body).to include("Sleep, Tue 6 Oct: missed")
       expect(response.body).not_to include("Choose habits to track")
@@ -182,10 +182,10 @@ RSpec.describe "Dashboard", type: :request do
 
       get root_path
 
-      assert_select ".entry-day-title", count: 2 do |titles|
+      assert_select ".db-group-title", count: 2 do |titles|
         expect(titles.map { it.text.squish }).to eq([ "Thursday 8 Oct", "Tuesday 6 Oct" ])
       end
-      assert_select ".tile-section .entry-day:first-of-type .entry-tile .entry-value",
+      assert_select ".db-group:first-of-type .db-card-tile .db-tile-value",
         text: "1h 35m"
       assert_select "a[href=?][data-turbo-frame=entry_modal]", entry_path(entry), text: /View/
       assert_select "a[href=?][data-turbo-frame=entry_modal]", edit_entry_path(entry)
@@ -195,7 +195,7 @@ RSpec.describe "Dashboard", type: :request do
     it "says when nothing was logged in the week" do
       get root_path
 
-      assert_select ".tile-section", text: /Nothing logged this week./
+      assert_select ".db-card-outline", text: /Nothing logged this week./
       assert_select "[data-agent-text]", count: 0
     end
 

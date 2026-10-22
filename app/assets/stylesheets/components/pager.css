@@ -1,0 +1,53 @@
+.pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: var(--db-surface);
+  box-shadow: var(--db-shadow);
+}
+
+.pager-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--db-muted);
+  text-decoration: none;
+}
+
+.pager-step:hover {
+  background: var(--db-surface-2);
+  color: var(--db-ink);
+}
+
+.pager-step.is-disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.pager-label {
+  min-width: 8.5rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@media (max-width: 575.98px) {
+  .pager-step {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .pager-label {
+    min-width: 7.75rem;
+  }
+
+  .pager-sm .pager-label {
+    min-width: 4.75rem;
+  }
+}

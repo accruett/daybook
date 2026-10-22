@@ -1,30 +1,31 @@
-%section.tile-section
-  -# %h2.entry-list-title Entries
-  - if week[:entries].empty?
-    - suggestion = agent_suggestions(Current.user).first if Current.user.agent_on?
-    .small.text-body-secondary.px-1
-      Nothing logged this week.
-      - if suggestion
-        .mt-2= render "agents/try", suggestion:
-  - else
-    - week[:entries].each do |date, entries|
-      %section.entry-day
-        %h3.entry-day-title
-          = l(date, format: "%A")
-          %span= l(date, format: "%-d %b")
-        %ul.entry-tiles
-          - entries.each do |entry|
-            - value, *tags = entry_parts(entry, entry.tracker)
-            %li.entry-tile
-              = link_to entry_path(entry), data: { turbo_frame: "entry_modal" },
-                class: "entry-tile-link" do
-                = tracker_icon(entry.tracker)
-                .entry-tile-name
-                  .fw-bold= entry.tracker.name
-                  - if tags.any?
-                    .entry-tags
-                      - tags.each do |tag|
-                        %span.entry-tag= tag
-                - if value
-                  .entry-value= value
-              = render "entries/actions", entry: entry
+%section.card.db-card-outline
+  .card-body
+    - if week[:entries].empty?
+      - suggestion = agent_suggestions(Current.user).first if Current.user.agent_on?
+      .small.text-body-secondary.px-1
+        Nothing logged this week.
+        - if suggestion
+          .mt-2= render "agents/try", suggestion:
+    - else
+      - week[:entries].each do |date, entries|
+        %section.db-group
+          %h3.db-group-title
+            = l(date, format: "%A")
+            %span= l(date, format: "%-d %b")
+          %ul.list-unstyled.d-grid.gap-2.mb-0
+            - entries.each do |entry|
+              - value, *tags = entry_parts(entry, entry.tracker)
+              %li.card.db-card.db-card-tile
+                .card-body.db-tile-row
+                  = link_to entry_path(entry), data: { turbo_frame: "entry_modal" },
+                    class: "db-tile-link" do
+                    = tracker_icon(entry.tracker)
+                    .flex-grow-1.min-w-0
+                      .fw-bold= entry.tracker.name
+                      - if tags.any?
+                        .d-flex.flex-wrap.gap-1.mt-1
+                          - tags.each do |tag|
+                            %span.badge.db-badge= tag
+                    - if value
+                      .db-tile-value= value
+                  = render "entries/actions", entry: entry

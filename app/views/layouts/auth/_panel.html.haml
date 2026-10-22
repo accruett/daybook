@@ -20,7 +20,9 @@
     %li
       %i.bi.bi-check-lg{ "aria-hidden": "true" }
       Know what's left over at the end of the month
-.auth-today{ "aria-hidden": "true" }
+-# haml-lint:disable InlineStyles
+.card.auth-today{ "aria-hidden": "true",
+  style: "--bs-card-bg: var(--db-panel-card); --bs-card-border-radius: 1rem" }
   %span.fw-bold.small This week
   .auth-mini-week
     %span

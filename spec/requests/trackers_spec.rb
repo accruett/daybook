@@ -31,8 +31,10 @@ RSpec.describe "Trackers", type: :request do
 
     get trackers_path
 
-    assert_select "h1", "Edit habits"
+    assert_select "h1", /Subscribe habits/
     assert_select "a[href=?]", root_path, text: /Back to habits/
+    assert_select "h1 button[data-controller=popover][data-bs-content=?]",
+      "Turning a habit off keeps everything you've already logged."
     expect(response.body).to include("Sleep")
     expect(response.body).not_to include("Expense")
   end
@@ -46,6 +48,6 @@ RSpec.describe "Trackers", type: :request do
 
     user.update!(ai_provider: "anthropic")
     get trackers_path
-    assert_select ".tracker-card", text: /Say “Slept from 11 pm to 7 am”/
+    assert_select "article.db-card", text: /Say “Slept from 11 pm to 7 am”/
   end
 end

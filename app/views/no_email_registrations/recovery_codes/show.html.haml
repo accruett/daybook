@@ -12,15 +12,16 @@
   .card-body
     = render "no_email_registrations/steps", current: 2
 
-    .recovery-sheet.mb-3
-      .recovery-sheet-username
-        %span.recovery-sheet-label Username
-        %span.font-monospace= @user.username
-      %p.recovery-sheet-label.mb-2 Recovery codes · each works once
-      %ol.row.row-cols-2.g-2.list-unstyled.mb-0
-        - @codes.each do |code|
-          %li.col
-            %code.recovery-sheet-code= code
+    .card.db-card-panel.recovery-sheet.mb-3
+      .card-body
+        .recovery-sheet-username
+          %span.recovery-sheet-label Username
+          %span.font-monospace= @user.username
+        %p.recovery-sheet-label.mb-2 Recovery codes · each works once
+        %ol.row.row-cols-2.g-2.list-unstyled.mb-0
+          - @codes.each do |code|
+            %li.col
+              %code.recovery-sheet-code= code
 
     .d-grid.gap-2.mb-4.recovery-sheet-actions{ data: { controller: "clipboard print",
       clipboard_text_value: text } }

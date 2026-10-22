@@ -1,0 +1,16 @@
+.empty-state .card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: clamp(2.25rem, 6vw, 3.5rem) 1.25rem;
+  text-align: center;
+}
+
+.empty-state p {
+  max-width: 46ch;
+}
+
+.db-empty-features {
+  width: min(40rem, 100%);
+}

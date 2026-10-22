@@ -13,7 +13,7 @@
   .col-lg-6
     .card.db-card.h-100
       .card-body
-        %h2.h5.fw-bold.mb-1 Password
+        %h2.card-title.mb-1 Password
         %p.small.text-body-secondary.mb-3
           Changing it signs you out on your other devices and disconnects connected apps.
         = form_with model: @user, url: account_password_path, method: :patch do |form|
@@ -44,7 +44,7 @@
         - other_sessions = @user.sessions.where.not(id: Current.session.id).order(created_at: :desc)
         .d-flex.flex-wrap.align-items-center.justify-content-between.gap-3.mb-3
           %div
-            %h2.h5.fw-bold.mb-1 Devices
+            %h2.card-title.mb-1 Devices
             %p.small.text-body-secondary.mb-0 Where you're signed in to Daybook.
           - if other_sessions.any?
             = button_to "Sign out all other devices", account_other_sessions_path,
@@ -60,7 +60,7 @@
     .card.db-card
       .card-body.d-flex.flex-wrap.align-items-center.justify-content-between.gap-3
         %div
-          %h2.h5.fw-bold.mb-1 Delete account
+          %h2.card-title.mb-1 Delete account
           %p.small.text-body-secondary.mb-0
             This deletes your trackers and entries, signs you out everywhere and disconnects
             connected apps. It can't be undone.

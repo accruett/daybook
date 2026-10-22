@@ -23,9 +23,9 @@ RSpec.describe "No-email registrations", type: :request do
     it "shows step 1 of 2" do
       get new_no_email_registration_path
 
-      assert_select ".auth-form-card .signup-steps li[aria-current=step]",
+      assert_select ".auth-form-card .db-steps li[aria-current=step]",
         text: /Step 1 of 2:\s*Account/
-      assert_select ".signup-steps li:not(.is-current):not(.is-done)", text: /Recovery codes/
+      assert_select ".db-steps li:not(.is-current):not(.is-done)", text: /Recovery codes/
     end
 
     it "sends signed-in users to the dashboard" do
@@ -129,9 +129,9 @@ RSpec.describe "No-email registrations", type: :request do
 
       get no_email_recovery_codes_path
 
-      assert_select ".signup-steps li.is-done", text: /Account/
-      assert_select ".signup-steps li.is-done i.bi-check-lg"
-      assert_select ".auth-form-card .signup-steps li[aria-current=step]",
+      assert_select ".db-steps li.is-done", text: /Account/
+      assert_select ".db-steps li.is-done i.bi-check-lg"
+      assert_select ".auth-form-card .db-steps li[aria-current=step]",
         text: /Step 2 of 2:\s*Recovery codes/
     end
 

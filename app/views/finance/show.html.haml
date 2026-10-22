@@ -4,13 +4,15 @@
   month_name = l(@month[:date], format: "%B %Y")
   entry_date = finance_entry_date(@month).iso8601
 
-.page-head.finance-head
+.page-head.page-head-toolbar.page-head-inline
   %h1.page-title.mb-0 Finance
-  .pager{ role: "group", "aria-label": "Month" }
+  .pager.pager-sm{ role: "group", "aria-label": "Month" }
     = link_to finance_month_path(@month[:date].prev_month, @tab),
       class: "pager-step", "aria-label": "Previous month" do
       %i.bi.bi-chevron-left
-    %span.pager-label= month_name
+    %span.pager-label
+      %span.d-none.d-sm-inline= month_name
+      %span.d-sm-none= l(@month[:date], format: "%b %Y")
     - if @month[:current]
       %span.pager-step.is-disabled{ "aria-label": "Next month",
         "aria-disabled": "true" }
@@ -19,7 +21,7 @@
       = link_to finance_month_path(@month[:date].next_month, @tab),
         class: "pager-step", "aria-label": "Next month" do
         %i.bi.bi-chevron-right
-  .page-head-title.d-flex.align-items-center.gap-2.gap-sm-3
+  .page-head-title.d-flex.align-items-center.gap-2
     = link_to new_entry_path(tracker_id: @tracker.id, date: entry_date),
       class: "btn btn-primary", data: { turbo_frame: "entry_modal" }, "aria-label": "Add entry" do
       %i.bi.bi-plus-lg
@@ -40,24 +42,26 @@
     %hr
     = render "finance/budget", budget: @budget, month: @month
   .col-lg-6
-    .tile-section
-      %nav.finance-tabs{ "aria-label": "Finance sections" }
-        - @trackers.each do |tracker|
-          .finance-tab{ class: ("is-current" if tracker == @tracker) }
-            = link_to new_entry_path(tracker_id: tracker.id, date: entry_date),
-              class: "btn finance-tab-add tint-#{tracker.color}",
-              data: { turbo_frame: "entry_modal" }, "aria-label": "Add #{tracker.name.downcase}" do
-              %i.bi.bi-plus-circle-fill.fs-5.lh-1
-            = link_to finance_month_path(@month[:date], tracker.key), class: "finance-tab-link",
-              "aria-current": ("page" if tracker == @tracker) do
-              - count = @month[tracker.key.to_sym][:entries].size
-              %span.finance-tab-name= FinanceHelper::TABS[tracker.key]
-              %span.finance-tab-count
-                = count
-                %span.d-sm-none= "entry".pluralize(count)
-      %hr
-      = render "finance/entries", title: "#{FinanceHelper::TABS[@tab]} · #{month_name}",
-        entries: @month[@tab.to_sym][:entries], tracker: @tracker
+    .card.db-card-outline
+      .card-body
+        %nav.db-chip-tabs{ "aria-label": "Finance sections" }
+          - @trackers.each do |tracker|
+            .db-chip-tab{ class: ("is-current" if tracker == @tracker) }
+              = link_to new_entry_path(tracker_id: tracker.id, date: entry_date),
+                class: "btn db-chip-tab-add text-tint tint-#{tracker.color}",
+                data: { turbo_frame: "entry_modal" },
+                "aria-label": "Add #{tracker.name.downcase}" do
+                %i.bi.bi-plus-circle-fill.fs-5.lh-1
+              = link_to finance_month_path(@month[:date], tracker.key),
+                class: "db-chip-tab-link", "aria-current": ("page" if tracker == @tracker) do
+                - count = @month[tracker.key.to_sym][:entries].size
+                %span.db-chip-tab-name= FinanceHelper::TABS[tracker.key]
+                %span.badge.db-badge
+                  = count
+                  %span.d-sm-none= "entry".pluralize(count)
+        %hr
+        = render "finance/entries", title: "#{FinanceHelper::TABS[@tab]} · #{month_name}",
+          entries: @month[@tab.to_sym][:entries], tracker: @tracker
 
 = render "shared/agent_panel"
 = render "shared/entry_modal"

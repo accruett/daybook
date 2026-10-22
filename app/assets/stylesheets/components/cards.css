@@ -1,0 +1,96 @@
+/* App cards; opt in with .db-card so other Bootstrap cards keep their defaults. */
+.db-card {
+  --bs-card-bg: var(--db-surface);
+  --bs-card-cap-bg: transparent;
+  --bs-card-border-width: 0;
+  --bs-card-border-radius: var(--db-radius-card);
+  --bs-card-inner-border-radius: var(--db-radius-card);
+  --bs-card-cap-padding-y: 1rem;
+  --bs-card-cap-padding-x: 1.25rem;
+  box-shadow: var(--db-shadow);
+  transition: box-shadow 0.15s;
+}
+
+.db-card.is-selected {
+  box-shadow:
+    var(--db-shadow),
+    0 0 0 2px rgba(var(--db-accent-rgb), 0.5);
+}
+
+.db-card-soft {
+  --bs-card-bg: var(--db-surface-soft);
+}
+
+.db-card-outline {
+  --bs-card-bg: transparent;
+  --bs-card-border-color: var(--db-line);
+  --bs-card-border-radius: var(--db-radius-card);
+  --bs-card-inner-border-radius: var(--db-radius-card);
+}
+
+.db-card-tile {
+  --bs-card-border-radius: var(--db-radius-tile);
+  --bs-card-inner-border-radius: var(--db-radius-tile);
+  --bs-card-spacer-y: 0.75rem;
+  --bs-card-spacer-x: 0.75rem;
+}
+
+.db-card-tile:has(.db-tile-link:hover) {
+  --bs-card-bg: var(--db-surface-soft);
+}
+
+.db-card-tint {
+  --bs-card-bg: var(--tint-bg, var(--db-accent-soft));
+  --bs-card-border-width: 0;
+  --bs-card-border-color: var(--tint, var(--db-accent));
+  --bs-card-border-radius: var(--db-radius-tile);
+}
+
+.db-card-panel {
+  --bs-card-bg: var(--db-panel);
+  --bs-card-border-width: 0;
+  --bs-card-border-radius: var(--db-radius-card);
+  --bs-body-color: var(--db-panel-text);
+  --bs-body-color-rgb: var(--db-panel-text-rgb);
+  --bs-emphasis-color: var(--db-panel-text);
+  --bs-link-color: var(--db-panel-text);
+  --bs-link-color-rgb: var(--db-panel-text-rgb);
+  --bs-link-hover-color: var(--db-panel-text);
+  --bs-link-hover-color-rgb: var(--db-panel-text-rgb);
+  --bs-secondary-color: var(--db-panel-muted);
+  --bs-border-color: var(--db-panel-line);
+  --bs-border-color-translucent: var(--db-panel-line);
+}
+
+.db-card .card-header {
+  border-bottom: 1px solid var(--db-line);
+}
+
+.db-card .card-title,
+.db-card-outline .card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.db-card-link {
+  --bs-card-bg: var(--db-field);
+  --bs-card-border-width: 1.5px;
+  --bs-card-border-color: var(--db-line);
+  --bs-card-border-radius: var(--db-radius-tile);
+  color: var(--db-ink);
+  text-decoration: none;
+}
+
+.db-card-link:hover,
+.db-card-link:focus-visible {
+  border-color: var(--db-accent);
+  box-shadow: 0 0 0 3px rgba(var(--db-accent-rgb), 0.15);
+  color: var(--db-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db-card {
+    transition: none;
+  }
+}
