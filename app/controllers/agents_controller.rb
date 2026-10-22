@@ -35,10 +35,10 @@ class AgentsController < ApplicationController
     trackers = updated.map { |entry| entry.tracker.name }.uniq.to_sentence
 
     if result[:failed] && trackers.present?
-      answer result, "Updated #{trackers}, then Tell Daybook stopped. " \
+      answer result, "Updated #{trackers}, then Accru AI stopped. " \
         "Check your entries before trying again.", error: true
     elsif result[:failed]
-      answer result, "Tell Daybook isn't available right now. Try again in a while.", error: true
+      answer result, "Accru AI isn't available right now. Try again in a while.", error: true
     elsif trackers.present?
       answer result, result[:reply].presence || "Updated #{trackers}."
     else

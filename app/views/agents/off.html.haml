@@ -3,7 +3,7 @@
 .page-head
   %div
     %h1.page-title.mb-1 Chats
-    %p.page-subtitle Log by telling Daybook what you did
+    %p.page-subtitle Log by telling Accru AI what you did
 
 .card.db-card.empty-state
   .card-body
@@ -11,13 +11,13 @@
       %i.bi.bi-stars
     - if Current.user.ai_provider
       %h2.h5.fw-bold.mb-0
-        Tell Daybook unlocks on #{Current.user.agent_unlocks_on.strftime("%A %-d %b")}
+        Accru AI unlocks on #{Current.user.agent_unlocks_on.strftime("%A %-d %b")}
       %p.text-body-secondary.mb-0
-        New no-email accounts wait a week for Tell Daybook. Your chats will show up here.
+        New no-email accounts wait a week for Accru AI. Your chats will show up here.
     - else
-      %h2.h5.fw-bold.mb-0 Tell Daybook is off
+      %h2.h5.fw-bold.mb-0 Accru AI is off
       %p.text-body-secondary.mb-1
-        Type one sentence, like "Slept 11 to 7 and spent ₹450 on lunch", and our built-in AI
+        Type one sentence, like "Slept 11 to 7 and spent ₹450 on lunch", and Accru AI
         logs it for you. Your chats show up here.
       = link_to "Turn on in Settings", settings_ai_path, class: "btn btn-primary btn-lg"
       %p.small.text-body-secondary.mb-0

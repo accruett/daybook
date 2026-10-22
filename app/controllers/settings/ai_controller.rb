@@ -24,9 +24,9 @@ module Settings
 
       def notice_for(user)
         if user.ai_provider
-          "Tell Daybook now uses #{AgentRequest::PROVIDERS[user.ai_provider][:name]}."
+          "Accru AI now uses #{AgentRequest::PROVIDERS[user.ai_provider][:name]}."
         else
-          "Tell Daybook is off."
+          "Accru AI is off."
         end
       end
   end

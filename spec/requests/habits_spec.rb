@@ -199,7 +199,7 @@ RSpec.describe "Habits", type: :request do
       assert_select "[data-agent-text]", count: 0
     end
 
-    it "offers a tracker's suggestion to Tell Daybook when nothing was logged" do
+    it "offers a tracker's suggestion to Accru AI when nothing was logged" do
       user.update!(ai_provider: "anthropic")
       user.tracker_subscriptions.first.tracker.update!(suggestion: "Slept from 11 pm to 7 am")
 

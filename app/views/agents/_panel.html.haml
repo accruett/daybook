@@ -11,7 +11,7 @@
         %span.db-icon.tint-blue{ "aria-hidden": "true" }
           %i.bi.bi-stars
         .flex-grow-1
-          %h2.h5.mb-0#agent-panel-title Tell Daybook
+          %h2.h5.mb-0#agent-panel-title Accru AI
           = render "agents/status"
         %button.btn.btn-icon{ type: "button", "aria-label": "New chat",
           data: { action: "agent-panel#clear" } }
@@ -38,7 +38,7 @@
           %span
       .agent-panel-foot
         %p.agent-note
-          When Tell Daybook asks you something, you can answer any time today from Chats.
+          When Accru AI asks you something, you can answer any time today from Chats.
         = render "agents/composer", text: nil, conversation_id: nil
       %template{ data: { agent_panel_target: "template" } }
         .agent-bubble.agent-bubble-user{ data: { agent_panel_target: "message" } }

@@ -1,9 +1,9 @@
 - if Current.user.agent_on?
   .agent-fab-dock
     .container.d-flex.justify-content-end
-      %button.btn.btn-primary.agent-fab{ type: "button", "aria-label": "Tell Daybook",
+      %button.btn.btn-primary.agent-fab{ type: "button", "aria-label": "Ask Accru AI",
         "aria-controls": "agent-panel",
         data: { bs_toggle: "offcanvas", bs_target: "#agent-panel" } }
         %i.bi.bi-stars{ "aria-hidden": "true" }
-        %span.agent-fab-label.d-none.d-sm-inline Tell Daybook
+        %span.agent-fab-label.d-none.d-sm-inline Ask Accru AI
   = render "agents/panel"

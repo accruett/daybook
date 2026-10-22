@@ -130,11 +130,11 @@ RSpec.describe "Agents", type: :request do
 
       around { |example| travel_to(Time.zone.local(2026, 10, 19, 10)) { example.run } }
 
-      it "says when Tell Daybook unlocks" do
+      it "says when Accru AI unlocks" do
         post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
 
         expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.body).to include("Tell Daybook unlocks on Monday 26 Oct.")
+        expect(response.body).to include("Accru AI unlocks on Monday 26 Oct.")
         expect(DaybookAgent).not_to have_received(:chat)
       end
     end
@@ -157,7 +157,7 @@ RSpec.describe "Agents", type: :request do
       post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
 
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.body).to include("Tell Daybook isn&#39;t available right now.")
+      expect(response.body).to include("Accru AI isn&#39;t available right now.")
     end
 
     it "says so when the AI provider times out" do
@@ -166,7 +166,7 @@ RSpec.describe "Agents", type: :request do
       post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
 
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.body).to include("Tell Daybook isn&#39;t available right now.")
+      expect(response.body).to include("Accru AI isn&#39;t available right now.")
     end
 
     it "warns and refreshes when the AI fails after logging something" do
@@ -178,7 +178,7 @@ RSpec.describe "Agents", type: :request do
       post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Updated Coding, then Tell Daybook stopped.",
+      expect(response.body).to include("Updated Coding, then Accru AI stopped.",
         "is-error", 'action="refresh"')
     end
 
@@ -191,7 +191,7 @@ RSpec.describe "Agents", type: :request do
       expect(user.agent_requests).to be_empty
     end
 
-    it "is not found while Tell Daybook is off" do
+    it "is not found while Accru AI is off" do
       user.update!(ai_provider: nil)
 
       post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
@@ -224,7 +224,7 @@ RSpec.describe "Agents", type: :request do
       expect(response.body).to include("No chats yet")
     end
 
-    it "offers Settings → AI while Tell Daybook is off" do
+    it "offers Settings → Accru AI while Accru AI is off" do
       user.update!(ai_provider: nil)
 
       get chats_path
@@ -239,10 +239,10 @@ RSpec.describe "Agents", type: :request do
 
       around { |example| travel_to(Time.zone.local(2026, 10, 19, 10)) { example.run } }
 
-      it "says when Tell Daybook unlocks" do
+      it "says when Accru AI unlocks" do
         get chats_path
 
-        expect(response.body).to include("Tell Daybook unlocks on Monday 26 Oct")
+        expect(response.body).to include("Accru AI unlocks on Monday 26 Oct")
         assert_select "a[href=?]", settings_ai_path, count: 0
       end
     end

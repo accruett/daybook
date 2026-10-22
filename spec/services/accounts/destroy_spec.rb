@@ -57,7 +57,7 @@ RSpec.describe Accounts::Destroy, type: :service do
     expect(other_user.agent_requests.first.message).to eq("slept 7h")
   end
 
-  it "keeps the user's Tell Daybook usage without who sent it or what they wrote" do
+  it "keeps the user's Accru AI usage without who sent it or what they wrote" do
     destroy_account
 
     expect(AgentRequest.where(user_id: nil).sole).to have_attributes(provider: "anthropic",
@@ -103,7 +103,7 @@ RSpec.describe Accounts::Destroy, type: :service do
     expect(User.exists?(user.id)).to be(true)
   end
 
-  it "keeps the Tell Daybook messages when deleting the user fails" do
+  it "keeps the Accru AI messages when deleting the user fails" do
     allow(user).to receive(:anonymise_agent_requests).and_wrap_original do |original|
       original.call
       raise ActiveRecord::RecordNotDestroyed

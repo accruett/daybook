@@ -69,7 +69,7 @@ RSpec.describe Accounts::Export, type: :service do
       "categories" => { "Food" => 8000 } } ])
   end
 
-  it "includes devices, connected apps and Tell Daybook requests" do
+  it "includes devices, connected apps and Accru AI requests" do
     result = export
 
     expect(result[:devices]).to contain_exactly(include(device_name: "Chrome on Macintosh",

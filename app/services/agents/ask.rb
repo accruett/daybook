@@ -24,7 +24,7 @@ module Agents
       if @user.agent_unlocks_on
         return {
           entries: [], changed: [], deleted: [],
-          reply: "Tell Daybook unlocks on " \
+          reply: "Accru AI unlocks on " \
           "#{@user.agent_unlocks_on.strftime("%A %-d %b")}.",
           failed: false,
           conversation_id: nil

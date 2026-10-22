@@ -27,7 +27,7 @@ RSpec.describe Accounts::DeleteAbandoned, type: :service do
     expect(Entry.where(tracker_subscription_id: subscription.id)).to be_empty
   end
 
-  it "keeps the account's Tell Daybook usage without who sent it or what they wrote" do
+  it "keeps the account's Accru AI usage without who sent it or what they wrote" do
     user = no_email_user(last_active_at: 7.months.ago, created_at: 1.year.ago)
     create(:agent_request, user:, model: "claude-haiku-4-5", message: "slept 7h",
       reply: "Logged Sleep.", transcript: [ { role: "user" } ], error: "timeout",

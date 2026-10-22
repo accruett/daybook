@@ -313,7 +313,7 @@ RSpec.describe Agents::Ask, type: :service do
       result = described_class.call(user: no_email_user, text: "coded for 90 minutes")
 
       expect(result).to eq(entries: [], changed: [], deleted: [],
-        reply: "Tell Daybook unlocks on Monday 26 Oct.", failed: false, conversation_id: nil)
+        reply: "Accru AI unlocks on Monday 26 Oct.", failed: false, conversation_id: nil)
       expect(DaybookAgent).not_to have_received(:chat)
       expect(no_email_user.agent_requests).to be_empty
     end

@@ -16,7 +16,7 @@
     - reply_class = "text-primary fw-semibold" if chat[:state] == :waiting
     .flex-grow-1.min-w-0.small{ class: reply_class }
       - if chat[:state] == :failed
-        Tell Daybook stopped before answering.
+        Accru AI stopped before answering.
       - else
         = chat[:reply]
     - if chat[:state] != :done || chat[:entries].any?

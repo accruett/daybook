@@ -57,7 +57,7 @@ RSpec.describe "Finance", type: :request do
       assert_select "[aria-label='Month summary'] .row + .db-card .db-legend"
     end
 
-    it "offers the tab's suggestion to Tell Daybook when the tab is empty" do
+    it "offers the tab's suggestion to Accru AI when the tab is empty" do
       user.update!(ai_provider: "anthropic")
       trackers.second.update!(suggestion: "Spent ₹450 on lunch")
 

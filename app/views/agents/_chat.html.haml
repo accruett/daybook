@@ -3,7 +3,7 @@
 - turns.each do |turn|
   .agent-bubble.agent-bubble-user{ data: { agent_panel_target: "message" } }= turn.message
   - if turn.error
-    = render "agents/reply", reply: "Tell Daybook stopped here.", error: true,
+    = render "agents/reply", reply: "Accru AI stopped here.", error: true,
       updated: turn.entries, deleted: []
   - else
     = render "agents/reply", reply: turn.reply, error: false, updated: turn.entries, deleted: []

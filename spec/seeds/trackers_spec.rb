@@ -13,7 +13,7 @@ RSpec.describe "Tracker catalogue seeds", type: :model do
     expect(Tracker.all).to all(be_valid)
   end
 
-  it "gives every built-in tracker a suggestion for Tell Daybook" do
+  it "gives every built-in tracker a suggestion for Accru AI" do
     load seed_file
 
     expect(Tracker.built_in.where(suggestion: [ nil, "" ])).to be_empty

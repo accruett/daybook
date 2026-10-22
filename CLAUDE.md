@@ -31,10 +31,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   duration; Sleep needs bed and wake times) so one sentence to an AI can log it. Each built-in
   also has a `suggestion`, a sentence that gives every required value ("Spent ₹450 on lunch"),
   keep it in step when a tracker's required fields change (user-made trackers have none). It
-  shows only while `user.agent_on?`: as "Try one" chips in the Tell Daybook panel, as an
+  shows only while `user.agent_on?`: as "Try one" chips in the Accru AI panel, as an
   `agents/try` button (opens the panel pre-filled, through the offcanvas `relatedTarget`) in
   the empty Entries card and an empty Finance tab, and as a "Say …" line on Subscribe habits cards.
-  Settings → AI lists them even while it's off, since that's where people opt in. Not on the
+  Settings → Accru AI lists them even while it's off, since that's where people opt in. Not on the
   week grid: that's for logging by hand.
 - Choice options are stored as their display labels (`"Gym"`, `"Mutual fund"`), so like field
   keys **never rename an option** once entries exist.
@@ -109,7 +109,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   tracker; reach them via `entry.user` / `entry.tracker` and `user.entries` (has_many through).
   Many entries per tracker per day are allowed.
 - `source` records where an entry was created: `web`, `mcp` (a connected AI app) or `agent`
-  (Tell Daybook); entries from before it existed are `web`. `Entries::Create` requires it and
+  (Accru AI); entries from before it existed are `web`. `Entries::Create` requires it and
   `Entries::Update` never changes it. A new client (the mobile API) adds its own value.
   `source_id` is the id of what created it within that source: the `AgentRequest` for `agent`
   (`agent_request.entries`), null otherwise for now. Like `source`, it never changes.
@@ -125,7 +125,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Go through `Entries::Create` / `Entries::Update`; both run `Entries::CastData`, which turns
   form input (duration `{hours, minutes}`, `datetime-local`, numeric strings) into canonical values
   and passes canonical values through unchanged, so the API can reuse the services.
-- `note` is at most 300 characters. Tell Daybook puts anything the user said about an entry that
+- `note` is at most 300 characters. Accru AI puts anything the user said about an entry that
   no field holds into it, word for word.
 - `Entries::Update` only touches what it's given: `note` is left alone when omitted, and data keys
   that aren't submitted keep their stored value (a submitted blank clears the key). `logged_on`
@@ -137,7 +137,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Main nav is Habits · Finance · Chats (`layouts/application/_nav_links`), shown in the navbar
   from `sm` up and as a floating pill tab bar (`.app-tabbar`, on `--db-surface-2` with an accent
   border; the active tab is a solid accent pill) on phones. Finance and Chats always show, even
-  when off (Chats then links to Settings → AI). Each section owns its logging, review and on/off
+  when off (Chats then links to Settings → Accru AI). Each section owns its logging, review and on/off
   controls (Subscribe habits is reached from the Habits page head, Finance turns on/off on its own
   page), so don't add a tab for setup.
 - Don't use "Today" as a page, nav or card label: the home page is Habits (`habits#show`) and
@@ -153,7 +153,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   fixed. Links target that frame and `entry_modal_controller.js` shows the modal on frame load.
   On success `EntriesController` answers with `turbo_stream.refresh(request_id: nil)` (a refresh carrying the page's own request id is ignored
   by Turbo). Vendored Bootstrap is a UMD build: use `window.bootstrap`, not ES imports.
-- Info popovers (an `i` beside a label, e.g. Today in Settings → AI's Credits card) are a
+- Info popovers (an `i` beside a label, e.g. Today in Settings → Accru AI's Credits card) are a
   `btn-link` button with `bi-info-circle`, an `aria-label` and `data-controller="popover"`
   plus Bootstrap's `data-bs-*` options; use `bs_trigger: "focus"` so a tap opens it on phones,
   where hover tooltips don't. `popover_controller.js` creates and disposes the Bootstrap
@@ -376,7 +376,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Container logs are capped by the root `logging` in `deploy.yml` (10m × 3 files, app and
   accessories alike; Docker rotates by size only), meant to cover a few weeks. Logs must not
   hold secrets or personal content: `filter_parameters` hides passwords, tokens, OAuth codes,
-  emails, names, entry `data`/`note` and Tell Daybook `text` (checked in
+  emails, names, entry `data`/`note` and Accru AI `text` (checked in
   `spec/config/filter_parameter_logging_spec.rb`), and `active_job.log_arguments` is off so
   job arguments (e.g. a deleted user's email) aren't logged. Add new sensitive params there.
 - Production reads `config/credentials/production.yml.enc` (edit with `bin/rails
@@ -541,16 +541,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   accounts:delete_abandoned`) deletes no-email users inactive (`last_active_at`) for 6 months,
   and those who didn't finish step 2 within a day.
 
-## AI agent (Tell Daybook)
+## AI agent (Accru AI)
 
 - A built-in agent that logs entries from a typed sentence, for users who won't connect their
-  own AI app. Code says "agent"; the UI says "Tell Daybook" (Settings tab "AI"; legal copy
-  introduces it as "our built-in AI").
+  own AI app. Code says "agent"; the UI says "Accru AI", never "Accru" alone (Settings tab
+  "Accru AI"; its button says "Ask Accru AI"). Where people first meet it (the Settings card,
+  the landing page, privacy and terms) it's introduced as "Daybook's (built-in) AI agent",
+  "powered by the AI you choose", so it never reads as Accruett's own model; the agent's
+  instructions open with the same name.
 - Opt-in: `users.ai_provider` (`anthropic` / `openai` / `gemini`, null = off) is chosen in
-  Settings → AI. Daybook pays with its own keys (credentials `anthropic.api_key`,
+  Settings → Accru AI. Daybook pays with its own keys (credentials `anthropic.api_key`,
   `openai.api_key`, `gemini.api_key`, read in `config/initializers/ruby_llm.rb`). Each provider's
   name, model and Bootstrap icon live in `AgentRequest::PROVIDERS`; the icon shows only in
-  Settings → AI, because Tell Daybook is Daybook's agent, so its button uses `bi-stars`, never a
+  Settings → Accru AI, because Accru AI is Daybook's agent, so its button uses `bi-stars`, never a
   provider's logo; pick models from ruby_llm's registry.
 - Built on the `ruby_llm` gem: `DaybookAgent < RubyLLM::Agent` (`app/agents/`) declares the
   `user` input, its instructions (`app/prompts/daybook_agent/instructions.txt.erb`, fed today's
@@ -580,16 +583,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `{ month_left:, today_left:, month_resets_on: }`, summed from `agent_requests.credits`. `Agents::Ask` checks and creates the request under
   `user.with_lock`, so two tabs can't both spend the last credit. When there aren't enough
   credits it refuses without calling the AI, and says which limit ran out and when the credits
-  come back. Follow-ups cost 0, so a question Tell Daybook asked can always be answered. Paid
+  come back. Follow-ups cost 0, so a question Accru AI asked can always be answered. Paid
   plans will raise these numbers.
 - Credits show in two places. The panel's `agents/_status` shows "Claude · 22 credits left
   today" (`agent_credits_left_today`, the smaller of the two limits), in `text-danger` once
-  it's below one message's cost. It's re-rendered after each turn. Settings → AI shows each
+  it's below one message's cost. It's re-rendered after each turn. Settings → Accru AI shows each
   provider's credits a message next to its name, plus a Credits card with this month's and
   today's credits left and when they come back.
-- No-email accounts wait `User::NO_EMAIL_AGENT_WAIT` (7 days) for Tell Daybook:
+- No-email accounts wait `User::NO_EMAIL_AGENT_WAIT` (7 days) for Accru AI:
   `user.agent_unlocks_on` is that date while they wait (nil otherwise). `Agents::Ask` refuses
-  with "Tell Daybook unlocks on Monday 26 Oct.", the button stays hidden, and Settings → AI
+  with "Accru AI unlocks on Monday 26 Oct.", the button stays hidden, and Settings → Accru AI
   still lets them pick a provider, with the date shown.
 - One job: it logs, changes and deletes entries, changing or deleting only an entry the
   message names (by tracker, and day or value when there are several); otherwise it asks
@@ -606,8 +609,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   returns the incoming id so a retry continues. The composer carries it in a hidden field,
   and closing the panel blanks it. What's sent (the message, tracker names and fields, the
   conversation's earlier turns, and up to 14 days of entries when it lists them; never the
-  user's name or email) is in the privacy policy's "Tell
-  Daybook" section and the Settings → AI "What's sent" card; update both if that changes.
+  user's name or email) is in the privacy policy's "Accru
+  AI" section and the Settings → Accru AI "What's sent" card; update both if that changes.
 - Each `AgentRequest` is also the conversation log, for the admin only (read it in the console;
   there's no admin page): `model`, `message`, `reply`, `transcript` (every one of
   `chat.messages` as its full `to_h`, unfiltered: each message once, including per-call tokens,
@@ -629,7 +632,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   changes and deletes aren't recorded, so they show only in the reply). On phones a tile is just
   the icon and the one-line truncated message, plus the reply line while it's `:waiting`; the
   rest of a row shows from `sm` up. While `agent_on?` is
-  false it renders `agents/off` (a link to Settings → AI, or the no-email unlock date). A row
+  false it renders `agents/off` (a link to Settings → Accru AI, or the no-email unlock date). A row
   is a `data-turbo-stream` GET to `agents#show` (`/chats/:id`), which fills `#agent-messages`
   with the chat (`agents/_chat`) and replaces the composer; its divider is the panel's `loaded`
   target, whose connect opens the panel. There's no separate chat page or panel.
@@ -640,7 +643,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   caps free follow-ups.
 - UI: `agents/launcher` renders the floating `.agent-fab` (in a fixed `.agent-fab-dock`
   holding a `.container`, so it lines up with the content's right edge; above `.app-tabbar` on
-  phones; a `bi-stars` + "Tell Daybook" pill from `sm` up, icon-only circle on phones) on Habits,
+  phones; a `bi-stars` + "Ask Accru AI" pill from `sm` up, icon-only circle on phones) on Habits,
   Finance and Chats once a provider is set (Chats has no "New chat" button of its own), plus
   the chat panel it opens: `agents/panel`, a Bootstrap offcanvas `#agent-panel` with a static backdrop, inside a fixed `#agent-panel-dock` holding a
   `.container` (a card on the container's right edge from `sm` up, full screen on phones). The
@@ -734,7 +737,7 @@ Write the plainest Rails code that works; every line must be easy to follow on f
 - For every change, add or update specs and run `bundle exec rspec` (plus `bin/rubocop`) before calling it done.
 - For every change, check whether the privacy policy (`app/views/privacy/`) or terms of use
   (`app/views/terms/`) need updating: what we collect, store, show, share or send to third
-  parties (AI providers, connected apps, AWS), what a connected app or Tell Daybook can do,
+  parties (AI providers, connected apps, AWS), what a connected app or Accru AI can do,
   retention, account features and anything they promise. Say in the plan which one changes or
   that neither does; if one changes, bump its "Last updated" date and keep the copy that repeats
   it (consent scope text, landing page) in step.

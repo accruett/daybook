@@ -1,4 +1,4 @@
-- content_for :title, "AI settings · Daybook"
+- content_for :title, "Accru AI settings · Daybook"
 
 = render "settings/header", tab: :ai,
   subtitle: "Log, change or delete entries by typing a sentence."
@@ -7,9 +7,10 @@
   .col-lg-6
     .card.db-card.h-100
       .card-body
-        %h2.card-title.mb-1 Tell Daybook
+        %h2.card-title.mb-1 Accru AI
         %p.small.text-body-secondary.mb-3
-          Type what you did, spent or earned, or what to fix or remove, and AI does it for you.
+          Daybook's AI agent, powered by the AI you choose. Type what you did, spent or earned,
+          or what to fix or remove, and it does it for you.
         %hr
         - suggestions = agent_suggestions(@user)
         - if suggestions.any?
@@ -19,7 +20,7 @@
               %li “#{suggestion}”
         - if @user.agent_unlocks_on
           .alert.alert-primary.small
-            Tell Daybook unlocks on #{@user.agent_unlocks_on.strftime("%A %-d %b")}.
+            Accru AI unlocks on #{@user.agent_unlocks_on.strftime("%A %-d %b")}.
         %hr
         = form_with model: @user, url: settings_ai_path, method: :patch do |form|
           .d-grid.gap-2.mb-3{ role: "radiogroup", "aria-label": "AI to use" }
@@ -44,7 +45,7 @@
           %h2.card-title.mb-1 Credits
           %hr
           %p.small.text-body-secondary.mb-3
-            Each message to Tell Daybook uses credits. Answers to its questions and messages that
+            Each message to Accru AI uses credits. Answers to its questions and messages that
             fail are free.
           %dl.row.small.mb-0
             %dt.col-5.fw-semibold This month
@@ -67,7 +68,7 @@
           %h2.card-title.mb-1 What's sent
           %hr
           %p.small.text-body-secondary.mb-2
-            When you use Tell Daybook, your message and your switched-on trackers (their names and
+            When you use Accru AI, your message and your switched-on trackers (their names and
             fields) go to the AI you chose. If your message refers to earlier entries or asks to
             change or delete one, your entries from up to 14 days go too. When it asks you
             something, your earlier messages and its replies in that chat go too, until you close

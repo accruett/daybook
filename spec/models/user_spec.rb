@@ -36,7 +36,7 @@ RSpec.describe User, type: :model do
   end
 
   describe "destroying" do
-    it "keeps the user's Tell Daybook usage without who sent it or what they wrote" do
+    it "keeps the user's Accru AI usage without who sent it or what they wrote" do
       user = create(:user)
       create(:agent_request, user:, model: "claude-haiku-4-5", message: "slept 7h",
         reply: "Logged Sleep.", transcript: [ { role: "user" } ], error: "timeout",

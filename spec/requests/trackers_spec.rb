@@ -39,7 +39,7 @@ RSpec.describe "Trackers", type: :request do
     expect(response.body).not_to include("Expense")
   end
 
-  it "shows what to say to Tell Daybook only once it's on" do
+  it "shows what to say to Accru AI only once it's on" do
     create(:tracker, name: "Sleep", suggestion: "Slept from 11 pm to 7 am")
     sign_in(user)
 

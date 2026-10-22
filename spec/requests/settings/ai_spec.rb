@@ -8,11 +8,11 @@ RSpec.describe "AI settings", type: :request do
   before { sign_in(user) }
 
   describe "GET /settings/ai" do
-    it "shows Tell Daybook off by default" do
+    it "shows Accru AI off by default" do
       get settings_ai_path
 
       expect(response).to have_http_status(:ok)
-      assert_select ".db-nav-underline a.active[aria-current=page]", text: "AI"
+      assert_select ".db-nav-underline a.active[aria-current=page]", text: "Accru AI"
       assert_select "input#user_ai_provider_[checked]"
       assert_select "label[for=user_ai_provider_anthropic]", text: /\AClaude/
     end
@@ -56,30 +56,30 @@ RSpec.describe "AI settings", type: :request do
 
       around { |example| travel_to(Time.zone.local(2026, 10, 19, 10)) { example.run } }
 
-      it "says when Tell Daybook unlocks and still offers each AI" do
+      it "says when Accru AI unlocks and still offers each AI" do
         get settings_ai_path
 
-        assert_select ".alert", text: "Tell Daybook unlocks on Monday 26 Oct."
+        assert_select ".alert", text: "Accru AI unlocks on Monday 26 Oct."
         assert_select "input#user_ai_provider_anthropic:not([disabled])"
       end
     end
   end
 
   describe "PATCH /settings/ai" do
-    it "switches Tell Daybook to the chosen AI" do
+    it "switches Accru AI to the chosen AI" do
       patch settings_ai_path, params: { user: { ai_provider: "gemini" } }
 
       expect(response).to redirect_to(settings_ai_path)
-      expect(flash[:notice]).to eq("Tell Daybook now uses Gemini.")
+      expect(flash[:notice]).to eq("Accru AI now uses Gemini.")
       expect(user.reload.ai_provider).to eq("gemini")
     end
 
-    it "switches Tell Daybook off" do
+    it "switches Accru AI off" do
       user.update!(ai_provider: "openai")
 
       patch settings_ai_path, params: { user: { ai_provider: "" } }
 
-      expect(flash[:notice]).to eq("Tell Daybook is off.")
+      expect(flash[:notice]).to eq("Accru AI is off.")
       expect(user.reload.ai_provider).to be_nil
     end
 
@@ -91,7 +91,7 @@ RSpec.describe "AI settings", type: :request do
     end
   end
 
-  it "gives examples from the switched-on trackers, even while Tell Daybook is off" do
+  it "gives examples from the switched-on trackers, even while Accru AI is off" do
     create(:tracker_subscription, user:, tracker: create(:tracker, suggestion: "Read for 20 min"))
 
     get settings_ai_path
@@ -99,7 +99,7 @@ RSpec.describe "AI settings", type: :request do
     assert_select "li", text: "“Read for 20 min”"
   end
 
-  describe "Tell Daybook button" do
+  describe "Accru AI button" do
     before { create(:tracker_subscription, user:) }
 
     it "shows on Habits only once an AI is chosen" do
@@ -109,7 +109,7 @@ RSpec.describe "AI settings", type: :request do
       user.update!(ai_provider: "anthropic")
       get root_path
       assert_select "button.agent-fab[data-bs-target='#agent-panel'] i.bi-stars"
-      assert_select ".agent-fab-label", text: "Tell Daybook"
+      assert_select ".agent-fab-label", text: "Ask Accru AI"
     end
 
     it "opens a chat panel with suggestions from the switched-on trackers" do
