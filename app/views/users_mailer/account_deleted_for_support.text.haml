@@ -1,0 +1,4 @@
+Account #{@user_id} was deleted at #{l(@deleted_at, format: :long)}.
+\
+If a backup from before then is restored, delete it again:
+bin/rails runner "User.find_by(id: #{@user_id})&.destroy!"

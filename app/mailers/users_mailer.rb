@@ -9,4 +9,10 @@ class UsersMailer < ApplicationMailer
     @name = name
     mail subject: "Your Daybook account was deleted", to: email_address
   end
+
+  def account_deleted_for_support(user_id, deleted_at)
+    @user_id = user_id
+    @deleted_at = deleted_at
+    mail subject: "[Daybook] Account #{user_id} deleted", to: SUPPORT
+  end
 end

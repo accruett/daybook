@@ -1,6 +1,7 @@
 %h2 Where your data lives
 %p
-  Daybook runs on Amazon Web Services in Mumbai (ap-south-1), and your data is stored there.
+  Daybook runs on Amazon Web Services in Mumbai (ap-south-1), and your data is stored there,
+  along with a nightly backup of it.
   Our emails, such as account confirmation and password resets, are sent through Amazon SES in
   the same region.
 
@@ -15,11 +16,14 @@
   We keep your account and entries for as long as you have an account. Sign-in records go when
   you sign out or after 30 days without use, Tell Daybook messages and replies after 30 days, and
   expired or revoked AI access keys are deleted daily. When you delete your account in Settings,
-  it and everything in it are deleted straight away, and gone from our backups within 30 days.
-  When Daybook hits an error, we keep a record of it for 30 days so we can fix it: what went
-  wrong, where in the code and which page, but not your name, email or entries. We get it by
-  email. We keep only an anonymous count of Tell Daybook requests and their cost, with no link
-  to you or what you wrote.
+  it and everything in it are deleted straight away. We keep each nightly backup for no more than
+  30 days, so anything deleted, by you or by us as described here, is gone from our backups
+  within 30 days too. We note the number of each deleted account (not its name or email), so if
+  we ever have to restore a backup, we delete those accounts again. When Daybook hits an error,
+  we keep a record of it for 30 days so we can fix it: what went wrong, where in the code and
+  which page, but not your name, email or entries. We get it by email. We keep only an
+  anonymous count of Tell Daybook requests and their cost, with no link to you or what you
+  wrote.
 %p
   A no-email account is deleted, with everything in it, after 6 months without use, or a day
   after signing up if you never finish saving your recovery codes.

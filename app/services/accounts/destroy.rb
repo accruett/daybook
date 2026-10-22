@@ -12,6 +12,7 @@ module Accounts
     def call
       if @user.authenticate(@password)
         @user.destroy!
+        UsersMailer.account_deleted_for_support(@user.id, Time.current).deliver_later
         if @user.email_address.present?
           UsersMailer.account_deleted(@user.name, @user.email_address).deliver_later
         end

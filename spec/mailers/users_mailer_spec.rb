@@ -52,4 +52,20 @@ RSpec.describe UsersMailer, type: :mailer do
       end
     end
   end
+
+  describe "#account_deleted_for_support" do
+    let(:mail) do
+      described_class.account_deleted_for_support(42, Time.zone.local(2026, 10, 22, 10, 0))
+    end
+
+    it "goes to support with the account id" do
+      expect(mail.to).to eq([ "support@accruett.com" ])
+      expect(mail.subject).to eq("[Daybook] Account 42 deleted")
+    end
+
+    it "says when and how to delete it again after a restore" do
+      expect(mail.body.encoded)
+        .to include("October 22, 2026", %(User.find_by(id: 42)&.destroy!))
+    end
+  end
 end

@@ -357,14 +357,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   so use `bin/dev` locally, not bare `bin/rails server`, or jobs sit in the queue. Recurring
   tasks live in `config/recurring.yml`; `spec/config/recurring_spec.rb` checks each schedule
   parses and each command's method exists.
+- Backups: `Backups::Dump` (nightly, `config/recurring.yml`; `bin/rails backups:dump`) runs the
+  app image's `pg_dump` (Debian's client must match the `postgres:17` server's major version)
+  on `daybook_app_production` and uploads it to S3 in `ap-south-1` with `aws-sdk-s3`'s
+  `TransferManager` (multipart past 100 MB), sending `If-None-Match: *` because the IAM user
+  may only create new keys (no get, list, delete or overwrite; policy in `docs/backups.md`).
+  Credentials are `backups.bucket`, `access_key_id`, `secret_access_key`, read with
+  `backups!` so a missing section fails before dumping. A 28-day bucket lifecycle rule, not
+  code, prunes them, keeping the privacy policy's "no more than 30 days". A failed run is
+  reported like any error. Every account deletion (`Accounts::Destroy`) emails support
+  (`UsersMailer#account_deleted_for_support`, the user id and time only) so a restore can
+  delete those accounts again. Restore steps are in `docs/backups.md`.
 - Container logs are capped by the root `logging` in `deploy.yml` (10m × 3 files, app and
   accessories alike; Docker rotates by size only), meant to cover a few weeks. Logs must not
   hold secrets or personal content: `filter_parameters` hides passwords, tokens, OAuth codes,
   emails, names, entry `data`/`note` and Tell Daybook `text` (checked in
   `spec/config/filter_parameter_logging_spec.rb`), and `active_job.log_arguments` is off so
   job arguments (e.g. a deleted user's email) aren't logged. Add new sensitive params there.
-- `config/credentials.yml.enc` is committed and baked into the image; only `config/master.key` is
-  secret, sent as `RAILS_MASTER_KEY` by `.kamal/secrets`. Export `DAYBOOK_DATABASE_PASSWORD`
+- Production reads `config/credentials/production.yml.enc` (edit with `bin/rails
+  credentials:edit --environment production`), committed and baked into the image; only
+  `config/credentials/production.key` is secret, sent as `RAILS_MASTER_KEY` by `.kamal/secrets`. Export `DAYBOOK_DATABASE_PASSWORD`
   (the password Postgres was first initialised with) before running Kamal;
   `.kamal/hooks/pre-connect` stops Kamal if it's empty.
 - `bin/docker-entrypoint` runs `db:prepare` then `db:seed` on boot, so tracker catalogue changes go

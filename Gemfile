@@ -89,3 +89,5 @@ gem "solid_cache", "~> 1.0"
 gem "ruby_llm", "~> 2.1"
 
 gem "useragent", "~> 0.16"
+
+gem "aws-sdk-s3", "~> 1.235"

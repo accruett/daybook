@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe Accounts::Destroy, type: :service do
   include ActiveJob::TestHelper
+  include ActiveSupport::Testing::TimeHelpers
 
   let(:user) { create(:user, name: "Asha Rao", email_address: "asha@example.com") }
   let(:other_user) { create(:user) }
@@ -69,13 +70,20 @@ RSpec.describe Accounts::Destroy, type: :service do
       .to have_enqueued_mail(UsersMailer, :account_deleted).with("Asha Rao", "asha@example.com")
   end
 
-  it "deletes a no-email account without sending an email" do
+  it "tells support which account was deleted, for restoring backups" do
+    freeze_time do
+      expect { destroy_account }.to have_enqueued_mail(UsersMailer, :account_deleted_for_support)
+        .with(user.id, Time.current)
+    end
+  end
+
+  it "deletes a no-email account without emailing the user" do
     no_email_user = create(:user, :no_email)
 
     described_class.call(user: no_email_user, password: "password")
 
     expect(User.exists?(no_email_user.id)).to be(false)
-    expect(enqueued_jobs).to be_empty
+    expect(enqueued_jobs.map { |job| job[:args][1] }).to eq([ "account_deleted_for_support" ])
   end
 
   it "keeps everything when the password is wrong" do
