@@ -94,6 +94,7 @@
   margin-bottom: 1.25rem;
 }
 
+.marketing-head h1,
 .marketing-head h2 {
   margin: 0;
   font-size: clamp(1.45rem, 3.5vw, 2.1rem);
@@ -274,6 +275,70 @@
   --bs-btn-hover-border-color: var(--db-panel-line);
 }
 
+.marketing-pricing {
+  padding-top: 3rem;
+  padding-bottom: 4rem;
+}
+
+.marketing-plans {
+  max-width: 50rem;
+  margin-inline: auto;
+}
+
+.marketing-plans h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.marketing-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.marketing-price strong {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.marketing-price span {
+  color: var(--db-muted);
+  font-weight: 600;
+}
+
+.marketing-features {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.marketing-features > li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+.marketing-features > li::before {
+  content: "\f272";
+  position: absolute;
+  left: 0;
+  color: var(--db-tint-green);
+  font-family: "bootstrap-icons";
+}
+
+.marketing-pricing-note {
+  max-width: 50rem;
+  margin: 1.5rem 0 0;
+  color: var(--db-muted);
+  font-size: 0.85rem;
+}
+
 .marketing-footer {
   padding: 1.5rem 0;
   border-top: 1px solid var(--db-line);
@@ -293,6 +358,11 @@
 
   .marketing-hero {
     padding-top: 0.75rem;
+  }
+
+  .marketing-pricing {
+    padding-top: 1.5rem;
+    padding-bottom: 2.5rem;
   }
 
   .marketing-signin {

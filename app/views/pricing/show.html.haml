@@ -1,0 +1,68 @@
+- content_for :title, "Pricing · Daybook"
+
+%section.container.marketing-pricing
+  %header.marketing-head.text-md-center.mx-md-auto
+    %p.eyebrow.mb-0 Pricing
+    %h1 Free today. A paid plan is on the way.
+    %p Everything in Daybook is free while we grow. No card needed.
+
+  .row.g-4.justify-content-center.marketing-plans
+    .col-md-6
+      %article.card.db-card.is-selected.h-100
+        .card-body.d-flex.flex-column.gap-3
+          .d-flex.align-items-center.justify-content-between.gap-2
+            %h2 Free
+            %span.badge.db-badge.db-badge-accent Available now
+          %p.marketing-price
+            %strong ₹0
+            %span / month
+          %p.text-body-secondary.mb-0 Everything you need to log every day.
+          %ul.marketing-features
+            %li Habits and Finance, with a monthly budget
+            %li
+              Accru AI
+              %span.d-block.small.text-body-secondary
+                #{User::MONTHLY_AGENT_CREDITS} credits a month, up to
+                #{User::DAILY_AGENT_CREDITS} a day
+            %li Connect Claude, ChatGPT or another AI app
+            %li Sign up with or without email
+            %li Download your data any time
+          - if authenticated?
+            = link_to "Open Daybook", root_path, class: "btn btn-primary w-100 mt-auto"
+          - else
+            = link_to "Create an account", new_registration_path,
+              class: "btn btn-primary w-100 mt-auto"
+    .col-md-6
+      %article.card.db-card.h-100
+        .card-body.d-flex.flex-column.gap-3
+          .d-flex.align-items-center.justify-content-between.gap-2
+            %h2 Plus
+            %span.badge.db-badge Coming soon
+          %p.marketing-price
+            %strong ₹50
+            %span / month
+          %p.text-body-secondary.mb-0 For people who want more from Daybook.
+          %ul.marketing-features
+            %li Everything in Free
+            %li More Accru AI credits
+            %li
+              Create your own habits
+              %span.d-block.small.text-body-secondary
+                Track anything, with the fields you choose
+            %li
+              Support Daybook's development
+              %button.btn.btn-link.p-0.ms-1.align-baseline{ type: "button",
+                "aria-label": "About supporting Daybook",
+                data: { controller: "popover", bs_toggle: "popover", bs_trigger: "focus",
+                  bs_placement: "top",
+                  bs_content: "Your ₹50 pays for " \
+                    "the servers and the AI behind Accru AI, so Free can stay free and " \
+                    "Daybook keeps getting better." } }
+                %i.bi.bi-info-circle{ "aria-hidden": "true" }
+          %button.btn.btn-outline-secondary.w-100.mt-auto{ type: "button",
+            disabled: true }
+            Coming soon
+
+  %p.marketing-pricing-note.text-md-center.mx-md-auto
+    We'll tell you before the paid plan starts, and we'll never charge you without your
+    agreement. Free stays free.

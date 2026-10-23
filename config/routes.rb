@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   end
   get "privacy", to: "privacy#show"
   get "terms", to: "terms#show"
+  get "pricing", to: "pricing#show"
 
   resource :session, only: %i[ create destroy ]
   get "login", to: "sessions#new", as: :new_session

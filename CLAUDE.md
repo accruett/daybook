@@ -275,6 +275,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   30 days' notice before shutting Daybook down and notice before significant changes, by email
   or, for no-email accounts, an announcement; if paid plans arrive, update them (and add refund
   terms) before charging anyone.
+- Pricing is `/pricing` (`PricingController`, `marketing` layout): a Free card (₹0, credits
+  from `User::MONTHLY_AGENT_CREDITS` / `DAILY_AGENT_CREDITS`) and a "Coming soon" Plus card
+  (₹50/month: more Accru AI credits, your own habits, and supporting Daybook, explained in an
+  info popover). Nothing is charged yet; when Plus goes live, update this page with the terms.
+  Custom trackers are pitched as habits only, since Finance stays at three trackers.
+- The marketing header links Pricing (and the footer does too); on phones it keeps Sign in (or
+  Open Daybook) visible and puts the rest in a `bi-list` dropdown (`.dropdown.d-sm-none`).
 - Search and link-preview meta (description, Open Graph, Twitter, canonical) live only in the
   `marketing` layout; canonical and `og:url` are the current page's URL. The `auth` layout renders one panel, `layouts/auth/_panel` (tagline,
   features, a sample week and a Left over tile), on every auth page.

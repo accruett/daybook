@@ -58,7 +58,7 @@
     = stylesheet_link_tag "bootstrap.min", "bootstrap-icons.min", "data-turbo-track": "reload"
     = stylesheet_link_tag :app, "data-turbo-track": "reload"
     = javascript_importmap_tags
-  %body
+  %body.d-flex.flex-column.min-vh-100
     %header.marketing-header
       .container.d-flex.align-items-center.justify-content-between.gap-3
         = link_to root_path, class: "brand" do
@@ -67,19 +67,29 @@
             Daybook
             %span.brand-by by Accruett
         %nav.d-flex.align-items-center.gap-3{ "aria-label": "Account" }
+          = link_to "Pricing", pricing_path, class: "marketing-signin d-none d-sm-inline"
           - if authenticated?
             = link_to "Open Daybook", root_path, class: "btn btn-primary btn-sm"
           - else
             = link_to "Sign in", new_session_path, class: "marketing-signin"
             = link_to "Create an account", new_registration_path,
               class: "btn btn-primary btn-sm d-none d-sm-inline-block"
-    %main
+          .dropdown.d-sm-none
+            %button.btn.btn-icon.btn-icon-filled{ type: "button", "aria-label": "Menu",
+              "aria-expanded": "false", data: { bs_toggle: "dropdown" } }
+              %i.bi.bi-list{ "aria-hidden": "true" }
+            %ul.dropdown-menu.dropdown-menu-end
+              %li= link_to "Pricing", pricing_path, class: "dropdown-item"
+              - unless authenticated?
+                %li= link_to "Create an account", new_registration_path, class: "dropdown-item"
+    %main.flex-grow-1
       = render "layouts/marketing/flash"
       = yield
     %footer.marketing-footer
       .container.d-flex.flex-wrap.justify-content-between.gap-2
         %span © #{Date.current.year} Accruett. Daybook is an Accruett product.
         %span.d-flex.gap-3
+          = link_to "Pricing", pricing_path
           = link_to "Terms", terms_path
           = link_to "Privacy", privacy_path
           = link_to "accruett.com", "https://accruett.com"
