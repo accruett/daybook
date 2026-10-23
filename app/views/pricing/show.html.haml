@@ -22,8 +22,8 @@
             %li
               Accru AI
               %span.d-block.small.text-body-secondary
-                #{User::MONTHLY_AGENT_CREDITS} credits a month, up to
-                #{User::DAILY_AGENT_CREDITS} a day
+                #{User.new.monthly_agent_credits} credits a month, up to
+                #{User.new.daily_agent_credits} a day
             %li Connect Claude, ChatGPT or another AI app
             %li Sign up with or without email
             %li Download your data any time

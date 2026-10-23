@@ -18,9 +18,6 @@
           %ul.small.text-body-secondary.mb-3
             - suggestions.each do |suggestion|
               %li “#{suggestion}”
-        - if @user.agent_unlocks_on
-          .alert.alert-primary.small
-            Accru AI unlocks on #{@user.agent_unlocks_on.strftime("%A %-d %b")}.
         %hr
         = form_with model: @user, url: settings_ai_path, method: :patch do |form|
           .d-grid.gap-2.mb-3{ role: "radiogroup", "aria-label": "AI to use" }
@@ -50,7 +47,7 @@
           %dl.row.small.mb-0
             %dt.col-5.fw-semibold This month
             %dd.col-7
-              #{@credits[:month_left]} of #{User::MONTHLY_AGENT_CREDITS} left, back on
+              #{@credits[:month_left]} of #{@user.monthly_agent_credits} left, back on
               #{@credits[:month_resets_on].strftime("%A %-d %b")}
             %dt.col-5.fw-semibold
               Today
@@ -58,11 +55,11 @@
                 "aria-label": "About the daily limit",
                 data: { controller: "popover", bs_toggle: "popover", bs_trigger: "focus",
                   bs_placement: "top",
-                  bs_content: "Up to a quarter of the month's credits a day, " \
-                    "so they last all month." } }
+                  bs_content: "Up to #{@user.daily_agent_credits} credits a day, " \
+                    "so the month's credits last most of the month." } }
                 %i.bi.bi-info-circle{ "aria-hidden": "true" }
             %dd.col-7.mb-0
-              #{@credits[:today_left]} of #{User::DAILY_AGENT_CREDITS} left, back tomorrow
+              #{@credits[:today_left]} of #{@user.daily_agent_credits} left, back tomorrow
       .card.db-card.flex-grow-1
         .card-body
           %h2.card-title.mb-1 What's sent

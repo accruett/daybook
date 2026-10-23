@@ -13,13 +13,13 @@ RSpec.describe Agents::Credits, type: :service do
     create(:agent_request, user:, credits: 10, created_at: Time.zone.local(2026, 10, 15, 0, 5))
 
     expect(described_class.call(user))
-      .to eq(month_left: 86, today_left: 21, month_resets_on: Date.new(2026, 11, 15))
+      .to eq(month_left: 186, today_left: 6, month_resets_on: Date.new(2026, 11, 15))
   end
 
   it "ignores requests before the anniversary and other users' requests" do
     create(:agent_request, user:, credits: 50, created_at: Time.zone.local(2026, 10, 14, 23))
     create(:agent_request, credits: 5)
 
-    expect(described_class.call(user)).to include(month_left: 100, today_left: 25)
+    expect(described_class.call(user)).to include(month_left: 200, today_left: 10)
   end
 end

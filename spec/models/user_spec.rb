@@ -156,24 +156,6 @@ RSpec.describe User, type: :model do
     end
   end
 
-  describe "#agent_unlocks_on" do
-    it "is nil for an account with an email" do
-      expect(create(:user).agent_unlocks_on).to be_nil
-    end
-
-    it "is a week after signup for a no-email account, until that day comes" do
-      travel_to Time.zone.local(2026, 10, 19, 23, 30)
-      user = create(:user, :no_email)
-      expect(user.agent_unlocks_on).to eq(Date.new(2026, 10, 26))
-
-      travel_to Time.zone.local(2026, 10, 25, 23, 59)
-      expect(user.agent_unlocks_on).to eq(Date.new(2026, 10, 26))
-
-      travel_to Time.zone.local(2026, 10, 26, 0, 0)
-      expect(user.agent_unlocks_on).to be_nil
-    end
-  end
-
   describe "#credits_month" do
     let(:user) { create(:user, created_at: Time.zone.local(2026, 3, 15, 23, 30)) }
 
@@ -202,12 +184,10 @@ RSpec.describe User, type: :model do
   end
 
   describe "#agent_on?" do
-    it "is true once an AI is chosen and no no-email wait is left" do
+    it "is true once an AI is chosen, for no-email accounts from the day they sign up" do
       expect(create(:user)).not_to be_agent_on
       expect(create(:user, ai_provider: "anthropic")).to be_agent_on
-      expect(create(:user, :no_email, ai_provider: "anthropic")).not_to be_agent_on
-      expect(create(:user, :no_email, ai_provider: "anthropic", created_at: 8.days.ago))
-        .to be_agent_on
+      expect(create(:user, :no_email, ai_provider: "anthropic")).to be_agent_on
     end
   end
 

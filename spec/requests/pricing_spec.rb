@@ -10,7 +10,7 @@ RSpec.describe "Pricing", type: :request do
     assert_select "article h2", "Free"
     assert_select "article h2", "Plus"
     expect(response.body).to include("₹0", "₹50", "Coming soon",
-      "#{User::MONTHLY_AGENT_CREDITS} credits a month")
+      "#{User::FREE_MONTHLY_AGENT_CREDITS} credits a month")
     assert_select "main a.btn[href=?]", new_registration_path, text: "Create an account"
     assert_select "main button[disabled]", text: "Coming soon"
   end

@@ -23,9 +23,8 @@
 #  index_users_on_username        (username) UNIQUE
 #
 class User < ApplicationRecord
-  NO_EMAIL_AGENT_WAIT = 7.days
-  MONTHLY_AGENT_CREDITS = 100
-  DAILY_AGENT_CREDITS = MONTHLY_AGENT_CREDITS / 4
+  FREE_MONTHLY_AGENT_CREDITS = 200
+  FREE_DAILY_AGENT_CREDITS = 10
 
   has_secure_password
   has_many :sessions, dependent: :destroy
@@ -81,11 +80,6 @@ class User < ApplicationRecord
     touch(:last_active_at) if last_active_at.nil? || last_active_at.before?(1.day.ago)
   end
 
-  def agent_unlocks_on
-    unlocks_on = created_at.to_date + NO_EMAIL_AGENT_WAIT
-    unlocks_on if username.present? && unlocks_on.after?(Date.current)
-  end
-
   def credits_month
     today = Date.current
     signed_up_on = created_at.to_date
@@ -94,8 +88,16 @@ class User < ApplicationRecord
     signed_up_on.advance(months:)...signed_up_on.advance(months: months + 1)
   end
 
+  def monthly_agent_credits
+    FREE_MONTHLY_AGENT_CREDITS
+  end
+
+  def daily_agent_credits
+    FREE_DAILY_AGENT_CREDITS
+  end
+
   def agent_on?
-    ai_provider.present? && agent_unlocks_on.nil?
+    ai_provider.present?
   end
 
   def open_agent_conversation

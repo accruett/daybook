@@ -21,16 +21,6 @@ module Agents
         }
       end
 
-      if @user.agent_unlocks_on
-        return {
-          entries: [], changed: [], deleted: [],
-          reply: "Accru AI unlocks on " \
-          "#{@user.agent_unlocks_on.strftime("%A %-d %b")}.",
-          failed: false,
-          conversation_id: nil
-        }
-      end
-
       turns = conversation ? earlier_turns(conversation) : []
       provider = AgentRequest::PROVIDERS[@user.ai_provider]
       model = provider[:model]

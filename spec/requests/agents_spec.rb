@@ -1,7 +1,6 @@
 require "rails_helper"
 
 RSpec.describe "Agents", type: :request do
-  include ActiveSupport::Testing::TimeHelpers
 
   let(:user) { create(:user, ai_provider: "anthropic") }
   let(:tracker) { create(:tracker, name: "Coding") }
@@ -39,7 +38,7 @@ RSpec.describe "Agents", type: :request do
         'action="refresh"')
       expect(response.body).not_to include("toast")
       assert_select "textarea[name=text]", text: ""
-      assert_select "#agent-status", text: /Claude ·\s+22 credits left today/
+      assert_select "#agent-status", text: /Claude ·\s+7 credits left today/
       assert_select "#agent-status .text-danger", count: 0
       expect(chat).to have_received(:ask).with("coded 90 min")
     end
@@ -128,19 +127,16 @@ RSpec.describe "Agents", type: :request do
     context "for a new no-email account" do
       let(:user) { create(:user, :no_email, ai_provider: "anthropic") }
 
-      around { |example| travel_to(Time.zone.local(2026, 10, 19, 10)) { example.run } }
+      it "logs from the day it signs up" do
+        reply_with("Logged 1h 30m of Coding.")
 
-      it "says when Accru AI unlocks" do
-        post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include("Accru AI unlocks on Monday 26 Oct.")
-        expect(DaybookAgent).not_to have_received(:chat)
+        expect { post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream }
+          .to change(user.entries, :count).by(1)
       end
     end
 
     it "says when the credits run out and keeps the typed text" do
-      create(:agent_request, user:, credits: User::DAILY_AGENT_CREDITS)
+      create(:agent_request, user:, credits: user.daily_agent_credits)
 
       post agent_path, params: { text: "coded 90 min" }, headers: turbo_stream
 
@@ -237,13 +233,10 @@ RSpec.describe "Agents", type: :request do
     context "for a new no-email account" do
       let(:user) { create(:user, :no_email, ai_provider: "anthropic") }
 
-      around { |example| travel_to(Time.zone.local(2026, 10, 19, 10)) { example.run } }
-
-      it "says when Accru AI unlocks" do
+      it "shows Chats from the day it signs up" do
         get chats_path
 
-        expect(response.body).to include("Accru AI unlocks on Monday 26 Oct")
-        assert_select "a[href=?]", settings_ai_path, count: 0
+        assert_select "#agent-panel"
       end
     end
   end

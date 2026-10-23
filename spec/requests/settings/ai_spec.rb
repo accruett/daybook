@@ -36,31 +36,12 @@ RSpec.describe "AI settings", type: :request do
 
       assert_select "label[for=user_ai_provider_anthropic]", text: /3 credits a message/
       assert_select "label[for=user_ai_provider_gemini]", text: /1 credit a message/
-      assert_select "dd", text: /87 of 100 left, back on\s+Sunday 15 Nov/
-      assert_select "dd", text: /22 of 25 left, back tomorrow/
+      assert_select "dd", text: /187 of 200 left, back on\s+Sunday 15 Nov/
+      assert_select "dd", text: /7 of 10 left, back tomorrow/
       assert_select "dt button[data-controller=popover][data-bs-trigger=focus]" \
         "[aria-label='About the daily limit']" do |button|
         expect(button.attr("data-bs-content").value)
-          .to eq("Up to a quarter of the month's credits a day, so they last all month.")
-      end
-    end
-
-    it "doesn't mention unlocking for an account with an email" do
-      get settings_ai_path
-
-      assert_select ".alert", count: 0
-    end
-
-    context "for a new no-email account" do
-      let(:user) { create(:user, :no_email) }
-
-      around { |example| travel_to(Time.zone.local(2026, 10, 19, 10)) { example.run } }
-
-      it "says when Accru AI unlocks and still offers each AI" do
-        get settings_ai_path
-
-        assert_select ".alert", text: "Accru AI unlocks on Monday 26 Oct."
-        assert_select "input#user_ai_provider_anthropic:not([disabled])"
+          .to eq("Up to 10 credits a day, so the month's credits last most of the month.")
       end
     end
   end
@@ -120,7 +101,7 @@ RSpec.describe "AI settings", type: :request do
 
       assert_select "#agent-panel-dock[data-turbo-permanent] #agent-panel" \
         ".offcanvas[data-bs-backdrop=static]" do
-        assert_select "#agent-status", text: /Claude ·\s+25 credits left today/
+        assert_select "#agent-status", text: /Claude ·\s+10 credits left today/
         assert_select ".agent-suggestions button", text: "Coded for 2 hours"
         assert_select "form[action='#{agent_path}'] textarea[name=text]"
       end
@@ -135,26 +116,12 @@ RSpec.describe "AI settings", type: :request do
       assert_select ".agent-fab"
     end
 
-    context "for a no-email account" do
-      let(:user) { create(:user, :no_email, ai_provider: "anthropic", created_at:) }
+    context "for a no-email account made today" do
+      let(:user) { create(:user, :no_email, ai_provider: "anthropic") }
 
-      context "made 6 days ago" do
-        let(:created_at) { 6.days.ago }
-
-        it "stays hidden" do
-          get root_path
-          assert_select ".agent-fab", count: 0
-          assert_select "#agent-panel", count: 0
-        end
-      end
-
-      context "made 7 days ago" do
-        let(:created_at) { 7.days.ago }
-
-        it "shows" do
-          get root_path
-          assert_select ".agent-fab"
-        end
+      it "shows" do
+        get root_path
+        assert_select ".agent-fab"
       end
     end
   end

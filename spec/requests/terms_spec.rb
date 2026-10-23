@@ -24,7 +24,7 @@ RSpec.describe "Terms of use", type: :request do
     get terms_path
 
     expect(response.body).to include("get you back in",
-      "deleted after 6 months without use", "available 7 days after you sign",
+      "deleted after 6 months without use",
       "with a notice in Daybook")
   end
 

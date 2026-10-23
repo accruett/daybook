@@ -258,7 +258,7 @@ RSpec.describe Agents::Ask, type: :service do
     before { user.update!(created_at: Time.zone.local(2026, 3, 15, 9)) }
 
     it "allows a message that uses the last of today's credits" do
-      create(:agent_request, user:, credits: 24)
+      create(:agent_request, user:, credits: 9)
 
       described_class.call(user:, text: "coded for 90 minutes")
 
@@ -266,7 +266,7 @@ RSpec.describe Agents::Ask, type: :service do
     end
 
     it "refuses without asking the AI once today's credits are used" do
-      create(:agent_request, user:, credits: 25)
+      create(:agent_request, user:, credits: 10)
 
       result = described_class.call(user:, text: "coded for 90 minutes")
 
@@ -278,7 +278,7 @@ RSpec.describe Agents::Ask, type: :service do
     end
 
     it "refuses once this month's credits are used" do
-      create(:agent_request, user:, credits: 100, created_at: Time.zone.local(2026, 10, 16))
+      create(:agent_request, user:, credits: 200, created_at: Time.zone.local(2026, 10, 16))
 
       result = described_class.call(user:, text: "coded for 90 minutes")
 
@@ -288,12 +288,22 @@ RSpec.describe Agents::Ask, type: :service do
     end
 
     it "still answers a question it asked, since follow-ups are free" do
-      first = create(:agent_request, user:, credits: 25, message: "slept at 10pm",
+      first = create(:agent_request, user:, credits: 10, message: "slept at 10pm",
         reply: "What time did you wake up?")
 
       described_class.call(user:, text: "6:30 am", conversation_id: first.id)
 
       expect(chat).to have_received(:ask).with("6:30 am")
+    end
+
+    it "holds a no-email account to today's credits from the day it signs up" do
+      user = create(:user, :no_email, ai_provider: "gemini")
+      create(:agent_request, user:, credits: 10)
+
+      result = described_class.call(user:, text: "coded for 90 minutes")
+
+      expect(result[:reply]).to eq("You've used today's credits. They're back tomorrow.")
+      expect(DaybookAgent).not_to have_received(:chat)
     end
   end
 
@@ -304,18 +314,5 @@ RSpec.describe Agents::Ask, type: :service do
       reply: "Type what should be logged.", failed: false, conversation_id: nil)
     expect(DaybookAgent).not_to have_received(:chat)
     expect(user.agent_requests).to be_empty
-  end
-
-  it "refuses without asking the AI until a no-email account's wait is over" do
-    travel_to Time.zone.local(2026, 10, 19, 10, 0) do
-      no_email_user = create(:user, :no_email, ai_provider: "gemini")
-
-      result = described_class.call(user: no_email_user, text: "coded for 90 minutes")
-
-      expect(result).to eq(entries: [], changed: [], deleted: [],
-        reply: "Accru AI unlocks on Monday 26 Oct.", failed: false, conversation_id: nil)
-      expect(DaybookAgent).not_to have_received(:chat)
-      expect(no_email_user.agent_requests).to be_empty
-    end
   end
 end

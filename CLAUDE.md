@@ -276,8 +276,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   or, for no-email accounts, an announcement; if paid plans arrive, update them (and add refund
   terms) before charging anyone.
 - Pricing is `/pricing` (`PricingController`, `marketing` layout): a Free card (₹0, credits
-  from `User::MONTHLY_AGENT_CREDITS` / `DAILY_AGENT_CREDITS`) and a "Coming soon" Plus card
-  (₹50/month: more Accru AI credits, your own habits, and supporting Daybook, explained in an
+  from `User.new.monthly_agent_credits` / `daily_agent_credits`, a new account being on Free) and
+  a "Coming soon" Plus card (₹50/month: more Accru AI credits, your own habits, and supporting Daybook, explained in an
   info popover). Nothing is charged yet; when Plus goes live, update this page with the terms.
   Custom trackers are pitched as habits only, since Finance stays at three trackers.
 - The marketing header links Pricing (and the footer does too); on phones it keeps Sign in (or
@@ -617,10 +617,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Each `AgentRequest` records the `credits` it cost: the provider's `credits` in
   `AgentRequest::PROVIDERS` (1 credit ≈ $0.0015 of real cost, a whole number, so cheaper models
   round up to 1). Follow-ups in a conversation cost 0, and a failed request is refunded to 0.
-  Blank text and the no-email wait create no request.
-- Credits are limited per month (`User::MONTHLY_AGENT_CREDITS`) and per day
-  (`User::DAILY_AGENT_CREDITS`, a quarter of the month), both in Mumbai time. The month runs
-  from the signup anniversary (`user.credits_month`, a Date range counted from `created_at`;
+  Blank text creates no request.
+- Credits are limited per month (`user.monthly_agent_credits`) and per day
+  (`user.daily_agent_credits`), both in Mumbai time. These two methods are the one place
+  that decides a user's limits (a paid plan changes them there); today they return the Free
+  plan's `User::FREE_MONTHLY_AGENT_CREDITS` (200) and `FREE_DAILY_AGENT_CREDITS` (10); Pricing
+  reads them from `User.new`, since guests have no user. They're the same for every free
+  account, email or no-email, from the day it signs up (no-email is a selling point, so no
+  wait). The month cap bounds the worst-case cost (~$0.30 a user); the day cap is what most
+  people meet. The month runs from the signup anniversary (`user.credits_month`, a Date range counted from `created_at`;
   the 31st falls back to a shorter month's last day without drifting), like a billing
   anniversary; a paid plan will anchor it to the subscription date instead. The day resets at
   midnight. `Agents::Credits.call(user)` is the read model and returns
@@ -629,15 +634,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   credits it refuses without calling the AI, and says which limit ran out and when the credits
   come back. Follow-ups cost 0, so a question Accru AI asked can always be answered. Paid
   plans will raise these numbers.
-- Credits show in two places. The panel's `agents/_status` shows "Claude · 22 credits left
+- Credits show in two places. The panel's `agents/_status` shows "Claude · 7 credits left
   today" (`agent_credits_left_today`, the smaller of the two limits), in `text-danger` once
   it's below one message's cost. It's re-rendered after each turn. Settings → Accru AI shows each
   provider's credits a message next to its name, plus a Credits card with this month's and
   today's credits left and when they come back.
-- No-email accounts wait `User::NO_EMAIL_AGENT_WAIT` (7 days) for Accru AI:
-  `user.agent_unlocks_on` is that date while they wait (nil otherwise). `Agents::Ask` refuses
-  with "Accru AI unlocks on Monday 26 Oct.", the button stays hidden, and Settings → Accru AI
-  still lets them pick a provider, with the date shown.
 - One job: it logs, changes and deletes entries, changing or deleting only an entry the
   message names (by tracker, and day or value when there are several); otherwise it asks
   which one through `ask_user`. Its tools are `log_entry`, `list_entries`,
@@ -676,7 +677,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   changes and deletes aren't recorded, so they show only in the reply). On phones a tile is just
   the icon and the one-line truncated message, plus the reply line while it's `:waiting`; the
   rest of a row shows from `sm` up. While `agent_on?` is
-  false it renders `agents/off` (a link to Settings → Accru AI, or the no-email unlock date). A row
+  false it renders `agents/off` (a link to Settings → Accru AI). A row
   is a `data-turbo-stream` GET to `agents#show` (`/chats/:id`), which fills `#agent-messages`
   with the chat (`agents/_chat`) and replaces the composer; its divider is the panel's `loaded`
   target, whose connect opens the panel. There's no separate chat page or panel.
