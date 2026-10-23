@@ -225,9 +225,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `marketing/points`) and the CTA. The "lands" block is commented out in `show`.
 - The hero (`marketing/hero`) opens with the sign-up choice: the highlighted `.marketing-noemail`
   pill (its "No email" tag jumps to `#no-email`, its text goes to `/register/no_email`; a sheen
-  sweeps it), "or" a plain "Sign up with email" (`/register/email`), then the tagline. Below is
-  a collage: Accru AI, "Your AI app" (neutral `--db-ext-*` colours so it reads as a separate
-  app) and the entry form, each with an arrow into the mini Habits or Finance page under a
+  sweeps it), "or" a plain "Sign up with email" (`/register/email`), then the tagline. On phones
+  that `.marketing-signup` row is fixed to the bottom of the screen in an `.app-tabbar`-style
+  pill (same markup, CSS only), so the hero opens on the tagline. Below is
+  a collage: Accru AI, "Your AI app" (neutral `--db-ext-*` colours, always dark through its own
+  `data-bs-theme="dark"`, so it reads as a separate app) and the entry form, each with an
+  arrow into the mini Habits or Finance page under a
   "Daybook" caption (no box around them; Finance has the `bi-stars` "Ask Accru AI" pill). The
   two pages overlap: Habits plays in front until 11s, then they shuffle (`marketing-sink` /
   `marketing-rise`) and Finance comes forward. Habits' Entries card has a fixed height so new
@@ -241,8 +244,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - The hero and "Things you can ask" play as CSS sequences: elements start at their
   `.marketing-at-N` (N tenths of a second; the asks set it per card from `:nth-child`) while
   their container is `.is-playing`, which the HTML starts with, so they play once without JS
-  and end on the finished state the markup holds. `loop_controller.js` (`length` in ms: 22000
-  for the hero, 13600 for the asks) restarts the sequence when it first scrolls into view, adds
+  and end on the finished state the markup holds. Start times and durations are multiplied by
+  `--marketing-pace` (1.3 on `.marketing-stage`, so the hero's 22s script plays in 28.6s; 1 on
+  `.marketing-asks`); the timings in these notes are before pace. `loop_controller.js`
+  (`length` in ms: 28600 for the hero, i.e. 22000 × pace, 9100 for the asks) restarts the
+  sequence when it first scrolls into view, adds
   `.is-ending` (clears the new bits) before each restart and loops; reduced motion shows the
   finished state.
 - The marketing page shows every way to log (tap it in the app, ask Accru AI, or connect an AI

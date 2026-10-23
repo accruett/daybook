@@ -108,10 +108,9 @@ RSpec.describe "Habits", type: :request do
     it "plays the things you can ask, ending on the entries they log" do
       get root_path
 
-      assert_select ".marketing-asks.is-playing[data-controller=loop] > li", 6
+      assert_select ".marketing-asks.is-playing[data-controller=loop] > li", 3
       expect(css_select(".marketing-asks .marketing-land .fw-bold").map(&:text))
-        .to eq(%w[ Sleep Expense Workout Income Investment Workout ])
-      assert_select ".marketing-asks .db-badge-accent", "Changed"
+        .to eq(%w[ Sleep Expense Workout ])
     end
 
     it "explains the no-email account with a sample recovery sheet" do

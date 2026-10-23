@@ -132,7 +132,10 @@
 }
 
 .marketing-steps li {
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
   counter-increment: step;
 }
 
@@ -151,6 +154,7 @@
 }
 
 .marketing-steps p {
+  grid-column: 1 / -1;
   margin: 0;
   color: var(--db-muted);
   font-size: 0.92rem;
@@ -281,6 +285,14 @@
 }
 
 @media (max-width: 575.98px) {
+  .marketing-header {
+    padding: 0.6rem 0;
+  }
+
+  .marketing-hero {
+    padding-top: 0.75rem;
+  }
+
   .marketing-signin {
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
@@ -298,10 +310,6 @@
 @media (min-width: 768px) {
   .marketing-steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .marketing-section {
-    padding: 4rem 0;
   }
 
   .marketing-head {
@@ -432,7 +440,38 @@
 
 @media (max-width: 575.98px) {
   .marketing-signup {
+    position: fixed;
+    right: max(0.75rem, env(safe-area-inset-right, 0px));
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    left: max(0.75rem, env(safe-area-inset-left, 0px));
+    z-index: 1020;
+    flex-wrap: nowrap;
     gap: 0.4rem;
+    padding: 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--db-accent-rgb), 0.45);
+    background: var(--db-surface-2);
+    box-shadow:
+      var(--db-shadow),
+      0 0.75rem 2rem -0.75rem rgba(0, 0, 0, 0.5);
+  }
+
+  .marketing-noemail {
+    min-height: 3.5rem;
+    padding: 0.35rem 1.1rem 0.35rem 0.35rem;
+    box-shadow: none;
+  }
+
+  .marketing-noemail-tag {
+    padding: 0.6rem 0.95rem;
+  }
+
+  .marketing-email {
+    min-height: 3.5rem;
+  }
+
+  body:has(.marketing-signup) .marketing-footer {
+    padding-bottom: 7rem;
   }
 }
 
@@ -452,6 +491,17 @@
   max-width: 44rem;
   margin: 0 auto 1.5rem;
   text-align: center;
+}
+
+@media (max-width: 575.98px) {
+  .marketing-intro {
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .marketing-tagline {
+    font-size: 1.35rem;
+  }
 }
 
 .marketing-stage {
@@ -491,6 +541,12 @@
   color: var(--db-ink);
   font-size: 0.95rem;
   font-weight: 800;
+}
+
+@media (max-width: 575.98px) {
+  .marketing-source .marketing-caption {
+    font-size: 0.75rem;
+  }
 }
 
 .marketing-window {
@@ -851,120 +907,128 @@
 
 /* Hero and asks loop (loop_controller.js) */
 
+.marketing-stage {
+  --marketing-pace: 1.3;
+}
+
+.marketing-asks {
+  --marketing-pace: 1;
+}
+
 .marketing-at-2 {
-  --marketing-at: 0.2s;
+  --marketing-at: calc(0.2s * var(--marketing-pace));
 }
 
 .marketing-at-13 {
-  --marketing-at: 1.3s;
+  --marketing-at: calc(1.3s * var(--marketing-pace));
 }
 
 .marketing-at-16 {
-  --marketing-at: 1.6s;
+  --marketing-at: calc(1.6s * var(--marketing-pace));
 }
 
 .marketing-at-28 {
-  --marketing-at: 2.8s;
+  --marketing-at: calc(2.8s * var(--marketing-pace));
 }
 
 .marketing-at-31 {
-  --marketing-at: 3.1s;
+  --marketing-at: calc(3.1s * var(--marketing-pace));
 }
 
 .marketing-at-34 {
-  --marketing-at: 3.4s;
+  --marketing-at: calc(3.4s * var(--marketing-pace));
 }
 
 .marketing-at-41 {
-  --marketing-at: 4.1s;
+  --marketing-at: calc(4.1s * var(--marketing-pace));
 }
 
 .marketing-at-43 {
-  --marketing-at: 4.3s;
+  --marketing-at: calc(4.3s * var(--marketing-pace));
 }
 
 .marketing-at-52 {
-  --marketing-at: 5.2s;
+  --marketing-at: calc(5.2s * var(--marketing-pace));
 }
 
 .marketing-at-64 {
-  --marketing-at: 6.4s;
+  --marketing-at: calc(6.4s * var(--marketing-pace));
 }
 
 .marketing-at-68 {
-  --marketing-at: 6.8s;
+  --marketing-at: calc(6.8s * var(--marketing-pace));
 }
 
 .marketing-at-75 {
-  --marketing-at: 7.5s;
+  --marketing-at: calc(7.5s * var(--marketing-pace));
 }
 
 .marketing-at-79 {
-  --marketing-at: 7.9s;
+  --marketing-at: calc(7.9s * var(--marketing-pace));
 }
 
 .marketing-at-86 {
-  --marketing-at: 8.6s;
+  --marketing-at: calc(8.6s * var(--marketing-pace));
 }
 
 .marketing-at-88 {
-  --marketing-at: 8.8s;
+  --marketing-at: calc(8.8s * var(--marketing-pace));
 }
 
 .marketing-at-100 {
-  --marketing-at: 10s;
+  --marketing-at: calc(10s * var(--marketing-pace));
 }
 
 .marketing-at-107 {
-  --marketing-at: 10.7s;
+  --marketing-at: calc(10.7s * var(--marketing-pace));
 }
 
 .marketing-at-110 {
-  --marketing-at: 11s;
+  --marketing-at: calc(11s * var(--marketing-pace));
 }
 
 .marketing-at-113 {
-  --marketing-at: 11.3s;
+  --marketing-at: calc(11.3s * var(--marketing-pace));
 }
 
 .marketing-at-121 {
-  --marketing-at: 12.1s;
+  --marketing-at: calc(12.1s * var(--marketing-pace));
 }
 
 .marketing-at-124 {
-  --marketing-at: 12.4s;
+  --marketing-at: calc(12.4s * var(--marketing-pace));
 }
 
 .marketing-at-131 {
-  --marketing-at: 13.1s;
+  --marketing-at: calc(13.1s * var(--marketing-pace));
 }
 
 .marketing-at-140 {
-  --marketing-at: 14s;
+  --marketing-at: calc(14s * var(--marketing-pace));
 }
 
 .marketing-at-151 {
-  --marketing-at: 15.1s;
+  --marketing-at: calc(15.1s * var(--marketing-pace));
 }
 
 .marketing-at-154 {
-  --marketing-at: 15.4s;
+  --marketing-at: calc(15.4s * var(--marketing-pace));
 }
 
 .marketing-at-166 {
-  --marketing-at: 16.6s;
+  --marketing-at: calc(16.6s * var(--marketing-pace));
 }
 
 .marketing-at-169 {
-  --marketing-at: 16.9s;
+  --marketing-at: calc(16.9s * var(--marketing-pace));
 }
 
 .marketing-at-172 {
-  --marketing-at: 17.2s;
+  --marketing-at: calc(17.2s * var(--marketing-pace));
 }
 
 .marketing-at-179 {
-  --marketing-at: 17.9s;
+  --marketing-at: calc(17.9s * var(--marketing-pace));
 }
 
 .marketing-reply-slot {
@@ -1056,12 +1120,6 @@
 
 @media (min-width: 768px) {
   .marketing-asks {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 992px) {
-  .marketing-asks {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -1087,18 +1145,6 @@
   --marketing-ask-at: 3s;
 }
 
-.marketing-asks > :nth-child(4) {
-  --marketing-ask-at: 4.5s;
-}
-
-.marketing-asks > :nth-child(5) {
-  --marketing-ask-at: 6s;
-}
-
-.marketing-asks > :nth-child(6) {
-  --marketing-ask-at: 7.5s;
-}
-
 .marketing-asks .marketing-pop {
   --marketing-at: calc(var(--marketing-ask-at) + 0.2s);
 }
@@ -1113,75 +1159,94 @@
 }
 
 .is-playing .marketing-placeholder {
-  animation: marketing-placeholder 1.3s linear var(--marketing-at) both;
+  animation: marketing-placeholder calc(1.3s * var(--marketing-pace)) linear
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-typed {
-  animation: marketing-typed 1.3s linear var(--marketing-at) both;
+  animation: marketing-typed calc(1.3s * var(--marketing-pace)) linear
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-type {
-  animation: marketing-type 0.6s linear var(--marketing-at) both;
+  animation: marketing-type calc(0.6s * var(--marketing-pace)) linear
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-pop {
-  animation: marketing-pop 0.35s ease-out var(--marketing-at) both;
+  animation: marketing-pop calc(0.35s * var(--marketing-pace)) ease-out
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-typing {
-  animation: marketing-typing 1.2s linear var(--marketing-at) both;
+  animation: marketing-typing calc(1.2s * var(--marketing-pace)) linear
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-chip-pop {
-  animation: marketing-chip-pop 0.45s ease-out var(--marketing-at) both;
+  animation: marketing-chip-pop calc(0.45s * var(--marketing-pace)) ease-out
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-flow {
-  animation: marketing-flow 0.8s ease-in-out var(--marketing-at) both;
+  animation: marketing-flow calc(0.8s * var(--marketing-pace)) ease-in-out
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-flow .marketing-link-curve {
-  animation: marketing-dash 0.8s ease-in-out var(--marketing-at) both;
+  animation: marketing-dash calc(0.8s * var(--marketing-pace)) ease-in-out
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-fill {
-  animation: marketing-fill 0.45s ease-out var(--marketing-at) both;
+  animation: marketing-fill calc(0.45s * var(--marketing-pace)) ease-out
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-swap-from {
-  animation: marketing-swap-from 0.3s var(--marketing-at) both;
+  animation: marketing-swap-from calc(0.3s * var(--marketing-pace))
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-swap-to {
-  animation: marketing-swap-to 0.3s var(--marketing-at) both;
+  animation: marketing-swap-to calc(0.3s * var(--marketing-pace))
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-group {
-  animation: marketing-group 0.5s ease-out var(--marketing-at) both;
+  animation: marketing-group calc(0.5s * var(--marketing-pace)) ease-out
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-tile {
   animation:
-    marketing-tile 0.55s ease-out var(--marketing-at) both,
-    marketing-ring 1.4s ease-out calc(var(--marketing-at) + 0.55s) both;
+    marketing-tile calc(0.55s * var(--marketing-pace)) ease-out
+      var(--marketing-at) both,
+    marketing-ring calc(1.4s * var(--marketing-pace)) ease-out
+      calc(var(--marketing-at) + 0.55s * var(--marketing-pace)) both;
 }
 
 .is-playing .marketing-land {
   animation:
-    marketing-land 0.5s ease-out var(--marketing-at) both,
-    marketing-glow 1.4s ease-out calc(var(--marketing-at) + 0.5s) both;
+    marketing-land calc(0.5s * var(--marketing-pace)) ease-out
+      var(--marketing-at) both,
+    marketing-glow calc(1.4s * var(--marketing-pace)) ease-out
+      calc(var(--marketing-at) + 0.5s * var(--marketing-pace)) both;
 }
 
 .is-playing .marketing-press {
-  animation: marketing-press 0.35s ease-in-out var(--marketing-at) both;
+  animation: marketing-press calc(0.35s * var(--marketing-pace)) ease-in-out
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-sink {
-  animation: marketing-sink 0.8s ease-in-out var(--marketing-at) both;
+  animation: marketing-sink calc(0.8s * var(--marketing-pace)) ease-in-out
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-rise {
-  animation: marketing-rise 0.8s ease-in-out var(--marketing-at) both;
+  animation: marketing-rise calc(0.8s * var(--marketing-pace)) ease-in-out
+    var(--marketing-at) both;
 }
 
 .is-playing.is-ending .marketing-sink {
@@ -1365,7 +1430,8 @@
   }
 
   .is-playing .marketing-grow {
-    animation: marketing-grow 0.4s ease-out var(--marketing-at) both;
+    animation: marketing-grow calc(0.4s * var(--marketing-pace)) ease-out
+      var(--marketing-at) both;
   }
 
   .is-playing.is-ending .marketing-grow {
@@ -1373,35 +1439,39 @@
   }
 
   .is-playing .marketing-source.is-agent {
-    animation: marketing-turn-agent 22s linear both;
+    animation: marketing-turn-agent calc(22s * var(--marketing-pace)) linear
+      both;
   }
 
   .is-playing .marketing-source.is-ai-app {
-    animation: marketing-turn-ai-app 22s linear both;
+    animation: marketing-turn-ai-app calc(22s * var(--marketing-pace)) linear
+      both;
   }
 
   .is-playing .marketing-source.is-form {
-    animation: marketing-turn-form 22s linear both;
+    animation: marketing-turn-form calc(22s * var(--marketing-pace)) linear both;
   }
 
   .is-playing .marketing-turns span:nth-child(1) {
-    animation: marketing-pill-agent 22s linear both;
+    animation: marketing-pill-agent calc(22s * var(--marketing-pace)) linear
+      both;
   }
 
   .is-playing .marketing-turns span:nth-child(2) {
-    animation: marketing-pill-ai-app 22s linear both;
+    animation: marketing-pill-ai-app calc(22s * var(--marketing-pace)) linear
+      both;
   }
 
   .is-playing .marketing-turns span:nth-child(3) {
-    animation: marketing-pill-form 22s linear both;
+    animation: marketing-pill-form calc(22s * var(--marketing-pace)) linear both;
   }
 
   .is-playing .marketing-drop {
-    animation: marketing-hand-off 22s linear both;
+    animation: marketing-hand-off calc(22s * var(--marketing-pace)) linear both;
   }
 
   .is-playing .marketing-drop .marketing-link-curve {
-    animation: marketing-march 22s linear both;
+    animation: marketing-march calc(22s * var(--marketing-pace)) linear both;
   }
 
   .is-playing :is(.marketing-sink, .marketing-rise),
@@ -1410,15 +1480,40 @@
   }
 
   .is-playing .is-habits .marketing-page-body {
-    animation: marketing-body-out 22s ease-in-out both;
+    animation: marketing-body-out calc(22s * var(--marketing-pace)) ease-in-out
+      both;
   }
 
   .is-playing .is-finance .marketing-page-body {
-    animation: marketing-body-in 22s ease-in-out both;
+    animation: marketing-body-in calc(22s * var(--marketing-pace)) ease-in-out
+      both;
   }
 
   .is-playing .is-finance .marketing-appbar {
-    animation: marketing-bar-in 22s linear both;
+    animation: marketing-bar-in calc(22s * var(--marketing-pace)) linear both;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .marketing-sources {
+    height: 18rem;
+  }
+
+  .marketing-source {
+    --marketing-zoom: 0.72;
+  }
+
+  .marketing-drop {
+    top: 9rem;
+    height: 9.75rem;
+  }
+
+  .marketing-daybook {
+    height: 20.5rem;
+  }
+
+  .marketing-page {
+    --marketing-zoom: 0.68;
   }
 }
 

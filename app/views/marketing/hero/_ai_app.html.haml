@@ -1,10 +1,13 @@
-%figure.marketing-source.is-ai-app{ "aria-label": "Example: telling an AI app connected to " \
-  "Daybook about two hours of deep work, which it logs in Daybook" }
+%figure.marketing-source.is-ai-app{ "aria-label": "Example: telling your own AI app, outside " \
+  "Daybook and linked by Daybook's connector, about two hours of deep work, which it logs " \
+  "in Daybook" }
   %figcaption.marketing-caption
     %b Your AI app
-    A separate app, connected to Daybook
+    %span
+      Your own app, outside Daybook, linked by Daybook's connector
+      %span.d-none.d-sm-inline (MCP)
   = render "marketing/hero/arrow", at: 79
-  .marketing-window.marketing-ext
+  .marketing-window.marketing-ext{ "data-bs-theme": "dark" }
     .marketing-screen{ inert: true }
       .marketing-ext-bar
         %i

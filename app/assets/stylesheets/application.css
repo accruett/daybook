@@ -70,11 +70,6 @@
   --db-tint-red-bg: #f6e0e2;
   --db-tint-teal: #157a83;
   --db-tint-teal-bg: #dcefef;
-  --db-ext-surface: #fafafa;
-  --db-ext-surface-2: #ececee;
-  --db-ext-line: #e0e0e4;
-  --db-ext-ink: #18181b;
-  --db-ext-muted: #6b6b73;
 
   color-scheme: light;
   --bs-body-bg: var(--db-paper);

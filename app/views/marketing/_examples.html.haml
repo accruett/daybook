@@ -4,28 +4,26 @@
            [ "₹450 on lunch, paid by UPI", "receipt", "red", "Expense", %w[ Food UPI ],
              rupees(450) ],
            [ "Forgot to log it: 30 min run yesterday", "lightning-charge", "orange", "Workout",
-             %w[ Run Yesterday ], "30m" ],
-           [ "Salary came in, ₹85,000", "wallet2", "green", "Income", [ "Salary" ],
-             rupees(85_000) ],
-           [ "My ₹5,000 SIP went in today", "graph-up-arrow", "teal", "Investment",
-             [ "Mutual fund" ], rupees(5_000) ],
-           [ "Actually, make yesterday's run 40 minutes", "lightning-charge", "orange", "Workout",
-             [ "Run" ], "40m", "Changed" ] ]
+             %w[ Run Yesterday ], "30m" ] ]
 
 %section.marketing-section{ "aria-labelledby": "ask-title" }
   .container
     .marketing-head.mx-auto.text-center
       %p.eyebrow.mb-0
-        %span.btn.btn-primary.marketing-fab.mx-1
+        %span.btn.btn-sm.btn-primary.marketing-fab.pe-none.mx-1
           %i.bi.bi-stars
           Accru AI
-        or your AI app
+        or
+        %span.btn.btn-sm.btn-soft.marketing-fab.pe-none.mx-1{ style:
+          "--bs-btn-border-color: var(--db-ink)" }
+          %i.bi.bi-plug
+          Your AI app
       %h2#ask-title Things you can ask
       %p
         Type it the way you'd text a friend. It picks the tracker and fills in the details, logs
         yesterday when you forgot, and changes an entry you got wrong.
-    %ul.marketing-asks.is-playing{ data: { controller: "loop", loop_length_value: 13_600 } }
-      - asks.each do |said, icon, tint, tracker, badges, value, change|
+    %ul.marketing-asks.is-playing{ data: { controller: "loop", loop_length_value: 9_100 } }
+      - asks.each do |said, icon, tint, tracker, badges, value|
         %li.card.db-card
           .card-body.d-flex.flex-column.gap-3
             .agent-bubble.agent-bubble-user.marketing-pop= said
@@ -43,8 +41,6 @@
                     .d-flex.flex-wrap.gap-1.mt-1
                       - badges.each do |badge|
                         %span.badge.db-badge= badge
-                      - if change
-                        %span.badge.db-badge.db-badge-accent= change
                   .db-tile-value= value
     %p.small.text-body-secondary.text-center.mt-4.mb-0
       If something's missing, like the amount, it asks before logging.
