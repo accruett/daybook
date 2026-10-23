@@ -5,7 +5,8 @@ RSpec.describe DaybookAgent, type: :model do
   let(:coding) { create(:tracker, name: "Coding") }
   let(:agent_request) { build(:agent_request, user:) }
   let(:chat) do
-    described_class.chat(user:, agent_request:, provider: :anthropic, model: "claude-haiku-4-5")
+    described_class.chat(user:, agent_request:, provider: :anthropic, model: "claude-haiku-5-5",
+      assume_model_exists: true)
   end
 
   before do
@@ -38,9 +39,11 @@ RSpec.describe DaybookAgent, type: :model do
   it "uses each provider's model" do
     AgentRequest::PROVIDERS.each do |provider, settings|
       chat = described_class.chat(user:, agent_request:, provider: provider.to_sym,
-        model: settings[:model])
+        model: settings[:model], assume_model_exists: true)
 
       expect(chat.model.provider).to eq(provider)
+      expect(chat.model.id).to eq(settings[:model])
+      expect(chat.max_output_tokens).to eq(512)
     end
   end
 end

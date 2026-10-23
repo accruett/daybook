@@ -48,7 +48,8 @@ module Agents
         user: @user,
         agent_request: request,
         provider: @user.ai_provider.to_sym,
-        model:
+        model:,
+        assume_model_exists: true
       )
       replay(chat, turns)
       entries = chat.tools[:log_entry].entries

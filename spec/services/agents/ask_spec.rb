@@ -33,7 +33,8 @@ RSpec.describe Agents::Ask, type: :service do
     result = described_class.call(user:, text: "coded for 90 minutes")
 
     expect(DaybookAgent).to have_received(:chat).with(user:,
-      agent_request: user.agent_requests.sole, provider: :gemini, model: "gemini-3.5-flash-lite")
+      agent_request: user.agent_requests.sole, provider: :gemini, model: "gemini-3.5-flash-lite",
+      assume_model_exists: true)
     expect(chat).to have_received(:ask).with("coded for 90 minutes")
     expect(result).to eq(entries: user.entries.to_a, changed: [], deleted: [],
       reply: "Logged 1h 30m of Coding.", failed: false, conversation_id: nil)
@@ -127,7 +128,7 @@ RSpec.describe Agents::Ask, type: :service do
 
     described_class.call(user:, text: "coded for 90 minutes")
 
-    expect(user.agent_requests.sole.credits).to eq(3)
+    expect(user.agent_requests.sole.credits).to eq(1)
   end
 
   it "keeps the error and reports the failure when the AI fails" do

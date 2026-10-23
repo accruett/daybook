@@ -1,12 +1,11 @@
 require "rails_helper"
 
 RSpec.describe "Agents", type: :request do
-
   let(:user) { create(:user, ai_provider: "anthropic") }
   let(:tracker) { create(:tracker, name: "Coding") }
   let(:chat) do
     DaybookAgent.chat(user:, agent_request: build(:agent_request, user:), provider: :anthropic,
-      model: "claude-haiku-4-5")
+      model: "claude-haiku-5-5", assume_model_exists: true)
   end
   let(:turbo_stream) { { "Accept" => "text/vnd.turbo-stream.html, text/html" } }
 
@@ -38,7 +37,7 @@ RSpec.describe "Agents", type: :request do
         'action="refresh"')
       expect(response.body).not_to include("toast")
       assert_select "textarea[name=text]", text: ""
-      assert_select "#agent-status", text: /Claude ·\s+7 credits left today/
+      assert_select "#agent-status", text: /Claude ·\s+9 credits left today/
       assert_select "#agent-status .text-danger", count: 0
       expect(chat).to have_received(:ask).with("coded 90 min")
     end

@@ -34,7 +34,7 @@ RSpec.describe "AI settings", type: :request do
         get settings_ai_path
       end
 
-      assert_select "label[for=user_ai_provider_anthropic]", text: /3 credits a message/
+      assert_select "label[for=user_ai_provider_anthropic]", text: /1 credit a message/
       assert_select "label[for=user_ai_provider_gemini]", text: /1 credit a message/
       assert_select "dd", text: /187 of 200 left, back on\s+Sunday 15 Nov/
       assert_select "dd", text: /7 of 10 left, back tomorrow/

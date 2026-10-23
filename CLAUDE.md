@@ -598,7 +598,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `openai.api_key`, `gemini.api_key`, read in `config/initializers/ruby_llm.rb`). Each provider's
   name, model and Bootstrap icon live in `AgentRequest::PROVIDERS`; the icon shows only in
   Settings → Accru AI, because Accru AI is Daybook's agent, so its button uses `bi-stars`, never a
-  provider's logo; pick models from ruby_llm's registry.
+  provider's logo. `Agents::Ask` passes `assume_model_exists: true`, since ruby_llm's registry
+  lags new models, so check a model ID against the provider's docs instead. ruby_llm has no
+  global output cap, so `DaybookAgent` sets `max_output_tokens 512` for every provider (a turn
+  is a tool call or a short reply; reasoning tokens count against it on models that think).
 - Built on the `ruby_llm` gem: `DaybookAgent < RubyLLM::Agent` (`app/agents/`) declares the
   `user` input, its instructions (`app/prompts/daybook_agent/instructions.txt.erb`, fed today's
   date and the user's switched-on trackers) and its tools. There is **one agent**: a new ability

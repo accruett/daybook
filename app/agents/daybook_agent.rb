@@ -1,5 +1,6 @@
 class DaybookAgent < RubyLLM::Agent
   inputs :user, :agent_request
+  max_output_tokens 512
 
   instructions trackers: -> {
     subscriptions = user.tracker_subscriptions.active.eager_load(:tracker).merge(Tracker.ordered)

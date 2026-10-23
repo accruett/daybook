@@ -34,9 +34,9 @@
 class AgentRequest < ApplicationRecord
   PROVIDERS = {
     "anthropic" => {
-      name: "Claude", model: "claude-haiku-4-5", icon: "bi-claude", credits: 3,
+      name: "Claude", model: "claude-haiku-5-5", icon: "bi-claude", credits: 1,
       pricing: { text_tokens: { standard: {
-        input_per_million: 1, output_per_million: 5, cache_read_input_per_million: 0.1
+        input_per_million: 0.10, output_per_million: 0.50, cache_read_input_per_million: 0.01
       } } }
     },
     "openai" => {
