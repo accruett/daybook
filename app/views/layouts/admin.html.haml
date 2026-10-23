@@ -59,7 +59,9 @@
         %nav.admin-nav{ "aria-label": "Admin" }
           - [ [ "Users", admin_users_path, "people", controller_name == "users" ],
               [ "Agent requests", admin_agent_requests_path, "stars",
-                controller_name == "agent_requests" ] ].each do |name, path, icon, active|
+                controller_name == "agent_requests" ],
+              [ "Failed jobs", admin_failed_jobs_path, "exclamation-triangle",
+                controller_name == "failed_jobs" ] ].each do |name, path, icon, active|
             = link_to path, class: "admin-nav-link", "aria-current": ("page" if active) do
               %i.bi{ class: "bi-#{icon}", "aria-hidden": "true" }
               %span= name

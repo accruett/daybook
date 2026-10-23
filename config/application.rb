@@ -39,6 +39,7 @@ module Daybook
     config.active_job.queue_adapter = :solid_queue
     config.active_job.log_arguments = false
     config.solid_queue.connects_to = { database: { writing: :queue } }
+    config.action_mailer.delivery_job = "MailDeliveryJob"
     # config.eager_load_paths << Rails.root.join("extras")
 
     config.generators do |g|

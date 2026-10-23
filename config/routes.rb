@@ -47,6 +47,7 @@ Rails.application.routes.draw do
     root "users#index"
     resources :users, only: :index
     resources :agent_requests, only: %i[ index show ]
+    resources :failed_jobs, only: :index
   end
   resource :agent, only: :create
   resources :chats, only: %i[ index show ], controller: "agents"

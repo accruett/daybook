@@ -138,7 +138,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   (username starts `AKIA`), not IAM access keys or "Mail Manager SMTP" credentials.
 - From `Daybook by Accruett <no-reply@accruett.com>`. HTML emails use `layouts/mailer` with
   copied hex colours (no CSS variables); main action in `shared/email_button`.
-- Always send with `deliver_later`. Development uses `letter_opener`.
+- Always send with `deliver_later`. Development uses `letter_opener`. `MailDeliveryJob` retries
+  transient SMTP errors; failed jobs show on `/admin/failed_jobs` (email errors can't be emailed).
+- Anything that sends an email on request (reset, confirmation) is limited per email address,
+  not only per IP, and answers the same way when limited.
 
 ## Deployment
 
@@ -191,7 +194,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   rendering controller passes.
 - When we start storing something new about a user, add it to `Accounts::Export` (the privacy
   policy points to it). Email can't be changed.
-- Password change and recovery sign out other sessions and revoke OAuth tokens. Account deletion
+- Password change, reset (`Accounts::ResetPassword`, which also confirms the email) and recovery
+  sign out other sessions and revoke OAuth tokens. Account deletion
   is immediate; `agent_requests` are kept anonymised, and support is emailed the user id.
 
 ## No-email accounts

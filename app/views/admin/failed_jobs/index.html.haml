@@ -1,0 +1,28 @@
+- content_for :title, "Failed jobs · Daybook admin"
+
+.page-head
+  %h1.page-title.mb-1 Failed jobs
+  %p.page-subtitle
+    #{pluralize(@result[:count], "failed job")} · newest first, latest
+    #{Admin::FailedJobs::LIMIT} shown
+
+.card.db-card
+  - if @result[:jobs].any?
+    .table-responsive
+      %table.table.db-table
+        %thead
+          %tr
+            %th Failed
+            %th Job
+            %th Error
+            %th Message
+        %tbody
+          - @result[:jobs].each do |job|
+            %tr
+              %td.text-body-secondary= l(job[:failed_at], format: "%-d %b, %H:%M")
+              %td.fw-semibold= job[:name]
+              %td
+                %span.badge.db-badge.db-badge-danger= job[:error]
+              %td.db-cell-text.text-body-secondary= job[:message]
+  - else
+    .card-body.text-body-secondary No failed jobs.

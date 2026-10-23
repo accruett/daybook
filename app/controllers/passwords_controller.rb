@@ -1,9 +1,14 @@
 class PasswordsController < ApplicationController
+  SENT_NOTICE = "Password reset instructions sent (if user with that email address exists)."
+
   layout "auth"
   allow_unauthenticated_access
   before_action :set_user_by_token, only: %i[ edit update ]
   rate_limit to: 10, within: 3.minutes, only: :create,
     with: -> { redirect_to new_password_path, alert: "Try again later." }
+  rate_limit to: 3, within: 1.hour, only: :create, name: "per_email",
+    by: -> { User.normalize_value_for(:email_address, params[:email_address].to_s) },
+    with: -> { redirect_to new_session_path, notice: SENT_NOTICE }
 
   def new
   end
@@ -13,18 +18,17 @@ class PasswordsController < ApplicationController
       PasswordsMailer.reset(user).deliver_later
     end
 
-    redirect_to new_session_path,
-      notice: "Password reset instructions sent (if user with that email address exists)."
+    redirect_to new_session_path, notice: SENT_NOTICE
   end
 
   def edit
   end
 
   def update
-    @user.assign_attributes(params.permit(:password, :password_confirmation))
+    Accounts::ResetPassword.call(user: @user, password: params[:password],
+      password_confirmation: params[:password_confirmation])
 
-    if @user.save(context: :password_reset)
-      @user.sessions.destroy_all
+    if @user.errors.none?
       redirect_to new_session_path, notice: "Password has been reset."
     else
       render :edit, status: :unprocessable_content
