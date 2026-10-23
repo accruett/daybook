@@ -1,7 +1,9 @@
 class NoEmailRegistrationsController < ApplicationController
   layout "auth"
   require_unauthenticated_access only: %i[ new create ]
-  rate_limit to: 5, within: 1.day, only: :create, with: -> { render_rate_limited }
+  rate_limit to: 5, within: 1.day, only: :create,
+    with: -> { render_refused "Try again tomorrow." }
+  include SignUpProtection
   before_action :require_generated_username, only: :create
 
   def new
@@ -16,6 +18,7 @@ class NoEmailRegistrationsController < ApplicationController
       no_email_warning: user_params[:no_email_warning])
 
     if @user.persisted?
+      count_sign_up
       session.delete(:no_email_username)
       start_new_session_for @user
       redirect_to no_email_recovery_codes_path
@@ -29,9 +32,9 @@ class NoEmailRegistrationsController < ApplicationController
       redirect_to new_no_email_registration_path if session[:no_email_username].nil?
     end
 
-    def render_rate_limited
+    def render_refused(alert)
       @user = User.new(username: session[:no_email_username])
-      flash.now[:alert] = "Try again tomorrow."
+      flash.now[:alert] = alert
       render :new, status: :unprocessable_content
     end
 end

@@ -40,6 +40,7 @@
               I understand Daybook can't help if I lose my password and recovery codes, and
               inactive accounts are deleted after 6 months.
             = field_error(@user, :no_email_warning)
+      = render "shared/turnstile"
       = form.submit "Create account", class: "btn btn-primary w-100"
       %p.form-text.text-center.mt-3.mb-0
         By creating an account you confirm you're 18 or over and agree to the

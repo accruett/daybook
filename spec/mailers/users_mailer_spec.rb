@@ -68,4 +68,18 @@ RSpec.describe UsersMailer, type: :mailer do
         .to include("October 22, 2026", %(User.find_by(id: 42)&.destroy!))
     end
   end
+
+  describe "#sign_up_limit_reached_for_support" do
+    let(:mail) do
+      described_class.sign_up_limit_reached_for_support("203.0.113.7",
+        Time.zone.local(2026, 10, 23, 10, 0))
+    end
+
+    it "goes to support with the address and day" do
+      expect(mail.to).to eq([ "support@accruett.com" ])
+      expect(mail.subject).to eq("[Daybook] Sign-up limit reached for 203.0.113.7")
+      expect(mail.body.encoded)
+        .to include("203.0.113.7 tried to create more than 3 accounts", "October 23, 2026")
+    end
+  end
 end

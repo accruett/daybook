@@ -32,6 +32,8 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class AgentRequest < ApplicationRecord
+  MAX_FOLLOW_UPS = 3
+
   PROVIDERS = {
     "anthropic" => {
       name: "Claude", model: "claude-haiku-5-5", icon: "bi-claude", credits: 1,
@@ -59,4 +61,8 @@ class AgentRequest < ApplicationRecord
   has_many :entries, -> { agent }, foreign_key: :source_id
 
   validates :provider, inclusion: { in: PROVIDERS.keys }
+
+  def follow_ups_left
+    MAX_FOLLOW_UPS - follow_ups.where(error: nil).count
+  end
 end

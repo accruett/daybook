@@ -112,7 +112,8 @@ RSpec.describe "Agents", type: :request do
     end
 
     it "continues the conversation it's sent and ends it once nothing is asked" do
-      first = create(:agent_request, user:, message: "coded", reply: "For how long?")
+      first = create(:agent_request, user:, message: "coded", reply: "For how long?",
+        asked: true)
       reply_with("Logged Coding.")
 
       post agent_path, params: { text: "90 min", conversation_id: first.id },

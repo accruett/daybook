@@ -36,6 +36,21 @@ RSpec.describe DaybookAgent, type: :model do
       .to eq([ "log_entry", "list_entries", "modify_entry", "delete_entry", "ask_user" ])
   end
 
+  it "lets the model ask until a conversation's last follow-up" do
+    first = create(:agent_request, user:, asked: true)
+    follow_up = build(:agent_request, user:, conversation: first)
+
+    expect(described_class.chat(user:, agent_request: follow_up, provider: :anthropic,
+      model: "claude-haiku-5-5", assume_model_exists: true).tools[:ask_user]
+      .call(question: "When?")).to be_a(String)
+
+    AgentRequest::MAX_FOLLOW_UPS.times { create(:agent_request, user:, conversation: first) }
+
+    expect(described_class.chat(user:, agent_request: follow_up, provider: :anthropic,
+      model: "claude-haiku-5-5", assume_model_exists: true).tools[:ask_user]
+      .call(question: "When?")).to include(:error)
+  end
+
   it "uses each provider's model" do
     AgentRequest::PROVIDERS.each do |provider, settings|
       chat = described_class.chat(user:, agent_request:, provider: provider.to_sym,

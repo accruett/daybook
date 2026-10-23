@@ -25,6 +25,7 @@
 class User < ApplicationRecord
   FREE_MONTHLY_AGENT_CREDITS = 200
   FREE_DAILY_AGENT_CREDITS = 10
+  DISPOSABLE_EMAIL_DOMAINS = YAML.load_file(Rails.root.join("config/disposable_email_domains.yml"))
 
   has_secure_password
   has_many :sessions, dependent: :destroy
@@ -67,6 +68,7 @@ class User < ApplicationRecord
     on: %i[ password_reset password_change ]
 
   validate :validate_only_one_admin
+  validate :validate_email_not_disposable, on: :create, if: :email_address?
 
   def email_confirmed?
     email_confirmed_at.present?
@@ -102,7 +104,10 @@ class User < ApplicationRecord
 
   def open_agent_conversation
     latest = agent_requests.where(error: nil).last
-    latest.conversation || latest if latest&.asked? && latest.created_at.today?
+    return unless latest&.asked? && latest.created_at.today?
+
+    conversation = latest.conversation || latest
+    conversation if conversation.follow_ups_left.positive?
   end
 
   def connected_at(application)
@@ -117,6 +122,14 @@ class User < ApplicationRecord
 
   def anonymise_agent_requests
     agent_requests.update_all(user_id: nil, message: nil, reply: nil, transcript: nil, error: nil)
+  end
+
+  def validate_email_not_disposable
+    domain = email_address.split("@").last
+    disposable = DISPOSABLE_EMAIL_DOMAINS.any? do |blocked|
+      domain == blocked || domain.end_with?(".#{blocked}")
+    end
+    errors.add(:email_address, "can't be a disposable address") if disposable
   end
 
   def validate_only_one_admin

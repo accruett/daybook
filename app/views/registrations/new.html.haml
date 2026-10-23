@@ -28,7 +28,8 @@
             class: field_class(@user, :password_confirmation), autocomplete: "new-password",
             placeholder: "Repeat it"
           = field_error(@user, :password_confirmation)
-      .form-text.mb-4 Use 8 or more characters.
+      .form-text.mb-3 Use 8 or more characters.
+      = render "shared/turnstile"
       = form.submit "Create account", class: "btn btn-primary w-100"
       %p.form-text.text-center.mt-3.mb-0
         By creating an account you confirm you're 18 or over and agree to the

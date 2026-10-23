@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Registrations", type: :request do
+  before { allow(Turnstile::Verify).to receive(:call).and_return(true) }
+
   describe "GET /register" do
     it "asks how to sign in, linking to the email and no-email forms" do
       get new_registration_path
@@ -38,6 +40,15 @@ RSpec.describe "Registrations", type: :request do
       assert_select ".auth-form-card form[action=?] input[name=?]", registration_path,
         "user[email_address]"
       assert_select ".auth-switch a[href=?]", new_registration_path, text: "Back"
+    end
+
+    it "shows the Turnstile check above the submit button" do
+      get new_email_registration_path
+
+      assert_select "form [data-controller=turnstile][data-turnstile-site-key-value=?]",
+        "1x00000000000000000000AA"
+      assert_select "[data-turnstile-target=error].d-none",
+        text: /couldn't load\. If a blocker is on, allow challenges\.cloudflare\.com/
     end
 
     it "sends signed-in users home" do
@@ -92,6 +103,63 @@ RSpec.describe "Registrations", type: :request do
 
       expect { post registration_path, params: params }.not_to change(User, :count)
       expect(response).to redirect_to(root_path)
+    end
+
+    it "refuses without passing Turnstile" do
+      allow(Turnstile::Verify).to receive(:call).and_return(false)
+
+      expect { post registration_path, params: params }.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Please confirm you&#39;re not a robot.")
+      expect(response.body).to include("asha@example.com")
+    end
+
+    it "refuses a disposable email address" do
+      params[:user][:email_address] = "asha@mailinator.com"
+
+      expect { post registration_path, params: params }.not_to change(User, :count)
+
+      expect(response.body).to include("can&#39;t be a disposable address")
+    end
+
+    describe "sign-up limit" do
+      let(:store) { ActiveSupport::Cache::MemoryStore.new }
+
+      def sign_up(number)
+        params[:user][:email_address] = "asha#{number}@example.com"
+        post registration_path, params: params
+      end
+
+      before do
+        allow(RegistrationsController.cache_store).to receive(:increment) do |*args, **opts|
+          store.increment(*args, **opts)
+        end
+        allow(RegistrationsController.cache_store).to receive(:read_counter) do |*args|
+          store.read_counter(*args)
+        end
+      end
+
+      it "refuses a 4th account from one address in a day and tells support once" do
+        3.times { |number| sign_up(number) }
+
+        expect { sign_up(4) }.to change(User, :count).by(0)
+          .and have_enqueued_mail(UsersMailer, :sign_up_limit_reached_for_support)
+          .with("127.0.0.1", anything)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("Too many accounts were created from this network")
+
+        expect { sign_up(5) }
+          .not_to have_enqueued_mail(UsersMailer, :sign_up_limit_reached_for_support)
+      end
+
+      it "doesn't count failed sign-ups" do
+        params[:user][:password_confirmation] = "different"
+        3.times { |number| sign_up(number) }
+        params[:user][:password_confirmation] = "password123"
+
+        expect { sign_up(4) }.to change(User, :count).by(1)
+      end
     end
 
     context "when rate limited" do

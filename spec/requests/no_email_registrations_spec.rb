@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "No-email registrations", type: :request do
+  before { allow(Turnstile::Verify).to receive(:call).and_return(true) }
+
   def username_on_page
     css_select("#username").first["value"]
   end
@@ -74,6 +76,26 @@ RSpec.describe "No-email registrations", type: :request do
       expect { register }.not_to change(User, :count)
 
       expect(response).to redirect_to(new_no_email_registration_path)
+    end
+
+    it "refuses without passing Turnstile" do
+      allow(Turnstile::Verify).to receive(:call).and_return(false)
+      get new_no_email_registration_path
+
+      expect { register }.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Please confirm you&#39;re not a robot.")
+    end
+
+    it "refuses once 3 accounts were created from the address today" do
+      allow(NoEmailRegistrationsController.cache_store).to receive(:read_counter)
+        .with("sign-ups:127.0.0.1").and_return(3)
+      get new_no_email_registration_path
+
+      expect { register }.not_to change(User, :count)
+
+      expect(response.body).to include("Too many accounts were created from this network")
     end
 
     describe "rate limit" do

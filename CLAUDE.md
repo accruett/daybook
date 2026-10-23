@@ -573,6 +573,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   (`/register/no_email/codes`) shows the username and 10 recovery codes as a sheet to
   download, print or copy, and ends once one code is typed back (`recovery_codes_saved_at`);
   until then `require_saved_recovery_codes` sends every signed-in page there.
+- Both sign-up forms include `SignUpProtection` (after their `rate_limit`s): a Cloudflare
+  Turnstile check (`shared/turnstile`, rendered explicitly by `turnstile_controller.js` so it
+  survives Turbo; `Turnstile::Verify` fails open when Cloudflare can't be reached or answers badly, but a
+  blank token is refused; if a blocker stops the script, the widget says so and the next visit
+  retries) and at most
+  `SIGN_UPS_PER_IP` (3) successful sign-ups per IP a day, email and no-email together, counted
+  in `cache_store`. The first refused attempt emails support
+  (`UsersMailer#sign_up_limit_reached_for_support`, the IP and day). Keys are
+  `turnstile.site_key` / `secret_key` in production credentials (`config.x.turnstile`);
+  other environments use Cloudflare's always-pass test keys. Email sign-ups refuse
+  `config/disposable_email_domains.yml` domains and their subdomains (on create only).
 - Recovery codes (`RecoveryCode`) are 10 `xxxx-xxxx` codes stored as SHA-256 digests;
   `Accounts::GenerateRecoveryCodes` is the only place plaintext exists (and the session during
   signup step 2). Settings → Account has a Recovery codes card for these users. `/recover`
@@ -688,7 +699,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   the latest error-free request if that request `asked` today (Mumbai). It's "Waiting for your
   answer" in Chats and opens with its `conversation_id` in the composer; any other chat opens
   read-only, so sending starts a new one. Today-only keeps the replayed turns' dates right and
-  caps free follow-ups.
+  caps free follow-ups. A conversation stops being open after `AgentRequest::MAX_FOLLOW_UPS` (3)
+  follow-ups (`follow_ups_left`; failed ones don't count), and on the last one `ask_user`
+  refuses (`last_turn:`), so Accru AI never asks a question that can't be answered. `Agents::Ask` continues a conversation only when the `conversation_id` it's sent
+  is the open one; any other id starts a new, paid conversation, so free turns can't be forged.
 - UI: `agents/launcher` renders the floating `.agent-fab` (in a fixed `.agent-fab-dock`
   holding a `.container`, so it lines up with the content's right edge; above `.app-tabbar` on
   phones; a `bi-stars` + "Ask Accru AI" pill from `sm` up, icon-only circle on phones) on Habits,

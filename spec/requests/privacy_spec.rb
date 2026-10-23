@@ -26,6 +26,13 @@ RSpec.describe "Privacy policy", type: :request do
     expect(response.body).to include("after 30 days without use", "Daybook sets two cookies")
   end
 
+  it "says sign-ups are checked by Cloudflare and their IP address kept for a day" do
+    get privacy_path
+
+    expect(response.body).to include("Cloudflare Turnstile",
+      "Cloudflare for checking sign-ups for bots", "for one day")
+  end
+
   it "covers no-email accounts" do
     get privacy_path
 

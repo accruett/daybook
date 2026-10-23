@@ -1,0 +1,5 @@
+.mb-3{ data: { controller: "turnstile",
+  turnstile_site_key_value: Rails.configuration.x.turnstile[:site_key] } }
+  %div{ data: { turnstile_target: "widget" } }
+  %p.small.text-danger.mb-0.d-none{ data: { turnstile_target: "error" } }
+    The robot check couldn't load. If a blocker is on, allow challenges.cloudflare.com and reload.

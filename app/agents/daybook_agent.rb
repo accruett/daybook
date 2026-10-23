@@ -15,7 +15,7 @@ class DaybookAgent < RubyLLM::Agent
       Agents::ListEntriesTool.new(user:),
       Agents::ModifyEntryTool.new(user:),
       Agents::DeleteEntryTool.new(user:),
-      Agents::AskUserTool.new
+      Agents::AskUserTool.new(last_turn: agent_request.conversation&.follow_ups_left == 0)
     ]
   end
 end

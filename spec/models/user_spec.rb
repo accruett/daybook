@@ -214,6 +214,24 @@ RSpec.describe User, type: :model do
       expect(user.open_agent_conversation).to be_nil
     end
 
+    it "is nil once it has had its follow-ups" do
+      first = create(:agent_request, user:, asked: true)
+      AgentRequest::MAX_FOLLOW_UPS.times do
+        create(:agent_request, user:, conversation: first, asked: true)
+      end
+
+      expect(user.open_agent_conversation).to be_nil
+    end
+
+    it "doesn't count failed follow-ups towards them" do
+      first = create(:agent_request, user:, asked: true)
+      AgentRequest::MAX_FOLLOW_UPS.times do
+        create(:agent_request, user:, conversation: first, error: "Faraday::TimeoutError")
+      end
+
+      expect(user.open_agent_conversation).to eq(first)
+    end
+
     it "is nil the next day" do
       create(:agent_request, user:, asked: true)
 
@@ -235,6 +253,23 @@ RSpec.describe User, type: :model do
 
       finance.update!(active: false)
       expect(user).not_to be_finance_on
+    end
+  end
+
+  describe "disposable email addresses" do
+    it "refuses one on sign-up, including its subdomains" do
+      expect(build(:user, email_address: "a@mailinator.com")).not_to be_valid
+      subdomain = build(:user, email_address: "a@x.mailinator.com")
+      subdomain.validate
+      expect(subdomain.errors[:email_address]).to include("can't be a disposable address")
+      expect(build(:user, email_address: "a@notmailinator.com")).to be_valid
+    end
+
+    it "leaves existing accounts alone" do
+      user = create(:user)
+      user.update_column(:email_address, "a@mailinator.com")
+
+      expect(user.reload).to be_valid
     end
   end
 

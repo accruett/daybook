@@ -15,4 +15,10 @@ class UsersMailer < ApplicationMailer
     @deleted_at = deleted_at
     mail subject: "[Daybook] Account #{user_id} deleted", to: SUPPORT
   end
+
+  def sign_up_limit_reached_for_support(ip, at)
+    @ip = ip
+    @at = at
+    mail subject: "[Daybook] Sign-up limit reached for #{ip}", to: SUPPORT
+  end
 end

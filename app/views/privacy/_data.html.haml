@@ -29,6 +29,11 @@
 %p
   Our servers also keep standard request logs (such as IP address and the page requested),
   used only to keep Daybook running and secure.
+%p
+  When you sign up, Cloudflare Turnstile checks that the form isn't being filled in by a bot. It
+  sees your IP address and browser details, but no account details. We keep the IP address a new
+  account came from for one day, to limit how many accounts can be made from one network. If
+  that limit is reached, we email the address to the Daybook team so we can look into misuse.
 
 %h2 What we don't do
 %ul

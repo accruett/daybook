@@ -11,7 +11,8 @@ module Agents
     end
 
     def call
-      conversation = @user.agent_requests.find(@conversation_id) if @conversation_id.present?
+      open = @user.open_agent_conversation
+      conversation = open if open && open.id.to_s == @conversation_id.to_s
 
       if @text.empty?
         return {
@@ -72,7 +73,7 @@ module Agents
       request.update!(reply: response.content, asked:, **usage(chat, provider))
 
       { entries:, changed:, deleted:, reply: response.content, failed: false,
-        conversation_id: (request.conversation_id || request.id if asked) }
+        conversation_id: @user.open_agent_conversation&.id }
     end
 
     private

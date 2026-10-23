@@ -204,13 +204,14 @@ RSpec.describe Agents::Ask, type: :service do
 
   context "with a conversation" do
     let!(:first) do
-      create(:agent_request, user:, message: "slept at 10pm", reply: "What time did you wake up?")
+      create(:agent_request, user:, message: "slept at 10pm", reply: "What time did you wake up?",
+        asked: true)
     end
 
     it "replays its earlier turns before the new message" do
       create(:agent_request, user:, conversation: first, message: "6", error: "Faraday::TimeoutError")
       create(:agent_request, user:, conversation: first, message: "6 something",
-        reply: "Which 6, morning or evening?")
+        reply: "Which 6, morning or evening?", asked: true)
 
       result = described_class.call(user:, text: "6:30 am", conversation_id: first.id.to_s)
 
@@ -226,7 +227,8 @@ RSpec.describe Agents::Ask, type: :service do
     end
 
     it "points every follow-up at the first request" do
-      create(:agent_request, user:, conversation: first, message: "6", reply: "Morning?")
+      create(:agent_request, user:, conversation: first, message: "6", reply: "Morning?",
+        asked: true)
       allow(chat).to receive(:ask) do
         chat.tools[:ask_user].call(question: "Morning or evening?")
         chat.add_message(role: :assistant, content: "Morning or evening?")
@@ -246,10 +248,51 @@ RSpec.describe Agents::Ask, type: :service do
       expect(result).to include(failed: true, conversation_id: first.id)
     end
 
-    it "doesn't continue another user's conversation" do
-      expect { described_class.call(user: create(:user), text: "6:30", conversation_id: first.id) }
-        .to raise_error(ActiveRecord::RecordNotFound)
-      expect(DaybookAgent).not_to have_received(:chat)
+    it "starts a new, paid conversation for another user's conversation" do
+      other = create(:user, ai_provider: "gemini")
+
+      described_class.call(user: other, text: "coded for 90 minutes", conversation_id: first.id)
+
+      expect(other.agent_requests.sole).to have_attributes(conversation: nil, credits: 1)
+    end
+
+    it "starts a new, paid conversation for one that isn't open" do
+      create(:agent_request, user:)
+
+      described_class.call(user:, text: "coded for 90 minutes", conversation_id: first.id)
+
+      expect(user.agent_requests.last).to have_attributes(conversation: nil, credits: 1)
+    end
+
+    it "doesn't let the AI ask on the last follow-up, so the conversation ends" do
+      (AgentRequest::MAX_FOLLOW_UPS - 1).times do
+        create(:agent_request, user:, conversation: first, asked: true)
+      end
+      allow(DaybookAgent).to receive(:chat).and_wrap_original do |original, **args|
+        original.call(**args).tap do |chat|
+          allow(chat).to receive(:ask) do
+            chat.tools[:ask_user].call(question: "Morning or evening?")
+            chat.add_message(role: :assistant, content: "Send it again with morning or evening.")
+          end
+        end
+      end
+
+      result = described_class.call(user:, text: "6 something", conversation_id: first.id)
+
+      expect(user.agent_requests.last)
+        .to have_attributes(conversation: first, credits: 0, asked: false)
+      expect(result[:conversation_id]).to be_nil
+    end
+
+    it "continues after a failed follow-up that would have filled the cap" do
+      (AgentRequest::MAX_FOLLOW_UPS - 1).times do
+        create(:agent_request, user:, conversation: first, asked: true)
+      end
+      create(:agent_request, user:, conversation: first, error: "Faraday::TimeoutError")
+
+      described_class.call(user:, text: "6:30 am", conversation_id: first.id)
+
+      expect(user.agent_requests.last).to have_attributes(conversation: first, credits: 0)
     end
   end
 
@@ -290,7 +333,7 @@ RSpec.describe Agents::Ask, type: :service do
 
     it "still answers a question it asked, since follow-ups are free" do
       first = create(:agent_request, user:, credits: 10, message: "slept at 10pm",
-        reply: "What time did you wake up?")
+        reply: "What time did you wake up?", asked: true)
 
       described_class.call(user:, text: "6:30 am", conversation_id: first.id)
 
