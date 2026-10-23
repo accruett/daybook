@@ -9,6 +9,7 @@ servers:
 proxy:
   ssl: true
   host: daybook.accruett.com
+  response_timeout: 60
 
 registry:
   server: localhost:5555
@@ -20,6 +21,9 @@ env:
   clear:
     DB_HOST: daybook-db
     SOLID_QUEUE_IN_PUMA: true
+    WEB_CONCURRENCY: 2
+    RAILS_MAX_THREADS: 5
+    HTTP_WRITE_TIMEOUT: 60
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
