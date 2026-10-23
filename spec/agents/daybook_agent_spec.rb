@@ -31,6 +31,11 @@ RSpec.describe DaybookAgent, type: :model do
       .to include("Change or delete an entry only when the message says which one")
   end
 
+  it "tells the model to say what it can do when the message isn't about entries" do
+    expect(chat.messages.first.content.to_s)
+      .to include("If the message isn't about logging, changing or deleting entries")
+  end
+
   it "gives the model its tools" do
     expect(chat.tools.values.map(&:name))
       .to eq([ "log_entry", "list_entries", "modify_entry", "delete_entry", "ask_user" ])
