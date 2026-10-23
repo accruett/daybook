@@ -1,0 +1,51 @@
+:ruby
+  content_for :title, "Conversation · Daybook admin"
+  provider = AgentRequest::PROVIDERS.dig(@conversation.provider, :name)
+  day = @conversation.created_at.to_date
+
+.page-head
+  = render "shared/back_link", path: admin_agent_requests_path(from: day, to: day),
+    label: "Back to agent requests"
+  .page-head-title
+    %h1.h3.mb-1 Conversation
+    %p.page-subtitle
+      #{admin_account(@conversation.user)} · #{provider} · #{@conversation.model} ·
+      = l(@conversation.created_at, format: "%-d %b %Y, %H:%M")
+
+.row.g-3.mb-4
+  - [ [ "Turns", @summary[:turns] ],
+      [ "Input tokens", number_with_delimiter(@summary[:input_tokens]) ],
+      [ "Output tokens", number_with_delimiter(@summary[:output_tokens]) ],
+      [ "Cost", admin_cost(@summary[:cost]) ] ].each do |label, value|
+    .col-6.col-md
+      .card.db-card.h-100
+        .card-body
+          .db-stat-label= label
+          .db-stat-value= value
+
+.card.db-card-outline
+  .card-body
+    %h2.h6.fw-bold.mb-3 Turns
+    %ul.list-unstyled.d-grid.gap-2.mb-0
+      - @turns.each_with_index do |turn, index|
+        %li.card.db-card.db-card-tile
+          .card-body.d-grid.gap-2
+            .d-flex.flex-wrap.align-items-center.gap-2.small.text-body-secondary
+              %span.fw-bold.text-body
+                Turn #{index + 1}
+                - if turn.conversation_id
+                  · follow-up
+              %span= l(turn.created_at, format: "%H:%M")
+              %span.badge.db-badge #{number_with_delimiter(turn.input_tokens.to_i)} in
+              %span.badge.db-badge #{number_with_delimiter(turn.output_tokens.to_i)} out
+              %span.badge.db-badge= pluralize(turn.credits, "credit")
+              - if turn.error
+                %span.badge.db-badge.db-badge-danger= turn.error
+              %span.ms-auto.fw-bold.text-body= admin_cost(turn.cost)
+            .row.g-3
+              .col-md-6
+                .db-stat-label Message
+                .text-break= turn.message || "Cleared"
+              .col-md-6
+                .db-stat-label Reply
+                .text-break.text-body-secondary= turn.reply || "—"

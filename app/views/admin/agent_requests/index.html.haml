@@ -1,0 +1,75 @@
+:ruby
+  content_for :title, "Agent requests · Daybook admin"
+  dates = { from: @result[:from], to: @result[:to] }
+  names = AgentRequest::PROVIDERS.map { |key, provider| [ provider[:name], key ] }
+
+.page-head.page-head-toolbar
+  %div
+    %h1.page-title.mb-1 Agent requests
+    %p.page-subtitle Grouped by conversation; follow-ups add up into their row.
+  .d-flex.flex-wrap.align-items-center.gap-3
+    .nav.db-segmented{ "aria-label": "Provider" }
+      - [ [ "All", nil ], *names ].each do |name, key|
+        = link_to name, admin_agent_requests_path(**dates, provider: key),
+          class: class_names("nav-link", active: @result[:provider] == key),
+          "aria-current": ("page" if @result[:provider] == key)
+    = form_with url: admin_agent_requests_path, method: :get,
+      class: "d-flex flex-wrap align-items-center gap-2" do |form|
+      = hidden_field_tag :provider, @result[:provider] if @result[:provider]
+      = form.date_field :from, value: @result[:from], max: Date.current,
+        class: "form-control w-auto", "aria-label": "From"
+      %span.text-body-secondary{ "aria-hidden": "true" } –
+      = form.date_field :to, value: @result[:to], max: Date.current,
+        class: "form-control w-auto", "aria-label": "To"
+      = form.submit "Show", name: nil, class: "btn btn-sm btn-primary"
+
+.row.g-3.mb-4
+  - totals = @result[:totals]
+  - [ [ "Conversations", number_with_delimiter(totals[:conversations]) ],
+      [ "Turns", number_with_delimiter(totals[:turns]) ],
+      [ "Input tokens", number_with_delimiter(totals[:input_tokens]) ],
+      [ "Output tokens", number_with_delimiter(totals[:output_tokens]) ],
+      [ "Cost", admin_cost(totals[:cost]) ] ].each do |label, value|
+    .col-6.col-md
+      .card.db-card.h-100
+        .card-body
+          .db-stat-label= label
+          .db-stat-value= value
+
+.card.db-card
+  - if @result[:conversations].any?
+    .table-responsive
+      %table.table.db-table
+        %thead
+          %tr
+            %th Time
+            %th User
+            %th Provider
+            %th Message
+            %th Reply
+            %th.text-end Turns
+            %th.text-end Input
+            %th.text-end Output
+            %th.text-end Cost
+        %tbody
+          - @result[:conversations].each do |conversation|
+            %tr
+              %td.text-body-secondary= l(conversation[:at], format: "%-d %b, %H:%M")
+              %td{ class: ("text-body-secondary" unless conversation[:user]) }
+                = admin_account(conversation[:user])
+              %td= AgentRequest::PROVIDERS.dig(conversation[:provider], :name)
+              %td.db-cell-text
+                = link_to conversation[:message] || "Cleared",
+                  admin_agent_request_path(conversation[:id]), class: "fw-semibold"
+              %td.db-cell-text.text-body-secondary
+                - if conversation[:failed]
+                  %span.badge.db-badge.db-badge-danger.me-1 Failed
+                = conversation[:reply]
+              %td.text-end
+                %span{ class: ("badge db-badge db-badge-accent" if conversation[:turns] > 1) }
+                  = conversation[:turns]
+              %td.text-end= number_with_delimiter(conversation[:input_tokens])
+              %td.text-end= number_with_delimiter(conversation[:output_tokens])
+              %td.text-end.fw-semibold= admin_cost(conversation[:cost])
+  - else
+    .card-body.text-body-secondary No agent requests in these days.

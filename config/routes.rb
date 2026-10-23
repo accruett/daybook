@@ -43,6 +43,11 @@ Rails.application.routes.draw do
     resource :ai, only: %i[ show update ], controller: "ai"
   end
   get "oauth/authorized_applications", to: redirect("/settings/connected_apps")
+  namespace :admin do
+    root "users#index"
+    resources :users, only: :index
+    resources :agent_requests, only: %i[ index show ]
+  end
   resource :agent, only: :create
   resources :chats, only: %i[ index show ], controller: "agents"
   resources :trackers, only: :index do

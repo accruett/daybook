@@ -62,6 +62,10 @@
           .nav.db-segmented.d-none.d-sm-flex
             = render "layouts/application/nav_links", link_class: "nav-link"
           .d-flex.align-items-center.gap-2
+            - if Current.user.is_admin?
+              = link_to admin_root_path, class: "btn btn-sm btn-soft", "aria-label": "Admin" do
+                %i.bi.bi-speedometer2{ "aria-hidden": "true" }
+                %span.d-none.d-md-inline.ms-1 Admin
             = render "layouts/application/theme_menu", theme:
             .dropdown
               %button.btn.btn-sm.dropdown-toggle{ type: "button",

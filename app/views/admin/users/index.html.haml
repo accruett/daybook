@@ -1,0 +1,46 @@
+- content_for :title, "Users · Daybook admin"
+
+.page-head.page-head-toolbar
+  %div
+    %h1.page-title.mb-1 Users
+    %p.page-subtitle #{pluralize(@count, "account")} · newest first
+  .pager
+    - if @page > 1
+      = link_to admin_users_path(page: @page - 1), class: "pager-step",
+        "aria-label": "Previous page" do
+        %i.bi.bi-chevron-left
+    - else
+      %span.pager-step.is-disabled{ "aria-disabled": "true" }
+        %i.bi.bi-chevron-left
+    %span.pager-label Page #{@page} of #{@pages}
+    - if @page < @pages
+      = link_to admin_users_path(page: @page + 1), class: "pager-step",
+        "aria-label": "Next page" do
+        %i.bi.bi-chevron-right
+    - else
+      %span.pager-step.is-disabled{ "aria-disabled": "true" }
+        %i.bi.bi-chevron-right
+
+.card.db-card
+  .table-responsive
+    %table.table.db-table
+      %thead
+        %tr
+          %th Account
+          %th Accru AI
+          %th Created
+          %th Last active
+      %tbody
+        - @users.each do |user|
+          %tr
+            %td
+              %span.fw-semibold= admin_account(user)
+              - if user.username?
+                %span.badge.db-badge.ms-1 No email
+              - if user.is_admin?
+                %span.badge.db-badge.db-badge-accent.ms-1 Admin
+            %td{ class: ("text-body-secondary" unless user.ai_provider) }
+              = AgentRequest::PROVIDERS.dig(user.ai_provider, :name) || "Off"
+            %td= l(user.created_at, format: "%-d %b %Y")
+            %td.text-body-secondary
+              = user.last_active_at ? l(user.last_active_at, format: "%-d %b %Y") : "—"

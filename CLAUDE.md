@@ -732,6 +732,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   is faked (adding messages and running the tool); `spec/support/ruby_llm.rb` sets dummy keys
   so chats can be built.
 
+## Admin panel
+
+- `/admin` is for the one `is_admin` user (a model validation allows only one). Its controllers
+  live in `app/controllers/admin/` (`Admin::`) and inherit from `AdminController`, which sets
+  `layout "admin"` and answers 404 to everyone else (guests still go to sign-in), so the panel
+  isn't revealed. Views are in `app/views/admin/`; the navbar shows a `bi-speedometer2` Admin
+  button only to the admin.
+- The `admin` layout has its own head like the others (`daybook-layout` `admin`) and is full
+  width, not `.container`: a sticky `.admin-sidebar` (Users, Agent requests, Back to Daybook)
+  beside `.admin-main`, turning into a top strip below `md`. Its styles are `.admin-*` in
+  `layouts/admin.css`; data tables are `.table.db-table` inside a `.card.db-card`.
+- Users (`/admin`, `Admin::UsersController#index`) lists accounts newest first (then by id, so
+  pages are stable), 50 a page, with
+  "Last active" from `last_active_at` (there's no last-login record).
+- Agent requests (`Admin::AgentRequestsController`) groups by conversation:
+  `Admin::AgentRequests.call(from:, to:, provider:)` returns `{ from:, to:, provider:,
+  conversations: [{ id:, at:, user:, provider:, message:, reply:, turns:, input_tokens:,
+  output_tokens:, cost:, failed: }], totals: { conversations:, turns:, input_tokens:,
+  output_tokens:, cost: } }`, counting each conversation on the day it started. Each row is
+  `Admin::Conversation.call(conversation)`, which sums its follow-ups; `show` reuses it for its
+  totals and lists every turn. A sum's `cost` is nil (shown "—") when any cost in it is nil,
+  so an unpriced model never reads as free. `from`/`to` default to today.
+- It only reads data the privacy policy already says the Daybook team can see; any admin
+  action that changes a user's data needs a privacy policy and terms check first.
+
 ## Error reporting
 
 - Instead of Sentry, `config/initializers/error_reporting.rb` subscribes `Errors::Subscriber` to

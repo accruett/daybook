@@ -1,0 +1,87 @@
+.admin-shell {
+  display: flex;
+  min-height: 100dvh;
+}
+
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: 0 0 15rem;
+  flex-direction: column;
+  gap: 1.75rem;
+  height: 100dvh;
+  padding: 1.5rem 1rem;
+  border-right: 1px solid var(--db-line);
+  background: var(--db-surface);
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 999px;
+  color: var(--db-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-nav-link:hover {
+  background: var(--db-surface-2);
+  color: var(--db-ink);
+}
+
+.admin-nav-link[aria-current="page"] {
+  background: var(--db-accent);
+  color: var(--db-on-accent);
+}
+
+.admin-back {
+  margin-top: auto;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  padding: 1.75rem 2rem;
+}
+
+@media (max-width: 767.98px) {
+  .admin-shell {
+    flex-direction: column;
+  }
+
+  .admin-sidebar {
+    position: static;
+    flex: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    height: auto;
+    padding: 0.75rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--db-line);
+  }
+
+  .admin-nav {
+    flex-direction: row;
+  }
+
+  .admin-back {
+    margin-top: 0;
+    margin-left: auto;
+  }
+
+  .admin-main {
+    padding: 1.25rem 1rem;
+  }
+}
