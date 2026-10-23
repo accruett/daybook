@@ -219,13 +219,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - The marketing page's product previews are static HAML built from the app's own classes
   (`.week-table`, `.db-icon`, `.db-stat-*`, `.recovery-sheet`, and the real `finance/summary`
   partial fed a literal month), marked `inert`; its own styles are `.marketing-*`. Top to
-  bottom: the hero, "Things you can ask" (`marketing/examples`), "No email? No problem."
+  bottom: the hero, "Things you can ask" (`marketing/examples`: log, log, then change an
+  entry), "Where it all lands" (`marketing/lands`: `.marketing-pills` of every built-in tracker,
+  habits then finance, from `@trackers`, so new catalogue trackers show up by themselves; then
+  the week preview beside the summary and a static `marketing/budget`), "No email? No problem."
   (`marketing/no_email`, `#no-email`), set up merged with AI privacy (`marketing/setup`: three
-  steps, then an Optional card each for Accru AI and "Your AI app" with their points from
-  `marketing/points`) and the CTA. The "lands" block is commented out in `show`.
-- The hero (`marketing/hero`) opens with the sign-up choice: the highlighted `.marketing-noemail`
+  numbered `.marketing-steps` chips, three short promise cards, then an Optional card each for
+  Accru AI and "Your AI app") and the CTA. Keep the copy minimal: sections lead with a visual,
+  and short chips or titles beat explanatory paragraphs.
+- The hero (`marketing/hero`) opens with the tagline and descriptor, then the sign-up choice
+  (`marketing/signup`, which the CTA repeats): the highlighted `.marketing-noemail`
   pill (its "No email" tag jumps to `#no-email`, its text goes to `/register/no_email`; a sheen
-  sweeps it), "or" a plain "Sign up with email" (`/register/email`), then the tagline. On phones
+  sweeps it), "or" a plain "Sign up with email" (`/register/email`). On phones
   that `.marketing-signup` row is fixed to the bottom of the screen in an `.app-tabbar`-style
   pill (same markup, CSS only), so the hero opens on the tagline. Below is
   a collage: Accru AI, "Your AI app" (neutral `--db-ext-*` colours, always dark through its own
@@ -450,8 +455,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   tool tells the AI to send only what the user asked to change. `delete_entry` calls
   `entry.destroy` (like the web) and returns the deleted entry, so the AI can say what went or
   log it again. The consent scope text, the Connected apps subtitle, the
-  privacy policy's "AI connectors" section, the terms and the marketing page's "Only what it needs"
-  point all say what a connected app can do; keep them in step when a tool adds a new ability.
+  privacy policy's "AI connectors" section and the terms all say what a connected app can do; keep them in step when a tool adds a new ability.
 - OAuth 2.1 is Doorkeeper 5.x (`config/initializers/doorkeeper.rb`): authorization code only,
   PKCE S256 forced, refresh tokens rotated, tokens hashed, 1-hour access tokens from the
   `Authorization` header only, single scope `mcp`. Its `base_controller` is

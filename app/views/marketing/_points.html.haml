@@ -1,8 +1,0 @@
-%ul.marketing-points
-  - points.each do |icon, tint, title, text|
-    %li
-      %span.db-icon{ class: "tint-#{tint}", "aria-hidden": "true" }
-        %i.bi{ class: "bi-#{icon}" }
-      %div
-        %h3= title
-        %p= text

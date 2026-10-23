@@ -1,10 +1,10 @@
 :ruby
   asks = [ [ "Slept 11:40 to 6:50, slept well", "moon-stars", "violet", "Sleep", [ "Good" ],
-             "7h 10m" ],
+             "7h 10m", nil ],
            [ "₹450 on lunch, paid by UPI", "receipt", "red", "Expense", %w[ Food UPI ],
-             rupees(450) ],
-           [ "Forgot to log it: 30 min run yesterday", "lightning-charge", "orange", "Workout",
-             %w[ Run Yesterday ], "30m" ] ]
+             rupees(450), nil ],
+           [ "Actually lunch was ₹540, not ₹450", "receipt", "red", "Expense", %w[ Food ],
+             rupees(540), rupees(450) ] ]
 
 %section.marketing-section{ "aria-labelledby": "ask-title" }
   .container
@@ -14,16 +14,15 @@
           %i.bi.bi-stars
           Accru AI
         or
+        -# haml-lint:disable InlineStyles
         %span.btn.btn-sm.btn-soft.marketing-fab.pe-none.mx-1{ style:
           "--bs-btn-border-color: var(--db-ink)" }
           %i.bi.bi-plug
           Your AI app
       %h2#ask-title Things you can ask
-      %p
-        Type it the way you'd text a friend. It picks the tracker and fills in the details, logs
-        yesterday when you forgot, and changes an entry you got wrong.
+      %p Type it the way you'd text a friend.
     %ul.marketing-asks.is-playing{ data: { controller: "loop", loop_length_value: 9_100 } }
-      - asks.each do |said, icon, tint, tracker, badges, value|
+      - asks.each do |said, icon, tint, tracker, badges, value, was|
         %li.card.db-card
           .card-body.d-flex.flex-column.gap-3
             .agent-bubble.agent-bubble-user.marketing-pop= said
@@ -39,8 +38,15 @@
                   .flex-grow-1.min-w-0
                     .fw-bold= tracker
                     .d-flex.flex-wrap.gap-1.mt-1
+                      - if was
+                        %span.badge.db-badge.db-badge-accent
+                          %i.bi.bi-pencil
+                          Changed
                       - badges.each do |badge|
                         %span.badge.db-badge= badge
-                  .db-tile-value= value
+                  .db-tile-value
+                    - if was
+                      %s.db-meta.me-1= was
+                    = value
     %p.small.text-body-secondary.text-center.mt-4.mb-0
-      If something's missing, like the amount, it asks before logging.
+      Missing the amount? It asks before logging.

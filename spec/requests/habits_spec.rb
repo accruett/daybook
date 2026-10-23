@@ -75,6 +75,7 @@ RSpec.describe "Habits", type: :request do
         assert_select "a[href=?]", new_email_registration_path, text: "Sign up with email"
       end
       assert_select "p.marketing-tagline", "Every day, accounted for."
+      assert_select "p.marketing-descriptor", "A daily log for habits and finance."
     end
 
     it "loops the hero and renders its finished state for when nothing plays" do
@@ -105,12 +106,29 @@ RSpec.describe "Habits", type: :request do
       assert_select %w[ h1 h2 h3 h4 h5 h6 ].map { ".marketing-stage #{it}" }.join(", "), count: 0
     end
 
-    it "plays the things you can ask, ending on the entries they log" do
+    it "plays the things you can ask, ending on the entries they log or change" do
       get root_path
 
       assert_select ".marketing-asks.is-playing[data-controller=loop] > li", 3
       expect(css_select(".marketing-asks .marketing-land .fw-bold").map(&:text))
-        .to eq(%w[ Sleep Expense Workout ])
+        .to eq(%w[ Sleep Expense Expense ])
+      assert_select ".marketing-asks > li:nth-child(3) .db-badge-accent", "Changed"
+      assert_select ".marketing-asks > li:nth-child(3) .db-tile-value s", "₹450"
+    end
+
+    it "shows the built-in trackers, habits first, then a sample week, month and budget" do
+      create(:tracker, :finance, key: "income", name: "Income", position: 0)
+      create(:tracker, key: "workout", name: "Workout", position: 1)
+      create(:tracker, key: "sleep", name: "Sleep", position: 0)
+      create(:tracker, :custom, name: "Mine")
+
+      get root_path
+
+      expect(css_select(".marketing-pills[aria-label='Trackers you can switch on'] li")
+        .map { it.text.strip }).to eq(%w[ Sleep Workout Income ])
+      assert_select ".marketing-lands figure .week-table"
+      assert_select ".marketing-lands [aria-label='Month summary']"
+      assert_select ".marketing-lands figure[aria-label^='Example budget'] .progress-bar", 4
     end
 
     it "explains the no-email account with a sample recovery sheet" do
@@ -129,6 +147,15 @@ RSpec.describe "Habits", type: :request do
       assert_select ".marketing-steps > li", 3
       assert_select ".marketing-fab", text: "Ask Accru AI", count: 2
       assert_select "code", "http://www.example.com/mcp"
+    end
+
+    it "ends with the same two ways to sign up as the hero" do
+      get root_path
+
+      assert_select ".marketing-cta .marketing-cta-signup" do
+        assert_select "a[href=?]", new_no_email_registration_path
+        assert_select "a[href=?]", new_email_registration_path
+      end
     end
   end
 

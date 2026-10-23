@@ -5,6 +5,7 @@ class HabitsController < ApplicationController
     if authenticated?
       @week = Habits::Week.call(user: Current.user, week_of: week_param || Date.current)
     else
+      @trackers = Tracker.built_in.habit.ordered + Tracker.built_in.finance.ordered
       render "marketing/show", layout: "marketing"
     end
   end

@@ -1,0 +1,18 @@
+%section.marketing-section{ "aria-labelledby": "lands-title" }
+  .container
+    .marketing-head.mx-auto.text-center
+      %p.eyebrow.mb-0 Where it all lands
+      %h2#lands-title Your week and your month, added up
+    %ul.marketing-pills.justify-content-center.mb-4{ "aria-label": "Trackers you can switch on" }
+      - trackers.each do |tracker|
+        %li
+          = tracker_icon(tracker)
+          = tracker.name
+    .marketing-lands
+      = render "marketing/week_preview"
+      .d-grid.gap-3
+        %figure.mb-0{ "aria-label": "Example month: income ₹85,000, spent ₹41,890, " \
+          "invested ₹20,000, left over ₹23,110" }
+          = render "finance/summary", month: { income: { total: 85_000 },
+            expense: { total: 41_890 }, investment: { total: 20_000 }, left_over: 23_110 }
+        = render "marketing/budget"

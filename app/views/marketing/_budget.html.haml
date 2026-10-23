@@ -1,0 +1,25 @@
+:ruby
+  categories = [ [ "Food", 2_800, 77 ], [ "Shopping", 1_200, 85 ], [ "Bills", 500, 97 ] ]
+
+%figure.card.db-card.mb-0{ "aria-label": "Example budget: ₹8,110 left of ₹50,000 for October" }
+  .card-body.d-grid.gap-3{ inert: true }
+    .d-flex.flex-wrap.align-items-baseline.justify-content-between.row-gap-1.column-gap-3
+      %div
+        %span.fw-bold.me-2 Budget
+        %span.db-stat-value.text-primary #{rupees(8_110)} left
+        %span.small.text-body-secondary of #{rupees(50_000)}
+      .small.text-body-secondary
+        %b.text-body 9 days left
+        · about #{rupees(901)} a day
+    .progress.db-progress
+      -# haml-lint:disable InlineStyles
+      .progress-bar.tint-red{ style: "width: 84%" }
+    %ul.row.row-cols-3.gx-3.list-unstyled.small.border-top.pt-3.mb-0
+      - categories.each do |category, left, used|
+        %li.col
+          .d-flex.flex-wrap.justify-content-between.column-gap-2
+            %span.fw-bold= category
+            %span.text-body-secondary #{rupees(left)} left
+          .progress.db-progress.db-progress-thin.mt-1
+            -# haml-lint:disable InlineStyles
+            .progress-bar.tint-red{ style: "width: #{used}%" }

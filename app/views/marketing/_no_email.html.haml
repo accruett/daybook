@@ -1,11 +1,7 @@
 :ruby
-  points = [ [ "person", "blue", "A username, made for you",
-               "Something like calm-otter-4821. You sign in with it and your password." ],
-             [ "key", "violet", "Recovery codes, not reset emails",
-               "Ten one-time codes to download, print or copy. Forget your password, and one " \
-               "of them gets you back in." ],
-             [ "bell", "teal", "News shows inside Daybook",
-               "With no email to write to, notices about your account appear when you sign in." ] ]
+  points = [ [ "person", "blue", "A username, made for you" ],
+             [ "key", "violet", "10 recovery codes" ],
+             [ "bell", "teal", "News inside Daybook" ] ]
   codes = %w[ 4mxq-8tkd r2vn-6hpa z9cw-3fje b7ty-5knu h3ps-9xwe q6dl-2vmr w8fa-4ncz e5jk-7bqs
               n2ux-6gdt t9hm-3rwy ]
   actions = [ [ "download", "Download" ], [ "printer", "Print" ], [ "copy", "Copy" ] ]
@@ -16,10 +12,13 @@
       .marketing-head.mb-0
         %p.eyebrow.mb-0 No-email account
         %h2#no-email-title No email? No problem.
-        %p
-          Rather not share an email? You can sign up without one. We'll give you a username and a
-          set of recovery codes, and that's all you need to sign in.
-      = render "marketing/points", points:
+        %p A username and ten recovery codes are all you need.
+      %ul.marketing-pills
+        - points.each do |icon, tint, title|
+          %li
+            %span.db-icon{ class: "tint-#{tint}", "aria-hidden": "true" }
+              %i.bi{ class: "bi-#{icon}" }
+            = title
       %p.small.text-body-secondary.mb-0
         Good to know: an email can't be added later, Accru AI unlocks a week after you sign up,
         and an account unused for 6 months is deleted.

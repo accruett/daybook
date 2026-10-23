@@ -4,27 +4,9 @@
 
 = render "marketing/examples"
 
-= render "marketing/no_email"
+= render "marketing/lands", trackers: @trackers
 
--#
-  %section.marketing-section#lands{ "aria-labelledby": "lands-title" }
-    .container
-      .marketing-head
-        %p.eyebrow.mb-0 Where it all lands
-        %h2#lands-title Your week and your month, added up
-        %p Every entry, tapped in the app or said to your assistant, counts in the same place.
-      .marketing-lands
-        %div
-          %h3 Habits: Monday to Sunday
-          = render "marketing/week_preview"
-        %div
-          %h3 Finance: what's left over
-          %figure.mb-4.mb-lg-0{ "aria-label": "Example month: income ₹85,000, spent ₹41,890, " \
-            "invested ₹20,000, left over ₹23,110" }
-            = render "finance/summary", month: { income: { total: 85_000 },
-              expense: { total: 41_890 }, investment: { total: 20_000 }, left_over: 23_110 }
-          %p.small.text-body-secondary.mb-0
-            Finance is optional. Income, Expense and Investment switch on together.
+= render "marketing/no_email"
 
 = render "marketing/setup"
 
@@ -32,8 +14,8 @@
   .container
     .card.db-card-panel.marketing-cta
       %h2#cta-title Start your daybook.
-      %p Create an account and log your first entry today, with a few taps or one message.
-      = link_to "Create an account", new_registration_path, class: "btn"
+      .marketing-cta-signup
+        = render "marketing/signup"
       %p
         Already have an account?
         = link_to "Sign in", new_session_path
