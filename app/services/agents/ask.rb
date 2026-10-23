@@ -56,9 +56,19 @@ module Agents
       entries = chat.tools[:log_entry].entries
       changed = chat.tools[:modify_entry].entries
       deleted = chat.tools[:delete_entry].entries
+      tool_calls = 0
+      chat.before_tool_call do
+        tool_calls += 1
+        raise RubyLLM::CancelledError if tool_calls > AgentRequest::MAX_TOOL_CALLS
+      end
 
+      asked = false
       begin
-        response = chat.ask(@text)
+        reply = chat.ask(@text).content
+        asked = chat.tools[:ask_user].question.present?
+      rescue RubyLLM::CancelledError
+        reply = "I've hit the limit of #{AgentRequest::MAX_TOOL_CALLS} actions for one message. " \
+          "Please send the rest as a new message."
       rescue RubyLLM::Error, Faraday::Error => error
         request.update!(
           error: "#{error.class}: #{error.message}".first(255),
@@ -69,10 +79,9 @@ module Agents
           conversation_id: conversation&.id
         }
       end
-      asked = chat.tools[:ask_user].question.present?
-      request.update!(reply: response.content, asked:, **usage(chat, provider))
+      request.update!(reply:, asked:, **usage(chat, provider))
 
-      { entries:, changed:, deleted:, reply: response.content, failed: false,
+      { entries:, changed:, deleted:, reply:, failed: false,
         conversation_id: @user.open_agent_conversation&.id }
     end
 

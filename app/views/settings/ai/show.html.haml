@@ -42,8 +42,10 @@
           %h2.card-title.mb-1 Credits
           %hr
           %p.small.text-body-secondary.mb-3
-            Each message to Accru AI uses credits. Answers to its questions and messages that
-            fail are free.
+            Each message to Accru AI uses credits and can do up to
+            #{AgentRequest::MAX_TOOL_CALLS} actions (each look-up, log, change, delete or question
+            counts as one); send anything past that as a new message.
+            Answers to its questions and messages that fail are free.
           %dl.row.small.mb-0
             %dt.col-5.fw-semibold This month
             %dd.col-7

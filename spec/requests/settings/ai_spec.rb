@@ -36,6 +36,7 @@ RSpec.describe "AI settings", type: :request do
 
       assert_select "label[for=user_ai_provider_anthropic]", text: /1 credit a message/
       assert_select "label[for=user_ai_provider_gemini]", text: /1 credit a message/
+      assert_select "p", text: /can do up to\s+10 actions \(each look-up, log, change, delete or/
       assert_select "dd", text: /187 of 200 left, back on\s+Sunday 15 Nov/
       assert_select "dd", text: /7 of 10 left, back tomorrow/
       assert_select "dt button[data-controller=popover][data-bs-trigger=focus]" \

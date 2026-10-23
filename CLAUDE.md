@@ -222,6 +222,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Credits: limits are decided only in `user.monthly_agent_credits` / `daily_agent_credits`
   (same for every free account). Follow-ups cost 0 and failed requests are refunded. Spending is
   checked under `user.with_lock`.
+- Cost per message is bounded, not metered: at most `AgentRequest::MAX_TOOL_CALLS` tool calls
+  (past the cap `Agents::Ask` stops the turn, keeps the credit and leaves no conversation
+  open), and agent tools that return lists stay capped (`list_entries` ≤ 30 entries).
 - A conversation continues only when the turn called `ask_user`, and only the user's one open
   conversation can be resumed (`user.open_agent_conversation`, max
   `AgentRequest::MAX_FOLLOW_UPS`); any other id starts a new paid one.

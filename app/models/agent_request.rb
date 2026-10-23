@@ -33,6 +33,7 @@
 #
 class AgentRequest < ApplicationRecord
   MAX_FOLLOW_UPS = 3
+  MAX_TOOL_CALLS = 10
 
   PROVIDERS = {
     "anthropic" => {

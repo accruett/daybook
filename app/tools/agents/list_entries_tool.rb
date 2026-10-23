@@ -1,7 +1,9 @@
 module Agents
   class ListEntriesTool < RubyLLM::Tool
-    description "Lists the user's entries between two days, newest first, at most 14 days at a " \
-      "time, each with its tracker key, day, data and note."
+    MAX_ENTRIES = 30
+
+    description "Lists the user's entries between two days, newest first, at most 14 days and " \
+      "#{MAX_ENTRIES} entries at a time, each with its tracker key, day, data and note."
     parameters(
       type: "object",
       properties: {
@@ -33,15 +35,21 @@ module Agents
       entries = @user.entries.eager_load(:tracker).where(logged_on: first_day..last_day)
         .order(logged_on: :desc, created_at: :desc, id: :desc)
       entries = entries.where(trackers: { key: tracker_key }) if tracker_key
+      listed = entries.limit(MAX_ENTRIES + 1).to_a
 
-      {
+      result = {
         from: first_day.iso8601,
         to: last_day.iso8601,
-        entries: entries.map do |entry|
+        entries: listed.first(MAX_ENTRIES).map do |entry|
           { id: entry.id, tracker_key: entry.tracker.key, tracker: entry.tracker.name,
             logged_on: entry.logged_on.iso8601, data: entry.data, note: entry.note }
         end
       }
+      if listed.size > MAX_ENTRIES
+        result[:more] = "Only the newest #{MAX_ENTRIES} are listed. Ask for fewer days or one " \
+          "tracker_key to see the rest."
+      end
+      result
     rescue Date::Error
       { error: "from and to must be real dates." }
     end

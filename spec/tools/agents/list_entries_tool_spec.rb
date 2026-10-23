@@ -44,6 +44,26 @@ RSpec.describe Agents::ListEntriesTool, type: :model do
     expect(result[:entries].pluck(:id)).to eq([ slept.id ])
   end
 
+  it "lists at most #{described_class::MAX_ENTRIES} entries, newest first" do
+    create_list(:entry, described_class::MAX_ENTRIES, tracker_subscription: subscription,
+      logged_on: Date.new(2026, 10, 8))
+    entry_on(7)
+
+    result = tool.call
+
+    expect(result[:entries].size).to eq(described_class::MAX_ENTRIES)
+    expect(result[:entries].pluck(:logged_on).uniq).to eq([ "2026-10-08" ])
+    expect(result[:more]).to eq("Only the newest 30 are listed. Ask for fewer days or one " \
+      "tracker_key to see the rest.")
+  end
+
+  it "says nothing more when every entry is listed" do
+    create_list(:entry, described_class::MAX_ENTRIES, tracker_subscription: subscription,
+      logged_on: Date.new(2026, 10, 8))
+
+    expect(tool.call).not_to have_key(:more)
+  end
+
   it "leaves out other users' entries" do
     create(:entry)
 

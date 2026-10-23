@@ -139,8 +139,8 @@ RSpec.describe Agents::Ask, type: :service do
 
     result = described_class.call(user:, text: "coded for 90 minutes")
 
-    expect(result).to eq(entries: [], changed: [], deleted: [], reply: nil, failed: true,
-      conversation_id: nil)
+    expect(result).to eq(entries: [], changed: [], deleted: [], reply: nil,
+      failed: true, conversation_id: nil)
     request = user.agent_requests.sole
     expect(request.error).to start_with("RubyLLM::OverloadedError")
     expect(request.reply).to be_nil
@@ -155,8 +155,8 @@ RSpec.describe Agents::Ask, type: :service do
 
     result = described_class.call(user:, text: "coded for 90 minutes")
 
-    expect(result).to eq(entries: [], changed: [], deleted: [], reply: nil, failed: true,
-      conversation_id: nil)
+    expect(result).to eq(entries: [], changed: [], deleted: [], reply: nil,
+      failed: true, conversation_id: nil)
     expect(user.agent_requests.sole.error).to start_with("Faraday::TimeoutError")
   end
 
@@ -200,6 +200,49 @@ RSpec.describe Agents::Ask, type: :service do
       conversation_id: request.id)
     expect(request.conversation).to be_nil
     expect(request).to be_asked
+  end
+
+  context "when the AI keeps calling tools" do
+    def call_tools(count)
+      count.times { chat.send(:execute_tool_with_callbacks, tool_call) }
+      chat.add_message(role: :assistant, content: "Logged Coding.")
+    end
+
+    it "lets it make #{AgentRequest::MAX_TOOL_CALLS} tool calls" do
+      allow(chat).to receive(:ask) { call_tools(AgentRequest::MAX_TOOL_CALLS) }
+
+      result = described_class.call(user:, text: "coded for 90 minutes")
+
+      expect(result).to include(reply: "Logged Coding.", failed: false)
+      expect(user.entries.count).to eq(AgentRequest::MAX_TOOL_CALLS)
+    end
+
+    it "stops it before the next one, keeping what it did and the credit" do
+      allow(chat).to receive(:ask) { call_tools(AgentRequest::MAX_TOOL_CALLS + 1) }
+
+      result = described_class.call(user:, text: "coded for 90 minutes")
+
+      reply = "I've hit the limit of 10 actions for one message. " \
+        "Please send the rest as a new message."
+      expect(result).to eq(entries: user.entries.to_a, changed: [], deleted: [], reply:,
+        failed: false, conversation_id: nil)
+      expect(user.entries.count).to eq(AgentRequest::MAX_TOOL_CALLS)
+      expect(user.agent_requests.sole).to have_attributes(reply:, error: nil, credits: 1,
+        input_tokens: 1200, output_tokens: 80)
+    end
+
+    it "leaves no conversation open when it asked before being stopped" do
+      allow(chat).to receive(:ask) do
+        chat.tools[:ask_user].call(question: "What time did you wake up?")
+        call_tools(AgentRequest::MAX_TOOL_CALLS + 1)
+      end
+
+      result = described_class.call(user:, text: "slept at 10pm")
+
+      expect(result[:conversation_id]).to be_nil
+      expect(user.agent_requests.sole).not_to be_asked
+      expect(user.open_agent_conversation).to be_nil
+    end
   end
 
   context "with a conversation" do
@@ -315,8 +358,8 @@ RSpec.describe Agents::Ask, type: :service do
       result = described_class.call(user:, text: "coded for 90 minutes")
 
       expect(result).to eq(entries: [], changed: [], deleted: [],
-        reply: "You've used today's credits. They're back tomorrow.", failed: false,
-        conversation_id: nil)
+        reply: "You've used today's credits. They're back tomorrow.",
+        failed: false, conversation_id: nil)
       expect(DaybookAgent).not_to have_received(:chat)
       expect(user.agent_requests.count).to eq(1)
     end
