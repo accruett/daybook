@@ -55,6 +55,13 @@
   border-radius: 50%;
 }
 
+.page-head-inline {
+  flex-wrap: nowrap;
+  column-gap: 0.5rem;
+  --bs-card-spacer-y: 0.225rem;
+  --bs-card-spacer-x: 1rem;
+}
+
 @media (min-width: 576px) {
   .page-head-title {
     text-align: right;
@@ -72,13 +79,6 @@
 
   .page-head-toolbar .pager {
     margin-left: 0;
-  }
-
-  .page-head-inline {
-    flex-wrap: nowrap;
-    column-gap: 0.5rem;
-    --bs-card-spacer-y: 0.625rem;
-    --bs-card-spacer-x: 0.625rem;
   }
 
   .page-head-inline .page-title {
