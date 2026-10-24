@@ -57,7 +57,8 @@
             Daybook
             %span.brand-by by Accruett · Admin
         %nav.admin-nav{ "aria-label": "Admin" }
-          - [ [ "Users", admin_users_path, "people", controller_name == "users" ],
+          - [ [ "Errors", admin_error_reports_path, "bug", controller_name == "error_reports" ],
+              [ "Users", admin_users_path, "people", controller_name == "users" ],
               [ "Agent requests", admin_agent_requests_path, "stars",
                 controller_name == "agent_requests" ],
               [ "Failed jobs", admin_failed_jobs_path, "exclamation-triangle",

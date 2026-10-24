@@ -1,0 +1,35 @@
+- content_for :title, "Errors · Daybook admin"
+
+.page-head
+  %h1.page-title.mb-1 Errors
+  %p.page-subtitle
+    #{pluralize(@reports.size, "error report")} · last 30 days, most recent first
+
+.card.db-card
+  - if @reports.any?
+    .table-responsive
+      %table.table.db-table
+        %thead
+          %tr
+            %th Last seen
+            %th Error
+            %th Where
+            %th Count
+            %th First seen
+        %tbody
+          - @reports.each do |report|
+            %tr
+              %td.text-body-secondary= l(report.last_seen_at, format: "%-d %b, %H:%M")
+              %td
+                %details
+                  %summary
+                    %span.badge.db-badge.db-badge-danger= report.exception_class
+                  %pre.small.mt-2.mb-0= report.backtrace
+              %td
+                .fw-semibold= report.context["action"] || report.source
+                .small.text-body-secondary
+                  = report.context.values_at("method", "path").compact.join(" ")
+              %td= report.occurrences
+              %td.text-body-secondary= l(report.first_seen_at, format: "%-d %b, %H:%M")
+  - else
+    .card-body.text-body-secondary No errors.

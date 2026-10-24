@@ -23,7 +23,7 @@ RSpec.describe "Admin users", type: :request do
       last_active_at: Time.zone.local(2026, 10, 20, 9))
     sign_in(admin)
 
-    get admin_root_path
+    get admin_users_path
 
     expect(response).to have_http_status(:ok)
     assert_select "tbody tr", 3

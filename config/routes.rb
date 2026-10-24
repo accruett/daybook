@@ -44,7 +44,8 @@ Rails.application.routes.draw do
   end
   get "oauth/authorized_applications", to: redirect("/settings/connected_apps")
   namespace :admin do
-    root "users#index"
+    root "error_reports#index"
+    resources :error_reports, only: :index
     resources :users, only: :index
     resources :agent_requests, only: %i[ index show ]
     resources :failed_jobs, only: :index
