@@ -74,6 +74,13 @@
     margin-left: 0;
   }
 
+  .page-head-inline {
+    flex-wrap: nowrap;
+    column-gap: 0.5rem;
+    --bs-card-spacer-y: 0.625rem;
+    --bs-card-spacer-x: 0.625rem;
+  }
+
   .page-head-inline .page-title {
     flex-basis: auto;
   }
