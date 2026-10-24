@@ -234,7 +234,7 @@ RSpec.describe "Habits", type: :request do
       assert_select "h1", "Habits"
       assert_select ".page-head .pager .pager-label", "5–11 Oct"
       assert_select ".page-head a[href=?][aria-label=?]", trackers_path, "Subscribe"
-      assert_select ".db-card .pager", count: 0
+      assert_select ".pager", count: 1
       expect(response.body).to include("Sleep, Tue 6 Oct: missed")
       expect(response.body).not_to include("Choose habits to track")
     end

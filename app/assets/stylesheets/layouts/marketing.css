@@ -843,7 +843,7 @@
     --marketing-zoom: 0.8;
   }
 
-  .marketing-page .page-head,
+  .marketing-page .card:has(> .page-head),
   .marketing-page .marketing-fab,
   .marketing-page.is-habits .marketing-page-cols > .db-card,
   .marketing-page .marketing-summary {

@@ -1,4 +1,4 @@
-%section.card.db-card-outline
+%section.card.db-card-outline.db-card-scroll
   .card-body
     - if week[:entries].empty?
       - suggestion = agent_suggestions(Current.user).first if Current.user.agent_on?

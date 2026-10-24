@@ -53,6 +53,10 @@
   border-bottom: 1px solid var(--db-line);
 }
 
+.db-chip-tabs-wrap {
+  container-type: inline-size;
+}
+
 .db-chip-tabs {
   display: flex;
   gap: 0.5rem;
@@ -106,7 +110,7 @@
   --bs-badge-font-size: 0.7rem;
 }
 
-@media (max-width: 575.98px) {
+@container (max-width: 32rem) {
   .db-chip-tabs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

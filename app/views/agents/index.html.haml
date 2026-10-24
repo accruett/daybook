@@ -1,10 +1,11 @@
 - content_for :title, "Chats · Daybook"
 - content_for :head, turbo_refreshes_with(method: :replace, scroll: :preserve)
 
-.page-head
-  .d-flex.align-items-baseline.gap-2
-    %h1.page-title Chats
-    %p.page-subtitle.mb-0 with Daybook
+.card.db-card.mb-4
+  .card-body.page-head.page-head-toolbar.page-head-inline.mb-0
+    .d-flex.align-items-baseline.gap-2
+      %h1.page-title.mb-0 Chats
+      %p.page-subtitle.mb-0 with Daybook
 
 - if @history[:days].empty?
   .card.db-card.empty-state

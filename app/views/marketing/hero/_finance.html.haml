@@ -23,14 +23,15 @@
       %span.btn.btn-primary.marketing-fab.mx-1
         %i.bi.bi-stars
         Ask Accru AI
-      .page-head.page-head-toolbar.page-head-inline
-        %p.page-title.mb-0 Finance
-        .pager
-          %span.pager-step
-            %i.bi.bi-chevron-left
-          %span.pager-label October
-          %span.pager-step.is-disabled
-            %i.bi.bi-chevron-right
+      .card.db-card.mb-4
+        .card-body.page-head.page-head-toolbar.page-head-inline.mb-0
+          %p.page-title.mb-0 Finance
+          .pager
+            %span.pager-step
+              %i.bi.bi-chevron-left
+            %span.pager-label October
+            %span.pager-step.is-disabled
+              %i.bi.bi-chevron-right
       .marketing-page-cols
         .marketing-summary
           .marketing-swap.d-grid
@@ -51,7 +52,7 @@
                 -# haml-lint:disable InlineStyles
                 .progress-bar.tint-red{ style: "width: 84%" }
         .card.db-card-outline
-          .card-body
+          .card-body.db-chip-tabs-wrap
             .db-chip-tabs
               - [ [ "Income", 2 ], [ "Expenses", 18 ], [ "Investments", 3 ] ].each do |name, count|
                 .db-chip-tab{ class: ("is-current" if name == "Expenses") }

@@ -89,6 +89,21 @@
   color: var(--db-ink);
 }
 
+@media (min-width: 992px) {
+  .db-card-scroll {
+    max-height: calc(100dvh - 16.5rem);
+  }
+
+  .db-card-scroll > .card-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--db-line) transparent;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .db-card {
     transition: none;
