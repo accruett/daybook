@@ -12,7 +12,8 @@ RSpec.describe "Admin error reports", type: :request do
   end
 
   it "opens the admin panel on error reports, most recent first" do
-    create(:error_report, exception_class: "KeyError", last_seen_at: 2.days.ago)
+    create(:error_report, exception_class: "KeyError",
+      last_seen_at: Time.zone.local(2026, 10, 22, 12, 0))
     create(:error_report, exception_class: "NoMethodError", occurrences: 4,
       context: { "action" => "entries#create", "method" => "POST", "path" => "/entries" },
       first_seen_at: Time.zone.local(2026, 10, 20, 8, 30),
