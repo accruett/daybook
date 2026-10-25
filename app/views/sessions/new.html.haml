@@ -12,7 +12,7 @@
         Didn't get the email?
         = link_to "Resend confirmation link",
           new_confirmation_path(email_address: params[:login]), class: "link-strong"
-    = form_with url: session_path do |form|
+    = form_with url: session_path, data: { turbo: false } do |form|
       .mb-3
         = form.label :login, "Email or username", class: "form-label"
         = form.text_field :login, class: "form-control", required: true, autofocus: true,

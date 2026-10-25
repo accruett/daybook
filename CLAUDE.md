@@ -273,6 +273,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   OAuth cleanup); keep them in step with the policy.
 - Models carry annotaterb schema comments; run `bundle exec annotaterb models` after migrations.
 
+## System specs
+
+- Only for journeys that need a browser: Turbo Frames/Streams, Bootstrap modals and offcanvas,
+  Stimulus, cookies set by JS. Edge cases, validations and permissions stay in request specs;
+  2–5 journeys per feature, plus a failure path only when the failure is itself JS-driven.
+- One file per feature in `spec/system/`, `type: :system`. All config lives in
+  `spec/support/system.rb` (headless Chrome 1400×900, `HEADLESS=0` shows the browser,
+  `enable_aria_label`, `disable_animation`, `default_normalize_ws`, Chrome's leaked-password
+  popup off — it swallows clicks after signing in with `"password"`); keep Capybara's 2 s wait.
+- `sign_in(user)` goes through the login page. Set up state with FactoryBot, not by clicking
+  through screens the spec isn't about.
+- Find things as a user does: label, link/button text, `aria-label`, heading text. CSS only to
+  scope with `within` (e.g. `within "#entry-modal"`); no XPath or `data-test` attributes. If
+  something can't be found by name, give it an accessible name in the view.
+- Follow every action with a waiting matcher on what the user sees (`have_text`, `have_css`,
+  `have_current_path`, `have_no_*`). Never `sleep`, never compare `page.text`/`all(…).count`
+  in Ruby, never put `has_*?` in an `if`.
+- Assert on the page. Check the database only after a page matcher has shown the request
+  finished.
+- Confirm dialogs: `accept_confirm { … }` / `dismiss_confirm { … }`.
+- Dates relative to `Date.current`; no `travel_to` (the browser's clock doesn't move).
+- Never reach external services: stub at our service (`Turnstile::Verify`, `DaybookAgent.chat`);
+  the test server runs in the same process, so stubs apply.
+- A flaky spec gets its missing wait fixed — no retry gems, no longer waits.
+- On failure Rails saves a screenshot and HTML to `tmp/capybara`; CI uploads them as the
+  `screenshots` artifact. Debug with `HEADLESS=0` and `binding.irb`.
+
 ## Code style
 
 Write the plainest Rails code that works; every line must be easy to follow on first read.
