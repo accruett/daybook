@@ -85,6 +85,18 @@ habits = [
         options: %w[ Run Walk Gym Yoga Cycling Sport Other ] },
       { key: "intensity", label: "Intensity", type: "choice", options: %w[ Easy Moderate Hard ] }
     ]
+  },
+  {
+    key: "meals", name: "Meals", icon: "egg-fried", color: "orange",
+    description: "What you ate, one entry per meal or one for the whole day. " \
+                 "An AI can estimate protein and calories from what you ate.",
+    suggestion: "Had 3 eggs and 2 rotis for lunch",
+    fields: [
+      { key: "food", label: "What you ate", type: "text", required: true },
+      { key: "meal", label: "Meal", type: "choice", options: %w[ Breakfast Lunch Dinner Snack ] },
+      { key: "protein", label: "Protein (g)", type: "number" },
+      { key: "calories", label: "Calories", type: "number" }
+    ]
   }
 ]
 

@@ -31,7 +31,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   audience and require only the value people naturally say, so one sentence to an AI can log
   it. Each built-in has a `suggestion` sentence that gives every required value — keep it in
   step with required fields. Suggestions show only while `user.agent_on?` (except in Settings →
-  Accru AI) and never on the week grid.
+  Accru AI) and never on the week grid. An optional field the AI should fill in itself (Meals'
+  protein and calories) is named in the description as one "an AI can estimate"; that phrase is
+  what the agent instructions and MCP clients act on.
 - `TrackerSubscription` is a user switching a tracker on. Switching off sets `active: false` —
   never delete the row. Go through `Trackers::Subscribe` / `Trackers::Unsubscribe`.
 - Finance is opt-in and all-or-nothing (`Finance::Enable` / `Finance::Disable`,
