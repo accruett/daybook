@@ -19,14 +19,19 @@
       .row.g-3.mb-2
         .col-sm-6
           = form.label :password, class: "form-label"
-          = form.password_field :password, class: field_class(@user, :password), required: true,
-            autocomplete: "new-password", placeholder: "8+ characters", minlength: 8, maxlength: 72
+          .input-group{ data: { controller: "password-visibility" } }
+            = form.password_field :password, class: field_class(@user, :password), required: true,
+              autocomplete: "new-password", placeholder: "8+ characters", minlength: 8,
+              maxlength: 72, data: { password_visibility_target: "input" }
+            = render "shared/password_toggle", label: "Show password"
           = field_error(@user, :password)
         .col-sm-6
           = form.label :password_confirmation, "Confirm password", class: "form-label"
-          = form.password_field :password_confirmation, required: true, maxlength: 72,
-            class: field_class(@user, :password_confirmation), autocomplete: "new-password",
-            placeholder: "Repeat it"
+          .input-group{ data: { controller: "password-visibility" } }
+            = form.password_field :password_confirmation, required: true, maxlength: 72,
+              class: field_class(@user, :password_confirmation), autocomplete: "new-password",
+              placeholder: "Repeat it", data: { password_visibility_target: "input" }
+            = render "shared/password_toggle", label: "Show confirm password"
           = field_error(@user, :password_confirmation)
       .form-text.mb-3 Use 8 or more characters.
       = render "shared/turnstile"

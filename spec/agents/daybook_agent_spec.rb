@@ -28,7 +28,7 @@ RSpec.describe DaybookAgent, type: :model do
 
   it "tells the model to estimate optional fields the tracker says an AI can estimate" do
     expect(chat.messages.first.content.to_s)
-      .to include("unless the tracker's description says an\n  AI can estimate them")
+      .to include("AI can estimate them: then estimate them from what the user said")
   end
 
   it "tells the model to ask which entry is meant instead of guessing" do

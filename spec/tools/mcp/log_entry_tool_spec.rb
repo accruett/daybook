@@ -16,6 +16,10 @@ RSpec.describe Mcp::LogEntryTool, type: :request do
     result.dig("content", 0, "text")
   end
 
+  it "tells the AI app to estimate optional fields the tracker says an AI can estimate" do
+    expect(described_class.description).to include("description says an AI can estimate them")
+  end
+
   it "logs a habit for today" do
     result = nil
     expect { result = log_entry(tracker_key: coding.key, data: { duration: 90 }, note: "Rails") }

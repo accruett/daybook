@@ -80,6 +80,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `popover_controller.js` for info popovers (`bs_trigger: "focus"` so taps work on phones).
 - Every page starts with `.page-head`; back links always use `render "shared/back_link", path:,
   label:` (its ring-around-circle icon is intentional). Prev/next paging uses `.pager`.
+- Every password field sits in an `.input-group` (`password-visibility` controller) with
+  `render "shared/password_toggle", label:` after it; `field_error` stays outside the group.
 - Failed form submits render with `status: :unprocessable_content`. Mark invalid fields with
   `field_class(record, attr)` / `field_error(record, attr)`.
 - Every successful web action that changes data sets a `notice`; a turbo_stream response

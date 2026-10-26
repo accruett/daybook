@@ -60,3 +60,20 @@
   --bs-btn-hover-bg: var(--db-accent-soft);
   --bs-btn-active-bg: var(--db-accent-soft);
 }
+
+.btn-field {
+  --bs-btn-color: var(--db-muted);
+  --bs-btn-bg: var(--db-field);
+  --bs-btn-border-color: var(--db-line);
+  --bs-btn-hover-color: var(--db-accent);
+  --bs-btn-hover-bg: var(--db-field);
+  --bs-btn-hover-border-color: var(--db-line);
+  --bs-btn-active-color: var(--db-accent);
+  --bs-btn-active-bg: var(--db-field);
+  --bs-btn-active-border-color: var(--db-line);
+  --bs-btn-focus-shadow-rgb: var(--db-accent-rgb);
+  --bs-btn-border-radius: 0.5rem;
+  --bs-btn-padding-y: 0;
+  --bs-btn-padding-x: 0.75rem;
+  line-height: 1;
+}

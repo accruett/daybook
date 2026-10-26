@@ -63,6 +63,20 @@
   grid-column: 1 / -1;
 }
 
+input::-ms-reveal {
+  display: none;
+}
+
+.input-group:has(.is-invalid) ~ .invalid-feedback {
+  display: block;
+}
+
+.input-group:has(.is-invalid) .btn-field {
+  --bs-btn-border-color: var(--bs-form-invalid-border-color);
+  --bs-btn-hover-border-color: var(--bs-form-invalid-border-color);
+  --bs-btn-active-border-color: var(--bs-form-invalid-border-color);
+}
+
 /* A button_to rendered as an on/off switch, like Bootstrap's .form-switch */
 .db-switch {
   position: relative;

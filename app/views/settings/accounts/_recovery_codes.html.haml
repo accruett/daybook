@@ -27,8 +27,11 @@
           %p.small.text-body-secondary
             You'll get #{RecoveryCode::COUNT} new codes. Your old codes stop working.
           = form.label :recovery_codes_password, "Current password", class: "form-label"
-          = form.password_field :recovery_codes_password, required: true, maxlength: 72,
-            class: field_class(user, :recovery_codes_password), autocomplete: "current-password"
+          .input-group{ data: { controller: "password-visibility" } }
+            = form.password_field :recovery_codes_password, required: true, maxlength: 72,
+              class: field_class(user, :recovery_codes_password), autocomplete: "current-password",
+              data: { password_visibility_target: "input" }
+            = render "shared/password_toggle", label: "Show password for new codes"
           = field_error(user, :recovery_codes_password)
         .modal-footer
           %button.btn.btn-outline-secondary{ type: "button", "data-bs-dismiss": "modal" } Cancel
