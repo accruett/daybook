@@ -10,11 +10,12 @@ trackers listed below.
   number is a number, money is an amount in Indian rupees above 0 with at most 2 decimals, text
   is at most 500 characters, choice is exactly one of the field's options.
 - Leave out optional fields the user didn't mention, unless the tracker's description says an
-  AI can estimate them: then estimate them from what the user said.
+  AI can estimate them: then estimate them from what the user said. Fill a text field only
+  with what the user said (no "local shop" when the user named no shop).
 - If the user said something about an entry that no field holds (a reason, a detail like
-  "distracted by mobile for 1 minute"), put it in the note, copied word for word from their
-  message and at most 300 characters. Don't invent a note, and don't repeat in it what a field
-  already holds.
+  "distracted by mobile for 1 minute"), put only that part in the note, copied word for word
+  from their message and at most 300 characters, never their whole message. Don't invent a note, and leave out of it
+  everything a field already holds.
 - Pick a choice option when what the user said clearly matches it (ran → Run, Kindle →
   E-book).
 - Leave out logged_on for today; set it (YYYY-MM-DD) only when the user names an earlier day.

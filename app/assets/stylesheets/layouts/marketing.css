@@ -1062,16 +1062,24 @@
   --marketing-at: calc(10s * var(--marketing-pace));
 }
 
-.marketing-at-107 {
-  --marketing-at: calc(10.7s * var(--marketing-pace));
+.marketing-at-106 {
+  --marketing-at: calc(10.6s * var(--marketing-pace));
+}
+
+.marketing-at-108 {
+  --marketing-at: calc(10.8s * var(--marketing-pace));
+}
+
+.marketing-at-109 {
+  --marketing-at: calc(10.9s * var(--marketing-pace));
 }
 
 .marketing-at-110 {
   --marketing-at: calc(11s * var(--marketing-pace));
 }
 
-.marketing-at-113 {
-  --marketing-at: calc(11.3s * var(--marketing-pace));
+.marketing-at-115 {
+  --marketing-at: calc(11.5s * var(--marketing-pace));
 }
 
 .marketing-at-121 {

@@ -14,6 +14,14 @@ RSpec.describe "Tracker catalogue seeds", type: :model do
     expect(Tracker.all).to all(be_valid)
   end
 
+  it "gives Expense an optional field for what was bought" do
+    load seed_file
+
+    item = Tracker.built_in.find_by(key: "expense").fields.find { |field| field["key"] == "item" }
+    expect(item).to include("label" => "What", "type" => "text")
+    expect(item["required"]).to be_nil
+  end
+
   it "gives every built-in tracker a suggestion for Accru AI" do
     load seed_file
 

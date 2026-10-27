@@ -115,7 +115,8 @@ finance = [
   },
   {
     key: "expense", name: "Expense", icon: "receipt", color: "red",
-    description: "What you spend. One entry per purchase or bill.",
+    description: "What you spend, one entry per purchase or bill. What is the thing you " \
+                 "bought, Where is the shop or app.",
     suggestion: "Spent ₹450 on lunch",
     fields: [
       { key: "amount", label: "Amount", type: "money", required: true },
@@ -123,6 +124,7 @@ finance = [
         options: Budget::CATEGORIES },
       { key: "payment_method", label: "Paid via", type: "choice",
         options: [ "UPI", "Credit card", "Debit card", "Cash", "Net banking" ] },
+      { key: "item", label: "What", type: "text" },
       { key: "merchant", label: "Where", type: "text" }
     ]
   },

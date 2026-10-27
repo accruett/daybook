@@ -20,6 +20,11 @@ RSpec.describe Mcp::LogEntryTool, type: :request do
     expect(described_class.description).to include("description says an AI can estimate them")
   end
 
+  it "tells the AI app not to guess text fields or copy the whole message into the note" do
+    expect(described_class.description)
+      .to include("never a guess", "never their whole message")
+  end
+
   it "logs a habit for today" do
     result = nil
     expect { result = log_entry(tracker_key: coding.key, data: { duration: 90 }, note: "Rails") }

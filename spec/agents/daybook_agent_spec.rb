@@ -21,9 +21,15 @@ RSpec.describe DaybookAgent, type: :model do
     expect(instructions).not_to include("Reading")
   end
 
-  it "tells the model to put what no field holds in the note, word for word" do
+  it "tells the model to put only what no field holds in the note" do
     expect(chat.messages.first.content.to_s)
-      .to include("put it in the note, copied word for word")
+      .to include("put only that part in the note, copied word for word",
+        "never their whole message")
+  end
+
+  it "tells the model to fill text fields only with what the user said" do
+    expect(chat.messages.first.content.to_s)
+      .to include("with what the user said (no \"local shop\" when the user named no shop)")
   end
 
   it "tells the model to estimate optional fields the tracker says an AI can estimate" do

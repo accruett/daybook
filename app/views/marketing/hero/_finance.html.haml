@@ -1,8 +1,8 @@
 :ruby
-  expenses = [ [ "Thu", 22, "Food", "UPI", "Lunch", 450, 179 ],
-               [ "Thu", 22, "Groceries", "UPI", "Fresh Mart", 640, 131 ],
-               [ "Wed", 21, "Food", "UPI", "Lunch", 380 ],
-               [ "Wed", 21, "Transport", "UPI", "Metro", 220 ] ]
+  expenses = [ [ "Thu", 22, "Food", [ "UPI", "Lunch", "Office canteen" ], 450, 179 ],
+               [ "Thu", 22, "Groceries", [ "UPI", "Vegetables", "Fresh Mart" ], 640, 131 ],
+               [ "Wed", 21, "Food", [ "UPI", "Lunch", "Office canteen" ], 380 ],
+               [ "Wed", 21, "Transport", [ "UPI", "Metro" ], 220 ] ]
   months = [ [ 41_250, 23_750 ], [ 41_890, 23_110 ], [ 42_340, 22_660 ] ]
   summaries = months.map do |spent, left_over|
     render "finance/summary", month: { income: { total: 85_000 }, expense: { total: spent },
@@ -61,7 +61,7 @@
                     %span.badge.db-badge= count
             %hr
             %ul.list-unstyled.d-grid.gap-2.mb-0
-              - expenses.each do |day, date, category, paid_via, where, amount, at|
+              - expenses.each do |day, date, category, details, amount, at|
                 - new_class = "is-new marketing-tile marketing-at-#{at}" if at
                 %li.card.db-card.db-card-tile{ class: new_class }
                   .card-body.db-tile-row
@@ -71,6 +71,6 @@
                     .flex-grow-1.min-w-0
                       .fw-bold= category
                       .d-flex.flex-wrap.gap-1.mt-1
-                        %span.badge.db-badge= paid_via
-                        %span.badge.db-badge= where
+                        - details.each do |detail|
+                          %span.badge.db-badge= detail
                     .db-tile-value= rupees(amount)

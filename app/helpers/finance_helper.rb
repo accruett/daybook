@@ -21,7 +21,7 @@ module FinanceHelper
 
   def finance_entry_details(entry)
     entry.tracker.fields.filter_map do |field|
-      entry.data[field["key"]].presence unless field["key"] == "amount"
+      entry_value(field, entry.data[field["key"]]) unless field["key"] == "amount"
     end
   end
 
