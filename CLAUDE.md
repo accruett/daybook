@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `make setup` — bundle install, start Postgres via `docker compose`, `db:prepare`. Postgres runs in Docker on **port 5434** (not 5432); override with `DB_HOST`/`DB_PORT`/`DB_USERNAME`/`DB_PASSWORD`.
 - `bin/dev` — run the server (not bare `bin/rails server`: Solid Queue runs inside Puma, so jobs would sit in the queue).
-- `bin/ci` — full local check: rubocop, `haml-lint app/views`, bundler-audit, importmap audit, brakeman, then specs.
+- `bin/ci` — full local check: rubocop, `haml-lint app/views`, bundler-audit, importmap audit, brakeman, then specs. `.github/workflows/ci.yml` runs the same checks with the same flags; change both together.
 - `bundle exec rspec` / `bundle exec rspec spec/models/user_spec.rb:12` — tests (RSpec + FactoryBot + Faker + shoulda-matchers; no Minitest).
 - Spec type inference is off: always pass `type: :request` / `type: :model` explicitly. Request specs get a `sign_in(user)` helper from `spec/support/authentication_helpers.rb` (factory password is `"password"`).
 

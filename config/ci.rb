@@ -7,7 +7,7 @@ CI.run do
 
   step "Lint: view", "bundle exec haml-lint app/views"
 
-  step "Security: Gem audit", "bin/bundler-audit"
+  step "Security: Gem audit", "bin/bundler-audit check --update"
   step "Security: Importmap vulnerability audit", "bin/importmap audit"
   step "Security: Brakeman code analysis",
     "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
