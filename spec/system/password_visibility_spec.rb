@@ -33,6 +33,7 @@ RSpec.describe "Showing a password", type: :system do
     fill_in "Confirm new password", with: "secret-password"
 
     click_on "Show current password"
+    expect(page).to have_field("Current password", type: "text")
     click_on "Change password"
 
     expect(page).to have_text("Current password is invalid")
