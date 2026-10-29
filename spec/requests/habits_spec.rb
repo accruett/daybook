@@ -157,6 +157,12 @@ RSpec.describe "Habits", type: :request do
         assert_select "a[href=?]", new_email_registration_path
       end
     end
+
+    it "answers 406 to a request for anything but HTML" do
+      get root_path, headers: { "Accept" => "application/json" }
+
+      expect(response).to have_http_status(:not_acceptable)
+    end
   end
 
   it "asks a user without trackers to choose some" do
