@@ -25,6 +25,14 @@ RSpec.describe "AI settings", type: :request do
       assert_select "label[for=user_ai_provider_gemini] i.bi-google"
     end
 
+    it "disables ChatGPT" do
+      get settings_ai_path
+
+      assert_select "input#user_ai_provider_openai[disabled]"
+      assert_select "input#user_ai_provider_anthropic:not([disabled])"
+      assert_select "input#user_ai_provider_gemini:not([disabled])"
+    end
+
     it "shows what each AI costs and the credits left" do
       user.update!(created_at: Time.zone.local(2026, 3, 15, 9))
       travel_to Time.zone.local(2026, 10, 21, 10) do

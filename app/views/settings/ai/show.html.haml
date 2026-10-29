@@ -27,7 +27,8 @@
               = form.label :ai_provider, "Off", value: "", class: "form-check-label"
             - AgentRequest::PROVIDERS.each do |key, provider|
               .form-check
-                = form.radio_button :ai_provider, key, class: "form-check-input"
+                = form.radio_button :ai_provider, key, class: "form-check-input",
+                  disabled: key == "openai"
                 = form.label :ai_provider, value: key, class: "form-check-label" do
                   %i.bi.me-1{ class: provider[:icon], "aria-hidden": "true" }
                   = provider[:name]
