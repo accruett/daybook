@@ -1,13 +1,7 @@
-%span.marketing-noemail
-  = link_to "#no-email", class: "marketing-noemail-tag" do
-    %i.bi.bi-lock{ "aria-hidden": "true" }
-    No email
-  = link_to new_no_email_registration_path, class: "marketing-noemail-go" do
-    Sign up
-    %span.d-none.d-sm-inline with just a username
+= link_to new_registration_path, class: "marketing-noemail" do
+  %span.marketing-noemail-tag
+    %i.bi.bi-person-plus{ "aria-hidden": "true" }
+    Email / No email
+  %span.marketing-noemail-go
+    Create account
     %i.bi.bi-arrow-right{ "aria-hidden": "true" }
-%span.small.text-body-secondary or
-= link_to new_email_registration_path, class: "btn btn-outline-secondary marketing-email" do
-  %i.bi.bi-envelope{ "aria-hidden": "true" }
-  Sign up
-  %span.d-none.d-sm-inline with email

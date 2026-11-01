@@ -1,8 +1,12 @@
 /* Marketing home page (marketing layout) */
 
 .marketing-header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
   border-bottom: 1px solid var(--db-line);
   padding: 0.9rem 0;
+  background: var(--db-paper);
 }
 
 .marketing-signin {
@@ -13,6 +17,7 @@
 }
 
 .marketing-hero {
+  overflow-x: clip;
   padding: 1.25rem 0 2.5rem;
   background: linear-gradient(
     180deg,
@@ -267,14 +272,6 @@
   gap: 0.6rem;
 }
 
-.marketing-cta .marketing-email {
-  --bs-btn-color: var(--db-panel-text);
-  --bs-btn-border-color: var(--db-panel-line);
-  --bs-btn-hover-color: var(--db-panel-text);
-  --bs-btn-hover-bg: var(--db-panel-card);
-  --bs-btn-hover-border-color: var(--db-panel-line);
-}
-
 .marketing-pricing {
   padding-top: 3rem;
   padding-bottom: 4rem;
@@ -405,7 +402,7 @@
   }
 }
 
-/* Sign-up choice above the hero: no email is the highlighted one */
+/* One sign-up pill above the hero, leading to the email / no-email choice */
 
 .marketing-signup {
   display: flex;
@@ -431,6 +428,7 @@
     0 1.5rem 3rem -1.5rem rgba(20, 50, 70, 0.35);
   font-size: 0.92rem;
   font-weight: 700;
+  text-decoration: none;
 }
 
 .marketing-noemail::after {
@@ -460,11 +458,9 @@
   color: var(--db-on-accent);
   font-size: 0.8rem;
   font-weight: 800;
-  text-decoration: none;
 }
 
-.marketing-noemail-tag:hover {
-  color: var(--db-on-accent);
+.marketing-noemail:hover .marketing-noemail-tag {
   filter: brightness(1.12);
 }
 
@@ -475,20 +471,11 @@
   align-items: center;
   gap: 0.5rem;
   color: var(--db-ink);
-  text-decoration: none;
 }
 
-.marketing-noemail-go:hover,
+.marketing-noemail:hover .marketing-noemail-go,
 .marketing-noemail-go .bi {
   color: var(--db-accent);
-}
-
-.marketing-email {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  font-size: 0.88rem;
 }
 
 .marketing-tagline {
@@ -542,10 +529,6 @@
 
   .marketing-noemail-tag {
     padding: 0.6rem 0.95rem;
-  }
-
-  .marketing-email {
-    min-height: 3.5rem;
   }
 
   body:has(.marketing-signup) .marketing-footer {

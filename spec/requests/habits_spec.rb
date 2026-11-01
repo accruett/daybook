@@ -65,14 +65,15 @@ RSpec.describe "Habits", type: :request do
       assert_select ".is-agent .marketing-grow", 4
     end
 
-    it "offers both ways to sign up above the hero, no email first" do
+    it "offers one sign-up link above the hero, leading to the email or no-email choice" do
       get root_path
 
       assert_select ".marketing-signup" do
-        assert_select ".marketing-noemail a[href='#no-email']", "No email"
-        assert_select ".marketing-noemail a[href=?]", new_no_email_registration_path,
-          text: "Sign up with just a username"
-        assert_select "a[href=?]", new_email_registration_path, text: "Sign up with email"
+        assert_select "a", 1
+        assert_select "a.marketing-noemail[href=?]", new_registration_path do
+          assert_select ".marketing-noemail-tag", "Email / No email"
+          assert_select ".marketing-noemail-go", "Create account"
+        end
       end
       assert_select "p.marketing-tagline", "Every day, accounted for."
       assert_select "p.marketing-descriptor", "A daily log for habits and finance."
@@ -149,12 +150,12 @@ RSpec.describe "Habits", type: :request do
       assert_select "code", "http://www.example.com/mcp"
     end
 
-    it "ends with the same two ways to sign up as the hero" do
+    it "ends with the same sign-up link as the hero" do
       get root_path
 
       assert_select ".marketing-cta .marketing-cta-signup" do
-        assert_select "a[href=?]", new_no_email_registration_path
-        assert_select "a[href=?]", new_email_registration_path
+        assert_select "a", 1
+        assert_select "a[href=?]", new_registration_path, text: "Email / No email Create account"
       end
     end
 
