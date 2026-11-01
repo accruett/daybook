@@ -5,8 +5,9 @@
     .offcanvas.offcanvas-end.agent-panel#agent-panel{ tabindex: "-1",
       "aria-labelledby": "agent-panel-title",
       data: { bs_backdrop: "static", controller: "agent-panel",
-        action: "show.bs.offcanvas->agent-panel#prefill shown.bs.offcanvas->agent-panel#focus " \
-          "hidden.bs.offcanvas->agent-panel#clear turbo:submit-start->agent-panel#send" } }
+        action: "show.bs.offcanvas->agent-panel#prefill show.bs.offcanvas->agent-panel#track " \
+          "shown.bs.offcanvas->agent-panel#focus hidden.bs.offcanvas->agent-panel#clear " \
+          "hidden.bs.offcanvas->agent-panel#untrack turbo:submit-start->agent-panel#send" } }
       .agent-panel-head
         %span.db-icon.tint-blue{ "aria-hidden": "true" }
           %i.bi.bi-stars

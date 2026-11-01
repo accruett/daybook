@@ -7,6 +7,29 @@ export default class extends Controller {
     "loaded",
   ];
 
+  disconnect() {
+    this.untrack();
+  }
+
+  track() {
+    this.fit();
+    window.visualViewport.addEventListener("resize", this.fit);
+    window.visualViewport.addEventListener("scroll", this.fit);
+  }
+
+  untrack() {
+    window.visualViewport.removeEventListener("resize", this.fit);
+    window.visualViewport.removeEventListener("scroll", this.fit);
+    this.element.style.removeProperty("--agent-viewport-top");
+    this.element.style.removeProperty("--agent-viewport-height");
+  }
+
+  fit = () => {
+    const viewport = window.visualViewport;
+    this.element.style.setProperty("--agent-viewport-top", `${viewport.offsetTop}px`);
+    this.element.style.setProperty("--agent-viewport-height", `${viewport.height}px`);
+  };
+
   loadedTargetConnected() {
     window.bootstrap.Offcanvas.getOrCreateInstance(this.element).show();
   }
