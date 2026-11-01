@@ -10,6 +10,7 @@ module SystemAuthenticationHelpers
     fill_in "Email or username", with: user.email_address || user.username
     fill_in "Password", with: password
     click_on "Sign in"
+    expect(page).to have_link("Chats")
     expect(page).to have_css("h1", text: "Habits")
   end
 end
