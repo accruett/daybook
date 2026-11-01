@@ -28,11 +28,19 @@
 }
 
 .db-tile-value {
-  flex: none;
-  font-size: 1.1rem;
-  font-weight: 800;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.db-tile-value:not(.text-tint) {
+  color: var(--db-muted);
 }
 
 .db-tile-date {

@@ -60,8 +60,8 @@
   }
 
   .db-list .db-tile-value {
-    font-size: 1rem;
-    font-weight: 700;
+    max-width: 40%;
+    font-size: 0.9rem;
   }
 
   .db-list .db-badge {
