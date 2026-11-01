@@ -38,7 +38,8 @@
 
 .row.g-4.align-items-start
   .col-lg-6.d-grid.gap-3
-    = render "finance/summary", month: @month
+    = render "finance/summary", month: @month, trackers: @trackers,
+      entry_date: entry_date
     = render "finance/budget", budget: @budget, month: @month
   .col-lg-6
     .card.db-card.db-card-scroll

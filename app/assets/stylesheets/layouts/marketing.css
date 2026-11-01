@@ -1567,24 +1567,28 @@
 
 @media (max-width: 575.98px) {
   .marketing-sources {
-    height: 18rem;
+    height: 14.5rem;
   }
 
   .marketing-source {
-    --marketing-zoom: 0.72;
+    --marketing-zoom: 0.66;
+    margin-left: 2.75rem;
   }
 
   .marketing-drop {
-    top: 9rem;
-    height: 9.75rem;
+    top: 7rem;
+    left: 1.2rem;
+    width: 1.55rem;
+    height: 8.25rem;
   }
 
   .marketing-daybook {
-    height: 20.5rem;
+    height: 16.5rem;
+    margin-right: 2.75rem;
   }
 
   .marketing-page {
-    --marketing-zoom: 0.68;
+    --marketing-zoom: 0.62;
   }
 }
 

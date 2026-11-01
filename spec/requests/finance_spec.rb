@@ -58,6 +58,17 @@ RSpec.describe "Finance", type: :request do
       assert_select "[aria-label='Month summary'] .row ~ .db-legend"
     end
 
+    it "links the income, spent and invested totals to their entry forms" do
+      get finance_path
+
+      trackers.each do |tracker|
+        assert_select "[aria-label='Month summary'] .db-card-tile " \
+          "a.stretched-link[data-turbo-frame='entry_modal'][href=?]",
+          new_entry_path(tracker_id: tracker.id, date: "2026-10-09")
+      end
+      assert_select "[aria-label='Month summary'] .db-card-tile a", count: 3
+    end
+
     it "offers the tab's suggestion to Accru AI when the tab is empty" do
       user.update!(ai_provider: "anthropic")
       trackers.second.update!(suggestion: "Spent ₹450 on lunch")

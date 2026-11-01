@@ -1,4 +1,5 @@
 :ruby
+  trackers = local_assigns.fetch(:trackers, [])
   income, spent, invested = month.values_at(:income, :expense, :investment).pluck(:total)
   parts = [ [ "Spent", spent, "tint-red" ], [ "Invested", invested, "tint-teal" ],
             [ "Left over", [ month[:left_over], 0 ].max, nil ] ]
@@ -7,12 +8,20 @@
 %section.card.db-card-tint{ "aria-label": "Month summary" }
   .card-body.d-grid.gap-3
     .row.g-2
-      - [ [ "Income", income ], [ "Spent", spent ], [ "Invested", invested ],
-          [ "Left over", month[:left_over] ] ].each do |label, amount|
+      - [ [ "Income", income, "income" ], [ "Spent (Expenses)", spent, "expense" ],
+          [ "Invested", invested, "investment" ],
+          [ "Left over", month[:left_over], nil ] ].each do |label, amount, key|
+        - tracker = trackers.find { |tracker| tracker.key == key }
         .col-6
           .card.db-card.db-card-tile.h-100
             .card-body
-              .db-stat-label= label
+              .db-stat-label
+                - if tracker
+                  = link_to label, new_entry_path(tracker_id: tracker.id, date: entry_date),
+                    class: "stretched-link text-reset text-decoration-none",
+                    data: { turbo_frame: "entry_modal" }
+                - else
+                  = label
               .db-stat-value{ class: ("text-primary" if label == "Left over") }= rupees(amount)
     - if income.positive?
       .progress-stacked.db-progress{ "aria-hidden": "true" }
