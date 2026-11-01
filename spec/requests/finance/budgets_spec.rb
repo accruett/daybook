@@ -46,7 +46,7 @@ RSpec.describe "Finance budget", type: :request do
       text: "Set a budget"
   end
 
-  it "shows what's left of the budget under the summary" do
+  it "shows what's left of the budget under the summary, with categories collapsed" do
     create(:budget, user:, amount: 30_000, categories: { "Food" => 8000 })
     create(:entry, tracker_subscription: expense, data: { amount: 6_200, category: "Food" })
 
@@ -54,7 +54,17 @@ RSpec.describe "Finance budget", type: :request do
 
     assert_select "[aria-labelledby=budget-title] .db-stat-value", text: "₹23,800 left"
     assert_select "[aria-labelledby=budget-title]", text: /10 days left\s+about ₹2,380 a day/
-    assert_select "[aria-labelledby=budget-title] li", text: /Food\s+₹1,800 left/
+    assert_select "[aria-labelledby=budget-title] details:not([open]) > summary",
+      text: "By category"
+    assert_select "[aria-labelledby=budget-title] details li", text: /Food\s+₹1,800 left/
+  end
+
+  it "shows no category toggle for a budget without categories" do
+    create(:budget, user:, amount: 30_000)
+
+    get finance_path
+
+    assert_select "[aria-labelledby=budget-title] details", count: 0
   end
 
   it "copies the latest earlier budget into the month on a visit" do

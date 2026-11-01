@@ -194,6 +194,10 @@ summary {
   --tint: var(--db-tint-teal);
   --tint-bg: var(--db-tint-teal-bg);
 }
+.tint-muted {
+  --tint: var(--db-muted);
+  --tint-bg: var(--db-surface-2);
+}
 
 .text-tint {
   color: var(--tint);

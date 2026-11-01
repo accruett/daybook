@@ -31,9 +31,9 @@ RSpec.describe "Settings connected apps", type: :request do
       get settings_connected_apps_path
 
       assert_select "h1", text: "Settings"
-      assert_select ".db-nav-underline a.active[aria-current=page][href=?]",
+      assert_select ".db-segmented a[aria-current=page][href=?]",
         settings_connected_apps_path, text: "Connected apps"
-      assert_select ".db-nav-underline a:not(.active)[href=?]", settings_account_path,
+      assert_select ".db-segmented a:not([aria-current])[href=?]", settings_account_path,
         text: "Account"
     end
 

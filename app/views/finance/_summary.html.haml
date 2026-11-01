@@ -2,8 +2,9 @@
   trackers = local_assigns.fetch(:trackers, [])
   income, spent, invested = month.values_at(:income, :expense, :investment).pluck(:total)
   parts = [ [ "Spent", spent, "tint-red" ], [ "Invested", invested, "tint-teal" ],
-            [ "Left over", [ month[:left_over], 0 ].max, nil ] ]
+            [ "Left over", [ month[:left_over], 0 ].max, "tint-muted" ] ]
   base = [ income, spent + invested ].max
+  tile_style = "--bs-card-border-width: 1.5px; --bs-card-border-color: var(--tint, transparent)"
 
 %section.card.db-card-tint{ "aria-label": "Month summary" }
   .card-body.d-grid.gap-3
@@ -13,7 +14,9 @@
           [ "Left over", month[:left_over], nil ] ].each do |label, amount, key|
         - tracker = trackers.find { |tracker| tracker.key == key }
         .col-6
-          .card.db-card.db-card-tile.h-100
+          -# haml-lint:disable InlineStyles
+          .card.db-card.db-card-tile.h-100{ class: ("tint-#{tracker.color}" if tracker),
+            style: tile_style }
             .card-body
               .db-stat-label
                 - if tracker

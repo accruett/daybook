@@ -35,19 +35,23 @@
         .db-meta.my-1
           #{rupees(budget[:spent])} spent · #{budget_used(budget[:spent], budget[:amount])}%
       - if budget[:categories].any?
-        %ul.list-unstyled.d-grid.gap-3.border-top.pt-3.mb-0.small
-          - budget[:categories].each do |row|
-            %li
-              .d-flex.flex-wrap.justify-content-between.column-gap-3
-                %span.fw-bold= row[:category]
-                - if row[:left].negative?
-                  %span.text-danger.fw-bold #{rupees(-row[:left])} over
-                - else
-                  %span #{rupees(row[:left])} left
-              .db-meta.d-flex.flex-wrap.justify-content-between.column-gap-3.mt-1.mb-1
-                %span #{rupees(row[:spent])} of #{rupees(row[:budget])}
-                %span #{budget_used(row[:spent], row[:budget])}%
-              - width = budget_bar_width(row[:spent], row[:budget])
-              .progress.db-progress.db-progress-thin{ "aria-hidden": "true" }
-                -# haml-lint:disable InlineStyles
-                .progress-bar.tint-red{ style: "width: #{width}%" }
+        %details.border-top.pt-3
+          %summary.d-flex.align-items-center.gap-2.small.fw-bold
+            By category
+            %i.bi.bi-chevron-down.db-summary-icon.ms-auto{ "aria-hidden": "true" }
+          %ul.list-unstyled.d-grid.gap-3.mt-3.mb-0.small
+            - budget[:categories].each do |row|
+              %li
+                .d-flex.flex-wrap.justify-content-between.column-gap-3
+                  %span.fw-bold= row[:category]
+                  - if row[:left].negative?
+                    %span.text-danger.fw-bold #{rupees(-row[:left])} over
+                  - else
+                    %span #{rupees(row[:left])} left
+                .db-meta.d-flex.flex-wrap.justify-content-between.column-gap-3.mt-1.mb-1
+                  %span #{rupees(row[:spent])} of #{rupees(row[:budget])}
+                  %span #{budget_used(row[:spent], row[:budget])}%
+                - width = budget_bar_width(row[:spent], row[:budget])
+                .progress.db-progress.db-progress-thin{ "aria-hidden": "true" }
+                  -# haml-lint:disable InlineStyles
+                  .progress-bar.tint-red{ style: "width: #{width}%" }

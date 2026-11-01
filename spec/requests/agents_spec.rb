@@ -214,6 +214,20 @@ RSpec.describe "Agents", type: :request do
       assert_select "#agent-panel"
     end
 
+    it "opens today's chats and collapses earlier days" do
+      create(:agent_request, user:, message: "ran 5k")
+      create(:agent_request, user:, message: "read 20 pages", created_at: 1.day.ago)
+
+      get chats_path
+
+      assert_select "details.db-card-group[open]", count: 1 do
+        assert_select "summary", text: /Today/
+      end
+      assert_select "details.db-card-group:not([open])", count: 1 do
+        assert_select "summary", text: /Yesterday/
+      end
+    end
+
     it "says when there are no chats yet" do
       get chats_path
 

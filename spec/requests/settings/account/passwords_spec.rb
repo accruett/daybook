@@ -40,7 +40,7 @@ RSpec.describe "Account passwords", type: :request do
       expect(response.body).to include("is-invalid", "Current password is invalid")
       expect(user.reload.authenticate("password")).to be_truthy
       expect(Session.exists?(other_session.id)).to be(true)
-      assert_select ".db-nav-underline a.active[aria-current=page][href=?]", settings_account_path
+      assert_select ".db-segmented a[aria-current=page][href=?]", settings_account_path
     end
 
     it "stops after too many attempts" do

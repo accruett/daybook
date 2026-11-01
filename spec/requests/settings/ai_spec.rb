@@ -12,7 +12,7 @@ RSpec.describe "AI settings", type: :request do
       get settings_ai_path
 
       expect(response).to have_http_status(:ok)
-      assert_select ".db-nav-underline a.active[aria-current=page]", text: "Accru AI"
+      assert_select ".db-segmented a[aria-current=page]", text: "Accru AI"
       assert_select "input#user_ai_provider_[checked]"
       assert_select "label[for=user_ai_provider_anthropic]", text: /\AClaude/
     end

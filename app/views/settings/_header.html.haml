@@ -1,15 +1,13 @@
-.page-head
+.page-head.flex-nowrap.align-items-center.align-items-sm-end
   = render "shared/back_link", path: root_path, label: "Back to habits"
   .page-head-title
-    %h1.h3.mb-1 Settings
-    %p.page-subtitle= subtitle
+    %h1.h3.mb-0.mb-sm-1 Settings
+    %p.page-subtitle.d-none.d-sm-block= subtitle
 
-%nav.nav.nav-underline.db-nav-underline.mb-4{ "aria-label": "Settings" }
-  = link_to "Account", settings_account_path,
-    class: class_names("nav-link", active: tab == :account),
+%nav.nav.nav-fill.db-segmented.d-flex.d-sm-inline-flex.mb-4{ "aria-label": "Settings" }
+  = link_to "Account", settings_account_path, class: "nav-link",
     "aria-current": ("page" if tab == :account)
-  = link_to "Connected apps", settings_connected_apps_path,
-    class: class_names("nav-link", active: tab == :connected_apps),
+  = link_to "Connected apps", settings_connected_apps_path, class: "nav-link",
     "aria-current": ("page" if tab == :connected_apps)
-  = link_to "Accru AI", settings_ai_path, class: class_names("nav-link", active: tab == :ai),
+  = link_to "Accru AI", settings_ai_path, class: "nav-link",
     "aria-current": ("page" if tab == :ai)

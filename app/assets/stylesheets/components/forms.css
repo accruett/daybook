@@ -132,6 +132,23 @@ input::-ms-reveal {
   input.form-control,
   textarea.form-control,
   select.form-select {
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
     font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .input-group-text {
+    padding: 0.2rem 0.55rem;
+  }
+
+  .form-label {
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+  }
+
+  .form-text,
+  .invalid-feedback {
+    font-size: 0.75rem;
   }
 }

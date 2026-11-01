@@ -18,10 +18,11 @@
 - else
   .d-grid.gap-3
     - @history[:days].each do |day|
-      %section.card.db-card.db-card-group
-        .card-header.d-flex.align-items-baseline.gap-2
+      %details.card.db-card.db-card-group{ open: day[:date] == Date.current }
+        %summary.card-header.d-flex.align-items-baseline.gap-2
           %h2.db-group-title.m-0= chat_day(day[:date])
           %span.db-meta.ms-auto= pluralize(day[:chats].size, "chat")
+          %i.bi.bi-chevron-down.db-summary-icon{ "aria-hidden": "true" }
         %ul.list-group.list-group-flush.db-list
           - day[:chats].each do |chat|
             %li.list-group-item{ class: ("is-selected" if chat[:state] == :waiting) }

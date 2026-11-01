@@ -3,6 +3,12 @@
   padding-block: 0.6rem;
 }
 
+.app-nav .btn {
+  display: inline-flex;
+  align-items: center;
+  height: 2.25rem;
+}
+
 .theme-option[aria-checked="true"] {
   color: var(--db-accent);
   font-weight: 700;
@@ -50,6 +56,17 @@
 }
 
 @media (max-width: 575.98px) {
+  .app-nav .btn {
+    justify-content: center;
+    width: 2.25rem;
+    padding: 0;
+    font-size: 1.1rem;
+  }
+
+  .app-nav .dropdown-toggle::after {
+    display: none;
+  }
+
   .app-tabbar-link {
     padding: 0.55rem 0;
   }

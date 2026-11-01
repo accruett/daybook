@@ -36,9 +36,9 @@ RSpec.describe "Settings account", type: :request do
       get settings_account_path
 
       assert_select "h1", text: "Settings"
-      assert_select ".db-nav-underline a.active[aria-current=page][href=?]", settings_account_path,
+      assert_select ".db-segmented a[aria-current=page][href=?]", settings_account_path,
         text: "Account"
-      assert_select ".db-nav-underline a:not(.active)[href=?]", settings_connected_apps_path,
+      assert_select ".db-segmented a:not([aria-current])[href=?]", settings_connected_apps_path,
         text: "Connected apps"
     end
 
@@ -100,7 +100,7 @@ RSpec.describe "Settings account", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("is-invalid", "Name can&#39;t be blank")
-      assert_select ".db-nav-underline a.active[aria-current=page][href=?]", settings_account_path
+      assert_select ".db-segmented a[aria-current=page][href=?]", settings_account_path
       expect(user.reload.name).to eq("Asha Rao")
     end
 
@@ -174,7 +174,7 @@ RSpec.describe "Settings account", type: :request do
         assert_select ".invalid-feedback", "Current password is incorrect"
       end
       assert_select "#user_password_challenge.is-invalid", false
-      assert_select ".db-nav-underline a.active[aria-current=page][href=?]", settings_account_path
+      assert_select ".db-segmented a[aria-current=page][href=?]", settings_account_path
     end
 
     it "shows how many attempts are left" do

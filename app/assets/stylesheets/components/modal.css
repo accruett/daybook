@@ -12,8 +12,37 @@
 
 @media (max-width: 575.98px) {
   .modal-dialog {
-    width: 95%;
+    width: 90%;
     margin-left: auto;
     margin-right: auto;
+  }
+
+  .modal {
+    --bs-modal-padding: 0.875rem;
+    --bs-modal-header-padding: 0.65rem 0.875rem;
+    --bs-modal-footer-gap: 0.4rem;
+  }
+
+  .modal-title {
+    font-size: 1rem;
+  }
+
+  .modal-title small {
+    font-size: 0.75rem;
+  }
+
+  .modal-content .db-segmented {
+    --bs-nav-link-padding-y: 0.3rem;
+    --bs-nav-link-font-size: 0.8125rem;
+  }
+
+  .modal-content .db-segmented .nav-link {
+    gap: 0.3rem;
+  }
+
+  .modal-footer .btn {
+    --bs-btn-padding-y: 0.3rem;
+    --bs-btn-padding-x: 0.85rem;
+    --bs-btn-font-size: 0.875rem;
   }
 }

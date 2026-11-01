@@ -46,11 +46,10 @@
   box-shadow: var(--db-shadow);
 }
 
-.db-nav-underline {
-  --bs-nav-link-color: var(--db-muted);
-  --bs-nav-link-hover-color: var(--db-ink);
-  --bs-nav-link-font-weight: 700;
-  border-bottom: 1px solid var(--db-line);
+@media (max-width: 575.98px) {
+  .db-segmented {
+    --bs-nav-link-padding-x: 0.75rem;
+  }
 }
 
 .db-chip-tabs-wrap {

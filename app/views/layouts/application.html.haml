@@ -65,10 +65,10 @@
             - if Current.user.is_admin?
               = link_to admin_root_path, class: "btn btn-sm btn-soft", "aria-label": "Admin" do
                 %i.bi.bi-speedometer2{ "aria-hidden": "true" }
-                %span.d-none.d-md-inline.ms-1 Admin
+                %span.d-none.d-sm-inline.ms-1 Admin
             = render "layouts/application/theme_menu", theme:
             .dropdown
-              %button.btn.btn-sm.dropdown-toggle{ type: "button",
+              %button.btn.btn-sm.btn-icon-filled.dropdown-toggle{ type: "button",
                 "data-bs-toggle": "dropdown", "aria-expanded": "false", "aria-label": "Account" }
                 %i.bi.bi-person-circle.d-sm-none
                 %span.d-none.d-sm-inline= Current.user.name
