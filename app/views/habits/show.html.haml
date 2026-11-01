@@ -10,9 +10,12 @@
         %i.bi.bi-sliders.me-sm-1
         %span.d-none.d-sm-inline Subscribe
 
-- if @week[:trackers].empty?
+- if @week[:current] && @getting_started[:visible]
+  = render "habits/getting_started", steps: @getting_started, week: @week
+- elsif @week[:trackers].empty?
   = render "habits/empty_state"
-- else
+
+- if @week[:trackers].any?
   .row.g-4.align-items-start
     .col-lg-6
       = render "habits/week", week: @week

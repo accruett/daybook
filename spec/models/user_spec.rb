@@ -9,6 +9,7 @@ require 'rails_helper'
 #  ai_provider             :string
 #  email_address           :string
 #  email_confirmed_at      :datetime
+#  getting_started         :jsonb            not null
 #  is_admin                :boolean          default(FALSE)
 #  last_active_at          :datetime
 #  name                    :string           not null

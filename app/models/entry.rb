@@ -39,6 +39,7 @@ class Entry < ApplicationRecord
   validate :logged_on_unchanged, on: :update
 
   scope :chronological, -> { order(:created_at, :id) }
+  scope :habit, -> { joins(:tracker).where(tracker: { section: "habit" }) }
   scope :finance, -> { joins(:tracker).where(tracker: { section: "finance" }) }
 
   private

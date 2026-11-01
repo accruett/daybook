@@ -166,6 +166,7 @@ RSpec.describe "Habits", type: :request do
   end
 
   it "asks a user without trackers to choose some" do
+    user.update!(getting_started: { skipped_at: Time.current })
     sign_in(user)
 
     get root_path
@@ -173,6 +174,135 @@ RSpec.describe "Habits", type: :request do
     expect(response.body).to include("Choose habits to track")
     assert_select "a[href=?]", trackers_path, text: "Choose habits"
     assert_select "a", text: /Edit habits/, count: 0
+  end
+
+  describe "getting started" do
+    it "shows a new user the checklist instead of the empty state" do
+      sign_in(user)
+
+      get root_path
+
+      assert_select "#getting-started-title", "Get started with Daybook"
+      assert_select ".db-checklist-item", count: 5
+      assert_select ".db-checklist-item[aria-current=step] a.btn-primary[href=?]",
+        trackers_path, text: "Choose habits"
+      assert_select "a", text: "Log an entry", count: 0
+      expect(response.body).to include("Choose your habits first.")
+      expect(response.body).not_to include("Choose habits to track")
+    end
+
+    it "links the entry step to today's entry for the first habit" do
+      subscription = create(:tracker_subscription, user:, tracker: create(:tracker, name: "Sleep"),
+        started_on: Date.new(2026, 9, 1))
+      sign_in(user)
+
+      get root_path
+
+      assert_select ".db-checklist-item[aria-current=step] a[href=?][data-turbo-frame=entry_modal]",
+        new_entry_path(tracker_id: subscription.tracker_id, date: "2026-10-08"),
+        text: "Log an entry"
+    end
+
+    it "says the user is set up once a habit has an entry" do
+      subscription = create(:tracker_subscription, user:, started_on: Date.new(2026, 9, 1))
+      create(:entry, tracker_subscription: subscription)
+      sign_in(user)
+
+      get root_path
+
+      assert_select "#getting-started-title", "You're set up"
+      assert_select ".db-checklist-item.is-done", count: 2
+    end
+
+    it "skips getting started for good, without a toast" do
+      sign_in(user)
+
+      get root_path
+      assert_select "form[action=?] button[aria-label=?]", skip_getting_started_path,
+        "Skip getting started", text: "Skip"
+
+      post skip_getting_started_path
+
+      expect(response).to redirect_to(root_path)
+      expect(flash).to be_empty
+      expect(user.reload.getting_started["skipped_at"]).to be_present
+
+      get root_path
+
+      assert_select "#getting-started-title", count: 0
+      expect(response.body).to include("Choose habits to track")
+    end
+
+    it "skips one step and keeps the rest" do
+      sign_in(user)
+
+      post skip_getting_started_step_path("agent")
+
+      expect(response).to redirect_to(root_path)
+      expect(flash).to be_empty
+      expect(user.reload.getting_started).to eq("skipped_steps" => %w[agent])
+
+      get root_path
+
+      assert_select ".db-checklist-item.is-skipped", count: 1, text: /Try Accru AI.*Skipped/m
+      assert_select "#getting-started-title", "Get started with Daybook"
+    end
+
+    it "keeps a skipped step's link so the user can still do it" do
+      user.update!(getting_started: { skipped_steps: %w[habits] })
+      sign_in(user)
+
+      get root_path
+
+      assert_select ".db-checklist-item.is-skipped", text: /Skipped/ do
+        assert_select "a[href=?]", trackers_path, text: "Choose habits"
+        assert_select "form[action=?]", skip_getting_started_step_path("habits"), count: 0
+      end
+    end
+
+    it "doesn't count a finance entry as the first habit entry" do
+      subscription = create(:tracker_subscription, user:, tracker: create(:tracker, :finance))
+      create(:entry, tracker_subscription: subscription, data: { amount: 250 })
+      sign_in(user)
+
+      get root_path
+
+      assert_select ".db-checklist-item.is-done", count: 1, text: /Turn on Finance/
+    end
+
+    it "isn't shown on an earlier week" do
+      create(:tracker_subscription, user:, started_on: Date.new(2026, 9, 1))
+      sign_in(user)
+
+      get root_path(week: "2026-09-28")
+
+      assert_select "#getting-started-title", count: 0
+    end
+
+    it "offers Skip on every step still to do" do
+      sign_in(user)
+
+      get root_path
+
+      %w[habits entry finance agent connect].each do |step|
+        assert_select "form[action=?] button", skip_getting_started_step_path(step), text: "Skip"
+      end
+    end
+
+    it "answers 404 to skipping a step that doesn't exist" do
+      sign_in(user)
+
+      post skip_getting_started_step_path("profile")
+
+      expect(response).to have_http_status(:not_found)
+      expect(user.reload.getting_started).to eq({})
+    end
+
+    it "sends a guest who tries to skip it to sign in" do
+      post skip_getting_started_path
+
+      expect(response).to redirect_to(new_session_path)
+    end
   end
 
   it "shows Habits, Finance and Chats in the nav" do
@@ -219,6 +349,7 @@ RSpec.describe "Habits", type: :request do
   end
 
   it "asks a user with only money trackers to choose habits" do
+    user.update!(getting_started: { skipped_at: Time.current })
     create(:tracker_subscription, user: user, tracker: create(:tracker, :finance))
     sign_in(user)
 

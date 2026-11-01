@@ -34,9 +34,12 @@ RSpec.describe Accounts::Export, type: :service do
   end
 
   it "includes the account" do
+    user.update!(getting_started: { skipped_steps: %w[finance] })
+
     expect(export[:account]).to include("name" => "Asha Rao",
       "email_address" => "asha@example.com", "username" => nil, "ai_provider" => "anthropic",
-      "last_active_at" => Time.zone.local(2026, 10, 18, 9))
+      "last_active_at" => Time.zone.local(2026, 10, 18, 9),
+      "getting_started" => { "skipped_steps" => %w[finance] })
   end
 
   it "includes the username of an account without an email" do

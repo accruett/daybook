@@ -1,0 +1,48 @@
+:ruby
+  percent = 100 * steps[:finished_count] / steps[:total]
+  agent_text = "Daybook's built-in AI agent, powered by the AI you choose. " \
+    "Log an entry by typing one sentence."
+
+%section.card.db-card.mb-4{ "aria-labelledby": "getting-started-title" }
+  .card-body.d-grid.gap-3
+    .d-flex.align-items-start.justify-content-between.gap-3
+      %div
+        %h2.h5.fw-bold.mb-0#getting-started-title
+          = steps[:set_up] ? "You're set up" : "Get started with Daybook"
+        %p.small.text-body-secondary.mb-0
+          - if steps[:set_up]
+            A few more ways to use Daybook, if you want them.
+          - else
+            Two steps to your first logged day. The rest are optional.
+      = button_to "Skip", skip_getting_started_path, class: "btn btn-soft",
+        "aria-label": "Skip getting started"
+    .d-flex.align-items-center.gap-2
+      .progress.db-progress.flex-grow-1{ role: "progressbar", "aria-label": "Getting started",
+        "aria-valuenow": steps[:finished_count], "aria-valuemin": 0,
+        "aria-valuemax": steps[:total] }
+        -# haml-lint:disable InlineStyles
+        .progress-bar{ style: "width: #{percent}%" }
+      %span.small.fw-bold.text-nowrap #{steps[:finished_count]} of #{steps[:total]}
+    %ol.db-checklist
+      = render "habits/getting_started_step", steps:, key: :habits, icon: "list-check",
+        title: "Choose your habits", action: "Choose habits", path: trackers_path,
+        text: "Pick what you'll log each day, like sleep, coding or workouts."
+      - if steps[:habits] == :done
+        = render "habits/getting_started_step", steps:, key: :entry, icon: "plus-lg",
+          title: "Log your first entry", action: "Log an entry", frame: "entry_modal",
+          path: new_entry_path(tracker_id: week[:trackers].first[:tracker].id,
+            date: week[:today].iso8601),
+          text: "Tap today's circle on a habit in the week grid, or use this button."
+      - else
+        = render "habits/getting_started_step", steps:, key: :entry, icon: "plus-lg",
+          title: "Log your first entry", text: "Choose your habits first."
+      = render "habits/getting_started_step", steps:, key: :finance, icon: "wallet2",
+        title: "Turn on Finance", action: "Open Finance", path: finance_path, optional: true,
+        text: "Log income, expenses and investments, and set a monthly budget."
+      = render "habits/getting_started_step", steps:, key: :agent, icon: "stars",
+        title: "Try Accru AI", action: "Choose an AI", path: settings_ai_path, optional: true,
+        text: agent_text
+      = render "habits/getting_started_step", steps:, key: :connect, icon: "plug",
+        title: "Connect an AI app", action: "Connected apps", optional: true,
+        path: settings_connected_apps_path,
+        text: "Log from Claude, ChatGPT or another AI app."

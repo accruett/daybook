@@ -1,0 +1,32 @@
+:ruby
+  state = steps[key]
+  current = steps[:next_step] == key
+  path = local_assigns[:path]
+
+%li.db-checklist-item{ class: "is-#{state}", "aria-current": ("step" if current) }
+  %span.db-checklist-mark{ "aria-hidden": "true" }
+    - if state == :done
+      %i.bi.bi-check-lg
+    - elsif state == :skipped
+      %i.bi.bi-dash-lg
+    - else
+      %i.bi{ class: "bi-#{icon}" }
+  .db-checklist-text
+    .db-checklist-title
+      = title
+      - if local_assigns[:optional]
+        %span.badge.db-badge Optional
+    - if state == :todo
+      .small.text-body-secondary= text
+  - if state == :done
+    %span.small.fw-bold.text-tint.tint-green Done
+  - else
+    .d-flex.flex-wrap.align-items-center.gap-1
+      - if state == :skipped
+        %span.small.fw-bold.text-body-secondary.me-1 Skipped
+      - if path
+        = link_to action, path, class: current ? "btn btn-primary" : "btn btn-soft",
+          data: { turbo_frame: local_assigns[:frame] }
+      - if state == :todo
+        = button_to "Skip", skip_getting_started_step_path(key),
+          class: "btn text-body-secondary", "aria-label": "Skip #{title.downcase}"

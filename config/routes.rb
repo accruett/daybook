@@ -55,6 +55,9 @@ Rails.application.routes.draw do
   resources :trackers, only: :index do
     resource :subscription, only: %i[ create destroy ], module: :trackers
   end
+  post "getting_started/skip", to: "habits#skip_getting_started", as: :skip_getting_started
+  post "getting_started/:step/skip", to: "habits#skip_getting_started_step",
+    as: :skip_getting_started_step
   resources :entries, only: %i[ new create show edit update destroy ]
   resource :finance, only: :show, controller: "finance" do
     resource :activation, only: %i[ create destroy ], module: :finance

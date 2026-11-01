@@ -72,6 +72,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   become Settings tabs, not account-dropdown items.
 - `/` is `habits#show` for everyone: Habits for signed-in users, `marketing/show` for guests
   (no redirect, no `/habits` URL). Other signed-in pages send guests to sign-in.
+- New users get a Getting started checklist on Habits only (no tour, no separate page), from
+  `Habits::GettingStarted`. Each step ticks itself off from existing data, never a manual tick;
+  a new step needs a done rule like that. Skipping a step or the whole card goes in the
+  `users.getting_started` jsonb (`"skipped_steps"` / `"skipped_at"`), no toast.
 - Entry modal: Habits and Finance render `shared/entry_modal` (a `turbo_frame_tag
   "entry_modal"` inside Bootstrap `#entry-modal`, with `turbo_refreshes_with(method: :replace,
   scroll: :preserve)`). On success answer `turbo_stream.refresh(request_id: nil)` (a refresh with
