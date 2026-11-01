@@ -58,8 +58,6 @@
 .page-head-inline {
   flex-wrap: nowrap;
   column-gap: 0.5rem;
-  --bs-card-spacer-y: 0.225rem;
-  --bs-card-spacer-x: 1rem;
 }
 
 @media (min-width: 576px) {
@@ -69,8 +67,12 @@
 }
 
 @media (max-width: 575.98px) {
+  .page-head {
+    margin-bottom: 1rem;
+  }
+
   .page-title {
-    font-size: 1.6rem;
+    font-size: 1.35rem;
   }
 
   .page-head-toolbar .page-title {

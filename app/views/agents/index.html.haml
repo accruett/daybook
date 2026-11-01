@@ -1,11 +1,10 @@
 - content_for :title, "Chats · Daybook"
 - content_for :head, turbo_refreshes_with(method: :replace, scroll: :preserve)
 
-.card.db-card.mb-4
-  .card-body.page-head.page-head-toolbar.page-head-inline.mb-0
-    .d-flex.align-items-baseline.gap-2
-      %h1.page-title.mb-0 Chats
-      %p.page-subtitle.mb-0 with Daybook
+.page-head.page-head-toolbar.page-head-inline
+  .d-flex.align-items-baseline.gap-2
+    %h1.page-title.mb-0 Chats
+    %p.page-subtitle.mb-0 with Daybook
 
 - if @history[:days].empty?
   .card.db-card.empty-state
@@ -17,15 +16,16 @@
         Tap Ask Accru AI and say what you did. Your chats show up here, and you can pick one
         up again if Accru AI asked you something today.
 - else
-  .d-grid.gap-4
+  .d-grid.gap-3
     - @history[:days].each do |day|
-      %section.card.db-card-outline
-        .card-body
-          %h2.db-group-title= chat_day(day[:date])
-          %ul.list-unstyled.d-grid.gap-2.mb-0
-            - day[:chats].each do |chat|
-              %li.card.db-card.db-card-tile{ class: ("is-selected" if chat[:state] == :waiting) }
-                = render "agents/chat_row", chat:
+      %section.card.db-card.db-card-group
+        .card-header.d-flex.align-items-baseline.gap-2
+          %h2.db-group-title.m-0= chat_day(day[:date])
+          %span.db-meta.ms-auto= pluralize(day[:chats].size, "chat")
+        %ul.list-group.list-group-flush.db-list
+          - day[:chats].each do |chat|
+            %li.list-group-item{ class: ("is-selected" if chat[:state] == :waiting) }
+              = render "agents/chat_row", chat:
   %p.small.text-body-secondary.text-center.mt-4
     Chats are kept for 30 days. The entries they logged stay.
 

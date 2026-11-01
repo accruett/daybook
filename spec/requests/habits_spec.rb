@@ -87,9 +87,9 @@ RSpec.describe "Habits", type: :request do
         .to include("₹41,250", "₹41,890", "₹42,340")
       assert_select ".marketing-swap-to.marketing-at-179 > [aria-label='Month summary'] " \
         ".db-stat-value", "₹42,340"
-      expect(css_select(".is-habits .marketing-tile .fw-bold").map(&:text))
+      expect(css_select(".is-habits .marketing-tile .db-tile-title").map(&:text))
         .to eq([ "Deep work", "Sleep" ])
-      expect(css_select(".is-finance .marketing-tile .fw-bold").map(&:text))
+      expect(css_select(".is-finance .marketing-tile .db-tile-title").map(&:text))
         .to eq([ "Food", "Groceries" ])
       assert_select ".is-agent .agent-chip", text: /Expense · ₹450 · Food/
       assert_select ".is-agent .marketing-link-arrow", 2
@@ -415,8 +415,9 @@ RSpec.describe "Habits", type: :request do
       assert_select ".db-group-title", count: 2 do |titles|
         expect(titles.map { it.text.squish }).to eq([ "Thursday 8 Oct", "Tuesday 6 Oct" ])
       end
-      assert_select ".db-group:first-of-type .db-card-tile .db-tile-value",
-        text: "1h 35m"
+      assert_select ".db-card-group:first-of-type", text: /1 entry/ do
+        assert_select ".db-list .list-group-item .db-tile-value", text: "1h 35m"
+      end
       assert_select "a[href=?][data-turbo-frame=entry_modal]", entry_path(entry), text: /View/
       assert_select "a[href=?][data-turbo-frame=entry_modal]", edit_entry_path(entry)
       assert_select "form[action=?][data-turbo-confirm] button", entry_path(entry), text: /Delete/

@@ -281,7 +281,13 @@ body:has(.agent-panel.show) {
 
 @media (max-width: 575.98px) {
   .agent-fab-dock {
-    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .agent-fab {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.2rem;
   }
 
   .offcanvas.agent-panel {

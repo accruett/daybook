@@ -642,7 +642,10 @@
   box-shadow: 0 0 0 0.25rem rgba(var(--db-accent-rgb), 0.25);
 }
 
-.marketing-stage .db-card-tile.is-new,
+.marketing-stage .db-list .is-new {
+  background: rgba(var(--db-accent-rgb), 0.08);
+}
+
 .marketing-stage .agent-chip.is-new {
   box-shadow:
     0 0 0 2px var(--db-accent),
@@ -815,8 +818,10 @@
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.25fr);
   }
 
-  .marketing-page.is-habits .db-card-outline {
+  .marketing-page.is-habits .marketing-entries {
     height: 27.25rem;
+    margin: -0.5rem;
+    padding: 0.5rem;
     overflow: hidden;
   }
 }
@@ -826,7 +831,7 @@
     --marketing-zoom: 0.8;
   }
 
-  .marketing-page .card:has(> .page-head),
+  .marketing-page .page-head,
   .marketing-page .marketing-fab,
   .marketing-page.is-habits .marketing-page-cols > .db-card,
   .marketing-page .marketing-summary {
@@ -1179,11 +1184,6 @@
   overflow: hidden;
 }
 
-.marketing-group {
-  margin: 0 -0.25rem -0.25rem;
-  padding: 0 0.25rem 0.25rem;
-}
-
 .marketing-asks {
   display: grid;
   gap: 1rem;
@@ -1293,11 +1293,8 @@
 }
 
 .is-playing .marketing-tile {
-  animation:
-    marketing-tile calc(0.55s * var(--marketing-pace)) ease-out
-      var(--marketing-at) both,
-    marketing-ring calc(1.4s * var(--marketing-pace)) ease-out
-      calc(var(--marketing-at) + 0.55s * var(--marketing-pace)) both;
+  animation: marketing-tile calc(0.55s * var(--marketing-pace)) ease-out
+    var(--marketing-at) both;
 }
 
 .is-playing .marketing-land {
@@ -1493,8 +1490,8 @@
     align-items: stretch;
   }
 
-  .marketing-page.is-habits .db-card-outline,
-  .marketing-page.is-finance .db-card-outline {
+  .marketing-page.is-habits .marketing-entries,
+  .marketing-page.is-finance .marketing-entries {
     height: auto;
     overflow: hidden;
   }
@@ -1810,19 +1807,6 @@
     max-height: 6rem;
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes marketing-ring {
-  from {
-    box-shadow:
-      0 0 0 2px var(--db-accent),
-      0 0 0 0.5rem rgba(var(--db-accent-rgb), 0.25);
-  }
-  to {
-    box-shadow:
-      0 0 0 2px var(--db-accent),
-      var(--db-shadow);
   }
 }
 

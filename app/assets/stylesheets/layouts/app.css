@@ -50,7 +50,11 @@
 }
 
 @media (max-width: 575.98px) {
+  .app-tabbar-link {
+    padding: 0.55rem 0;
+  }
+
   body:has(.app-tabbar) main {
-    padding-bottom: 7.25rem !important;
+    padding-bottom: 8rem !important;
   }
 }

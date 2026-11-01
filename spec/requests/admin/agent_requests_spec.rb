@@ -68,10 +68,10 @@ RSpec.describe "Admin agent requests", type: :request do
     get admin_agent_request_path(conversation)
 
     expect(response).to have_http_status(:ok)
-    assert_select "li.card", 2
-    assert_select "li.card:nth-child(1)",
+    assert_select ".db-list li", 2
+    assert_select ".db-list li:nth-child(1)",
       text: /Turn 1.*1 credit.*Spent 450 on lunch.*Which category\?/m
-    assert_select "li.card:nth-child(2)", text: /Turn 2.*follow-up.*RubyLLM::Error.*Eating out/m
+    assert_select ".db-list li:nth-child(2)", text: /Turn 2.*follow-up.*RubyLLM::Error.*Eating out/m
   end
 
   it "adds up a conversation's turns, with an unknown cost shown as a dash" do

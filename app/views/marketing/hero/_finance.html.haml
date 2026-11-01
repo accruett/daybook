@@ -23,15 +23,14 @@
       %span.btn.btn-primary.marketing-fab.mx-1
         %i.bi.bi-stars
         Ask Accru AI
-      .card.db-card.mb-4
-        .card-body.page-head.page-head-toolbar.page-head-inline.mb-0
-          %p.page-title.mb-0 Finance
-          .pager
-            %span.pager-step
-              %i.bi.bi-chevron-left
-            %span.pager-label October
-            %span.pager-step.is-disabled
-              %i.bi.bi-chevron-right
+      .page-head.page-head-toolbar.page-head-inline
+        %p.page-title.mb-0 Finance
+        .pager
+          %span.pager-step
+            %i.bi.bi-chevron-left
+          %span.pager-label October
+          %span.pager-step.is-disabled
+            %i.bi.bi-chevron-right
       .marketing-page-cols
         .marketing-summary
           .marketing-swap.d-grid
@@ -51,26 +50,24 @@
               .progress.db-progress
                 -# haml-lint:disable InlineStyles
                 .progress-bar.tint-red{ style: "width: 84%" }
-        .card.db-card-outline
-          .card-body.db-chip-tabs-wrap
+        .card.db-card.marketing-entries
+          .card-header.db-chip-tabs-wrap.p-2
             .db-chip-tabs
               - [ [ "Income", 2 ], [ "Expenses", 18 ], [ "Investments", 3 ] ].each do |name, count|
                 .db-chip-tab{ class: ("is-current" if name == "Expenses") }
                   %span.db-chip-tab-link
                     %span.db-chip-tab-name= name
                     %span.badge.db-badge= count
-            %hr
-            %ul.list-unstyled.d-grid.gap-2.mb-0
-              - expenses.each do |day, date, category, details, amount, at|
-                - new_class = "is-new marketing-tile marketing-at-#{at}" if at
-                %li.card.db-card.db-card-tile{ class: new_class }
-                  .card-body.db-tile-row
-                    .db-tile-date
-                      %span= day
-                      %b= date
-                    .flex-grow-1.min-w-0
-                      .fw-bold= category
-                      .d-flex.flex-wrap.gap-1.mt-1
-                        - details.each do |detail|
-                          %span.badge.db-badge= detail
-                    .db-tile-value= rupees(amount)
+          %ul.list-group.list-group-flush.db-list
+            - expenses.each do |day, date, category, details, amount, at|
+              - new_class = "is-new marketing-tile marketing-at-#{at}" if at
+              %li.list-group-item.db-tile-row{ class: new_class }
+                .db-tile-date
+                  %span= day
+                  %b= date
+                .flex-grow-1.min-w-0
+                  .db-tile-title= category
+                  .d-flex.flex-wrap.gap-1.mt-1
+                    - details.each do |detail|
+                      %span.badge.db-badge= detail
+                .db-tile-value= rupees(amount)

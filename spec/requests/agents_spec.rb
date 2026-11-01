@@ -207,10 +207,10 @@ RSpec.describe "Agents", type: :request do
 
       expect(response).to have_http_status(:ok)
       assert_select ".app-nav .nav-link[aria-current=page]", text: "Chats"
-      assert_select ".db-card-tile.is-selected a[href=?][data-turbo-stream]",
+      assert_select ".db-list .list-group-item.is-selected a[href=?][data-turbo-stream]",
         chat_path(conversation),
         text: /slept at 11:40.*What time did you wake up\?.*Waiting for your answer/m
-      assert_select ".db-card-outline .db-card-tile", count: 1
+      assert_select ".db-card-group .db-list .list-group-item", count: 1
       assert_select "#agent-panel"
     end
 

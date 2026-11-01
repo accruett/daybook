@@ -4,29 +4,28 @@
             [ "Left over", [ month[:left_over], 0 ].max, nil ] ]
   base = [ income, spent + invested ].max
 
-%section.d-grid.gap-3{ "aria-label": "Month summary" }
-  .row.g-3
-    - [ [ "Income", income ], [ "Spent", spent ], [ "Invested", invested ],
-        [ "Left over", month[:left_over] ] ].each do |label, amount|
-      .col-6
-        .card.db-card.h-100
-          .card-body
-            .db-stat-label= label
-            .db-stat-value{ class: ("text-primary" if label == "Left over") }= rupees(amount)
-  .card.db-card
-    .card-body.d-grid.gap-3
-      - if income.positive?
-        .progress-stacked.db-progress{ "aria-hidden": "true" }
-          - parts.each do |_label, amount, tint|
-            -# haml-lint:disable InlineStyles
-            .progress{ style: "width: #{(100 * amount / base).round(1)}%" }
-              .progress-bar{ class: tint }
-        .db-legend
-          - parts.each do |label, amount, tint|
-            %span
-              %i.db-dot{ class: tint }
-              #{label} #{(100 * amount / income).round}%
-              .d-none.d-sm-inline of income
-      - else
-        .db-legend
-          %span Your month's split shows once you log income.
+%section.card.db-card-tint{ "aria-label": "Month summary" }
+  .card-body.d-grid.gap-3
+    .row.g-2
+      - [ [ "Income", income ], [ "Spent", spent ], [ "Invested", invested ],
+          [ "Left over", month[:left_over] ] ].each do |label, amount|
+        .col-6
+          .card.db-card.db-card-tile.h-100
+            .card-body
+              .db-stat-label= label
+              .db-stat-value{ class: ("text-primary" if label == "Left over") }= rupees(amount)
+    - if income.positive?
+      .progress-stacked.db-progress{ "aria-hidden": "true" }
+        - parts.each do |_label, amount, tint|
+          -# haml-lint:disable InlineStyles
+          .progress{ style: "width: #{(100 * amount / base).round(1)}%" }
+            .progress-bar{ class: tint }
+      .db-legend
+        - parts.each do |label, amount, tint|
+          %span
+            %i.db-dot{ class: tint }
+            #{label} #{(100 * amount / income).round}%
+            .d-none.d-sm-inline of income
+    - else
+      .db-legend
+        %span Your month's split shows once you log income.

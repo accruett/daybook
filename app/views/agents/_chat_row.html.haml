@@ -1,12 +1,12 @@
 = link_to chat_path(chat[:id]), data: { turbo_stream: true },
-  class: "card-body db-tile-link flex-column align-items-stretch gap-1" do
+  class: "db-tile-link flex-column align-items-stretch gap-1" do
   .db-tile-row
     - if chat[:entries].any?
       = tracker_icon(chat[:entries].first.tracker)
     - else
       %span.db-icon.tint-blue{ "aria-hidden": "true" }
         %i.bi.bi-stars
-    .flex-grow-1.min-w-0.fw-bold.text-truncate= chat[:message]
+    .db-tile-title.flex-grow-1.min-w-0.text-truncate= chat[:message]
     .flex-shrink-0.small.text-body-secondary.d-none.d-sm-block
       = chat_time(chat[:at])
       - if chat[:messages] > 1

@@ -47,14 +47,15 @@ RSpec.describe "Finance", type: :request do
 
       assert_select ".row > .col-lg-6", count: 2
       assert_select ".col-lg-6:first-child > section[aria-label='Month summary']"
-      assert_select ".col-lg-6:last-child > .db-card-outline .db-chip-tabs"
+      assert_select ".col-lg-6:last-child > .db-card .card-header .db-chip-tabs"
     end
 
-    it "shows the month's totals as four cards, two to a row, above the split" do
+    it "shows the month's totals as four cards, two to a row, in one tinted card" do
       get finance_path
 
-      assert_select "[aria-label='Month summary'] .col-6 > .db-card .db-stat-label", count: 4
-      assert_select "[aria-label='Month summary'] .row + .db-card .db-legend"
+      assert_select ".db-card-tint[aria-label='Month summary'] .col-6 > .db-card .db-stat-label",
+        count: 4
+      assert_select "[aria-label='Month summary'] .row ~ .db-legend"
     end
 
     it "offers the tab's suggestion to Accru AI when the tab is empty" do
@@ -73,7 +74,7 @@ RSpec.describe "Finance", type: :request do
       get finance_path(tab: "expense")
 
       expect(response.body).to include("Expenses · October 2026")
-      assert_select ".db-card-outline .db-card-tile .db-tile-value", text: "₹1,23,456"
+      assert_select ".db-list .list-group-item .db-tile-value", text: "₹1,23,456"
     end
 
     it "opens each entry in the entry modal, with a menu to view, edit or delete it" do
@@ -82,7 +83,7 @@ RSpec.describe "Finance", type: :request do
 
       get finance_path(tab: "expense")
 
-      assert_select ".db-card-tile" do
+      assert_select ".db-list .list-group-item" do
         assert_select "a.db-tile-link[href=?][data-turbo-frame=entry_modal]",
           entry_path(entry)
         assert_select ".dropdown-menu a[href=?]", entry_path(entry), text: /View/

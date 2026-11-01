@@ -62,27 +62,10 @@
   font-weight: 800;
 }
 
-.db-group + .db-group {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--db-line);
-}
-
 .db-group-title {
   margin: 0 0 0.5rem 0.25rem;
   font-size: 0.875rem;
   font-weight: 700;
-}
-
-@media (min-width: 992px) {
-  .db-card-scroll .db-group-title {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    margin-left: 0;
-    padding: 0.25rem 0.25rem 0.5rem;
-    background: var(--db-paper);
-  }
 }
 
 .db-group-title span {

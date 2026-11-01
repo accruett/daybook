@@ -4,47 +4,45 @@
   month_name = l(@month[:date], format: "%B %Y")
   entry_date = finance_entry_date(@month).iso8601
 
-.card.db-card.mb-4
-  .card-body.page-head.page-head-toolbar.page-head-inline.mb-0
-    %h1.page-title.mb-0 Finance
-    .pager.pager-sm{ role: "group", "aria-label": "Month" }
-      = link_to finance_month_path(@month[:date].prev_month, @tab),
-        class: "pager-step", "aria-label": "Previous month" do
-        %i.bi.bi-chevron-left
-      %span.pager-label
-        %span.d-none.d-sm-inline= month_name
-        %span.d-sm-none= l(@month[:date], format: "%b %Y")
-      - if @month[:current]
-        %span.pager-step.is-disabled{ "aria-label": "Next month",
-          "aria-disabled": "true" }
-          %i.bi.bi-chevron-right
-      - else
-        = link_to finance_month_path(@month[:date].next_month, @tab),
-          class: "pager-step", "aria-label": "Next month" do
-          %i.bi.bi-chevron-right
-    .page-head-title.d-flex.align-items-center.gap-2
-      = link_to new_entry_path(tracker_id: @tracker.id, date: entry_date),
-        class: "btn btn-primary", data: { turbo_frame: "entry_modal" }, "aria-label": "Add entry" do
-        %i.bi.bi-plus-lg
-        %span.d-none.d-sm-inline Add entry
-      .dropdown
-        %button.btn.btn-outline-secondary{ type: "button", "data-bs-toggle": "dropdown",
-          "aria-expanded": "false", "aria-label": "Finance options" }
-          %i.bi.bi-three-dots
-        .dropdown-menu.dropdown-menu-end
-          = button_to finance_activation_path, method: :delete, class: "dropdown-item text-danger",
-            form: { data: { turbo_confirm: "Turn off Finance? Your entries are kept." } } do
-            %i.bi.bi-power.me-2
-            Turn off Finance
+.page-head.page-head-toolbar.page-head-inline
+  %h1.page-title.mb-0 Finance
+  .pager.pager-sm{ role: "group", "aria-label": "Month" }
+    = link_to finance_month_path(@month[:date].prev_month, @tab),
+      class: "pager-step", "aria-label": "Previous month" do
+      %i.bi.bi-chevron-left
+    %span.pager-label
+      %span.d-none.d-sm-inline= month_name
+      %span.d-sm-none= l(@month[:date], format: "%b %Y")
+    - if @month[:current]
+      %span.pager-step.is-disabled{ "aria-label": "Next month",
+        "aria-disabled": "true" }
+        %i.bi.bi-chevron-right
+    - else
+      = link_to finance_month_path(@month[:date].next_month, @tab),
+        class: "pager-step", "aria-label": "Next month" do
+        %i.bi.bi-chevron-right
+  .page-head-title.d-flex.align-items-center.gap-2
+    = link_to new_entry_path(tracker_id: @tracker.id, date: entry_date),
+      class: "btn btn-primary", data: { turbo_frame: "entry_modal" }, "aria-label": "Add entry" do
+      %i.bi.bi-plus-lg
+      %span.d-none.d-sm-inline Add entry
+    .dropdown
+      %button.btn.btn-outline-secondary{ type: "button", "data-bs-toggle": "dropdown",
+        "aria-expanded": "false", "aria-label": "Finance options" }
+        %i.bi.bi-three-dots
+      .dropdown-menu.dropdown-menu-end
+        = button_to finance_activation_path, method: :delete, class: "dropdown-item text-danger",
+          form: { data: { turbo_confirm: "Turn off Finance? Your entries are kept." } } do
+          %i.bi.bi-power.me-2
+          Turn off Finance
 
 .row.g-4.align-items-start
-  .col-lg-6
+  .col-lg-6.d-grid.gap-3
     = render "finance/summary", month: @month
-    %hr
     = render "finance/budget", budget: @budget, month: @month
   .col-lg-6
-    .card.db-card-outline.db-card-scroll
-      .card-body.db-chip-tabs-wrap
+    .card.db-card.db-card-scroll
+      .card-header.db-chip-tabs-wrap.p-2
         %nav.db-chip-tabs{ "aria-label": "Finance sections" }
           - @trackers.each do |tracker|
             .db-chip-tab{ class: ("is-current" if tracker == @tracker) }
@@ -60,7 +58,7 @@
                 %span.badge.db-badge
                   = count
                   %span.d-sm-none= "entry".pluralize(count)
-        %hr
+      .card-body.p-0
         = render "finance/entries", title: "#{FinanceHelper::TABS[@tab]} · #{month_name}",
           entries: @month[@tab.to_sym][:entries], tracker: @tracker
 

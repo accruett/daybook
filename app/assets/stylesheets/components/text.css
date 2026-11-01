@@ -76,8 +76,16 @@
 }
 
 @media (max-width: 575.98px) {
+  .db-stat-value {
+    font-size: 1.2rem;
+  }
+
+  .db-stat-value-lg {
+    font-size: 1.35rem;
+  }
+
   .db-legend {
     gap: 0.35rem 0.9rem;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
 }

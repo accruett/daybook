@@ -59,8 +59,10 @@
 
 .db-chip-tabs {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.25rem;
   padding: 0.25rem;
+  border-radius: 1rem;
+  background: var(--db-surface-2);
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -71,14 +73,12 @@
   flex: none;
   align-items: center;
   padding: 0 0.9rem;
-  border-radius: 999px;
-  background: var(--db-surface);
-  box-shadow: var(--db-shadow);
+  border-radius: 0.75rem;
 }
 
 .db-chip-tab.is-current {
-  background: var(--db-accent-soft);
-  box-shadow: none;
+  background: var(--db-surface);
+  box-shadow: var(--db-shadow);
 }
 
 .db-chip-tab-add {
@@ -114,14 +114,12 @@
   .db-chip-tabs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 0 0 0.25rem;
     overflow: visible;
   }
 
   .db-chip-tab {
     position: relative;
     padding: 0;
-    border-radius: 1rem;
   }
 
   .db-chip-tab-add {
@@ -137,7 +135,8 @@
     align-items: flex-start;
     gap: 0.1rem;
     width: 100%;
-    padding: 0.65rem 0.75rem;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.85rem;
   }
 
   .db-chip-tab-name {

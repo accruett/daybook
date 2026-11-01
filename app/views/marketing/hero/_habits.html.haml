@@ -20,15 +20,14 @@
       %span Finance
       %span Chats
     .marketing-page-body
-      .card.db-card.mb-4
-        .card-body.page-head.page-head-toolbar.page-head-inline.mb-0
-          %p.page-title.mb-0 Habits
-          .pager
-            %span.pager-step
-              %i.bi.bi-chevron-left
-            %span.pager-label 19 – 25 Oct
-            %span.pager-step
-              %i.bi.bi-chevron-right
+      .page-head.page-head-toolbar.page-head-inline
+        %p.page-title.mb-0 Habits
+        .pager
+          %span.pager-step
+            %i.bi.bi-chevron-left
+          %span.pager-label 19 – 25 Oct
+          %span.pager-step
+            %i.bi.bi-chevron-right
       .marketing-page-cols
         .card.db-card
           .px-2.pt-3
@@ -63,22 +62,23 @@
                         = render "marketing/hero/swap", from: before, to: count, at:
                       - else
                         = count
-        .card.db-card-outline
-          .card-body
-            - groups.each do |day, date, group_at, entries|
-              .db-group{ class: ("marketing-group marketing-at-#{group_at}" if group_at) }
-                %p.db-group-title
+        .marketing-entries.d-grid.gap-3.align-content-start
+          - groups.each do |day, date, group_at, entries|
+            - group_class = "marketing-group marketing-at-#{group_at}" if group_at
+            .card.db-card.db-card-group{ class: group_class }
+              .card-header.d-flex.align-items-baseline.gap-2
+                %p.db-group-title.m-0
                   = day
                   %span= date
-                %ul.list-unstyled.d-grid.gap-2.mb-0
-                  - entries.each do |name, icon, tint, tag, value, at|
-                    - new_class = "is-new marketing-tile marketing-at-#{at}" if at
-                    %li.card.db-card.db-card-tile{ class: new_class }
-                      .card-body.db-tile-row
-                        %span.db-icon{ class: "tint-#{tint}" }
-                          %i.bi{ class: "bi-#{icon}" }
-                        .flex-grow-1.min-w-0
-                          .fw-bold= name
-                          .d-flex.flex-wrap.gap-1.mt-1
-                            %span.badge.db-badge= tag
-                        .db-tile-value= value
+                %span.db-meta.ms-auto= pluralize(entries.size, "entry")
+              %ul.list-group.list-group-flush.db-list
+                - entries.each do |name, icon, tint, tag, value, at|
+                  - new_class = "is-new marketing-tile marketing-at-#{at}" if at
+                  %li.list-group-item.db-tile-row{ class: new_class }
+                    %span.db-icon{ class: "tint-#{tint}" }
+                      %i.bi{ class: "bi-#{icon}" }
+                    .flex-grow-1.min-w-0
+                      .db-tile-title= name
+                      .d-flex.flex-wrap.gap-1.mt-1
+                        %span.badge.db-badge= tag
+                    .db-tile-value= value

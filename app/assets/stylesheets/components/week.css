@@ -128,7 +128,7 @@
 @media (max-width: 575.98px) {
   .week-table .tracker-col {
     width: 7rem;
-    font-size: 0.74rem;
+    font-size: 0.78rem;
   }
 
   .week-table .days-col {
@@ -143,7 +143,7 @@
 
   .week-table thead th {
     padding-bottom: 0.4rem;
-    font-size: 0.66rem;
+    font-size: 0.72rem;
   }
 
   .dayhead {

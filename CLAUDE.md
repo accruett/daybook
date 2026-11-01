@@ -138,6 +138,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Anything card-like is a `.card` with a `db-card*` modifier, never a hand-made box; a one-off
   tweak is an inline `style` setting `--bs-card-*` vars (with `-# haml-lint:disable
   InlineStyles`). Check `components/` for an existing class before adding one.
+- Similar things share one surface: a list (a day's entries, a finance tab) is one `.db-card`
+  with `.list-group.list-group-flush.db-list` rows, not a card per item; `db-card-group` gives
+  it a grey header strip. Totals sit together in a `db-card-tint` card. Page heads have no card.
 
 ## Email
 
