@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_01_063828) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_08_194326) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -173,6 +173,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_01_063828) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "suggestion"
+    t.jsonb "reminders", default: [], null: false
     t.index ["user_id", "key"], name: "index_trackers_on_user_id_and_key", unique: true, nulls_not_distinct: true
     t.check_constraint "color::text = ANY (ARRAY['green'::character varying::text, 'blue'::character varying::text, 'violet'::character varying::text, 'orange'::character varying::text, 'red'::character varying::text, 'teal'::character varying::text])", name: "trackers_color_valid"
     t.check_constraint "jsonb_typeof(fields) = 'array'::text", name: "trackers_fields_is_array"
@@ -192,6 +193,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_01_063828) do
     t.string "username"
     t.datetime "recovery_codes_saved_at"
     t.jsonb "getting_started", default: {}, null: false
+    t.boolean "reminders_on", default: false, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["last_active_at"], name: "index_users_on_last_active_at"
     t.index ["username"], name: "index_users_on_username", unique: true

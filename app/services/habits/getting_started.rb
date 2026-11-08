@@ -1,6 +1,6 @@
 module Habits
   class GettingStarted
-    STEPS = %w[habits entry finance agent connect].freeze
+    STEPS = %w[habits entry finance agent connect notifications].freeze
 
     def self.call(user:)
       new(user:).call
@@ -20,13 +20,14 @@ module Habits
         agent: @user.agent_on?,
         connect: Doorkeeper::Application.authorized_for(@user).exists?
       }
+      done[:notifications] = @user.reminders_on? if @user.email_address?
       skipped = @user.getting_started.fetch("skipped_steps", [])
-      steps = STEPS.to_h do |step|
-        [ step.to_sym, state(done.fetch(step.to_sym), skipped.include?(step)) ]
+      steps = done.to_h do |step, step_done|
+        [ step, state(step_done, skipped.include?(step.to_s)) ]
       end
 
       steps.merge(
-        total: STEPS.size,
+        total: steps.size,
         finished_count: steps.values.count { |state| state != :todo },
         next_step: steps.key(:todo),
         set_up: steps[:habits] == :done && steps[:entry] == :done,

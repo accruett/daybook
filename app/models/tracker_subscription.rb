@@ -29,6 +29,9 @@ class TrackerSubscription < ApplicationRecord
   has_many :entries, dependent: :destroy
 
   scope :active, -> { where(active: true) }
+  scope :in_catalogue_order, -> {
+    eager_load(:tracker).order("trackers.section DESC", "trackers.position")
+  }
 
   validates :started_on, presence: true
   validates :tracker_id, uniqueness: { scope: :user_id }

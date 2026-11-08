@@ -1,0 +1,13 @@
+%p
+  Hi #{@user.name},
+%p Time to log these in Daybook:
+%ul
+  - @reminders.each do |reminder|
+    %li
+      = link_to reminder[:name], section_url(reminder[:section])
+      · #{reminder[:text]}
+= render "shared/email_button", label: "Open Daybook",
+  url: section_url(@reminders.first[:section])
+%p.fallback
+  You get these because you turned on reminders in Daybook.
+  = link_to "Turn them off", @unsubscribe_url

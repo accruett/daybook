@@ -184,7 +184,7 @@ RSpec.describe "Habits", type: :request do
       get root_path
 
       assert_select "#getting-started-title", "Get started with Daybook"
-      assert_select ".db-checklist-item", count: 5
+      assert_select ".db-checklist-item", count: 6
       assert_select ".db-checklist-item[aria-current=step] a.btn-primary[href=?]",
         trackers_path, text: "Choose habits"
       assert_select "a", text: "Log an entry", count: 0

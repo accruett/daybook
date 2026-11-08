@@ -13,6 +13,7 @@ require "rails_helper"
 #  key         :string           not null
 #  name        :string           not null
 #  position    :integer          default(0), not null
+#  reminders   :jsonb            not null
 #  section     :string           default("habit"), not null
 #  suggestion  :string
 #  created_at  :datetime         not null

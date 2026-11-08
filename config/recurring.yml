@@ -23,3 +23,6 @@ production:
   oauth_notify_expiring:
     command: "Oauth::NotifyExpiringConnections.call"
     schedule: every day at 9am Asia/Kolkata
+  reminders_send:
+    command: "Reminders::Send.call"
+    schedule: 0 9,15,21 * * * Asia/Kolkata

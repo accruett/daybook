@@ -15,6 +15,7 @@ require 'rails_helper'
 #  name                    :string           not null
 #  password_digest         :string           not null
 #  recovery_codes_saved_at :datetime
+#  reminders_on            :boolean          default(FALSE), not null
 #  username                :string
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null

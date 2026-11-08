@@ -41,6 +41,10 @@ Rails.application.routes.draw do
     end
     resources :connected_apps, only: %i[ index destroy ]
     resource :ai, only: %i[ show update ], controller: "ai"
+    resource :notifications, only: %i[ show update ] do
+      get :unsubscribe
+      post :unsubscribe, action: :confirm_unsubscribe
+    end
   end
   get "oauth/authorized_applications", to: redirect("/settings/connected_apps")
   namespace :admin do

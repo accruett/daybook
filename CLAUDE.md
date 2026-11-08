@@ -47,6 +47,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   budget into the current month only; browsing past months writes nothing. Save through
   `Finance::SetBudget`.
 
+## Domain: reminders
+
+- A built-in tracker's `reminders` jsonb (`db/seeds/trackers.rb`) lists `{ hour, text, wday,
+  logged_with }`; `wday` makes it weekly, and `logged_with` narrows what counts as logged (a
+  Meals reminder checks its own `meal` option). Keep to the send times 9am, 3pm and 9pm: more
+  times mean more emails a day.
+- Opt-in via `users.reminders_on`, switched in Settings → Notifications. `Reminders::Send` runs
+  only at the send times (`config/recurring.yml`, in Asia/Kolkata, checked against the seeds) and
+  sends one email per user listing what `Reminders::Due` finds, skipping what's
+  already logged (a weekly reminder looks back 7 days) and users inactive for 14 days. `Due`
+  knows nothing about email, so a later push channel can reuse it.
+- Reminder emails carry tracker names and prompts, never logged values, and a one-click
+  unsubscribe (`List-Unsubscribe`, signed token, no sign-in). Opening the link changes nothing;
+  only the POST does, because mail scanners open links. No-email accounts get no reminders.
+
 ## Domain: entries
 
 - `Entry` belongs to a `TrackerSubscription` (user > subscription > entries); reach them via
@@ -197,9 +212,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Settings
 
-- Tabs are separate pages under `namespace :settings` (Account, Connected apps, Accru AI), each
-  starting with `render "settings/header", tab:, subtitle:` (tab passed explicitly so failed
-  PATCHes land right). Add a tab by adding its link there; no Bootstrap JS tabs.
+- Tabs are separate pages under `namespace :settings` (Account, Connected apps, Accru AI,
+  Notifications), each starting with `render "settings/header", tab:, subtitle:` (tab passed
+  explicitly so failed PATCHes land right). Add a tab by adding its link there; no Bootstrap JS tabs.
 - Account features go on `/settings/account`, controllers under `Settings::Account::`, services
   under `Accounts::`. Its `show` has strict locals (`user:`, `delete_attempts_left:`) that every
   rendering controller passes.

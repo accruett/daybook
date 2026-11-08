@@ -1,0 +1,46 @@
+- content_for :title, "Notification settings · Daybook"
+
+= render "settings/header", tab: :notifications,
+  subtitle: "Email reminders to log what you track."
+
+- if Current.user.email_address?
+  .card.db-card.mb-3
+    .card-body.d-flex.align-items-center.justify-content-between.gap-3
+      %div
+        %h2.card-title.mb-1 Reminder emails
+        %p.small.text-body-secondary.mb-0
+          Up to three emails a day at the times below, only for what you track and haven't logged.
+          They pause if you haven't used Daybook for 14 days.
+      = button_to settings_notifications_path, method: :patch,
+        params: { user: { reminders_on: !Current.user.reminders_on? } },
+        class: "db-switch", role: "switch", "aria-checked": Current.user.reminders_on?.to_s,
+        "aria-label": "Reminder emails", form: { class: "d-flex" } do
+        %span.db-switch-knob
+
+  - if @schedule.any?
+    .d-grid.gap-3
+      - @schedule.each do |slot|
+        %section.card.db-card.db-card-group
+          .card-header
+            %h3.db-group-title.m-0= slot[:time]
+          %ul.list-group.list-group-flush.db-list
+            - slot[:reminders].each do |reminder|
+              %li.list-group-item.db-tile-row
+                = tracker_icon(reminder[:tracker])
+                .min-w-0
+                  .db-tile-title
+                    = reminder[:tracker].name
+                    - if reminder[:weekday]
+                      %span.badge.db-badge.ms-1 #{reminder[:weekday]}s
+                  .small.text-body-secondary= reminder[:text]
+  - else
+    %p.small.text-body-secondary
+      Nothing to remind you about yet.
+      = link_to "Choose your habits", trackers_path
+      to see their reminder times here.
+- else
+  .card.db-card
+    .card-body
+      %h2.card-title.mb-1 Reminder emails
+      %p.small.text-body-secondary.mb-0
+        Reminders are sent by email, so they aren't available on a no-email account.

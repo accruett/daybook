@@ -1,0 +1,7 @@
+- content_for :title, "Reminders off · Daybook"
+
+%h1.auth-title Reminders are off
+%p.auth-lead
+  You won't get any more reminder emails. To turn them back on, go to Notifications in
+  = succeed "." do
+    = link_to "Settings", settings_notifications_path

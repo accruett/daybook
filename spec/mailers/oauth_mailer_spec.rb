@@ -15,6 +15,13 @@ RSpec.describe OauthMailer, type: :mailer do
       expect(mail.subject).to eq("Your Claude connection to Daybook expires tomorrow")
     end
 
+    it "keeps punctuation readable in the text part" do
+      user.update!(name: "Asha O'Brien")
+      claude.update!(name: "Claude & Co")
+
+      expect(mail.text_part.body.decoded).to include("Hi Asha O'Brien", "Claude & Co has been")
+    end
+
     it "has a See connected apps button" do
       expect(mail.html_part.body.decoded).to include(
         %(<a class="button" href="http://example.com/settings/connected_apps">) +

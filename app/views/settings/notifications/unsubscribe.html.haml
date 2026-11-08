@@ -1,0 +1,17 @@
+- content_for :title, "Turn off reminders · Daybook"
+
+- if @user
+  %h1.auth-title Turn off reminders?
+  %p.auth-lead You'll stop getting reminder emails from Daybook. Your entries stay as they are.
+
+  .card.db-card.auth-form-card
+    .card-body
+      = button_to "Turn off reminders", unsubscribe_settings_notifications_path,
+        params: { token: params[:token] }, class: "btn btn-primary w-100",
+        form: { data: { turbo: false } }
+- else
+  %h1.auth-title This link doesn't work
+  %p.auth-lead
+    Sign in to turn off reminders from
+    = succeed "." do
+      = link_to "Settings", settings_notifications_path

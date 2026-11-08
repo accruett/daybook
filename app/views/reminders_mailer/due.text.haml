@@ -1,0 +1,11 @@
+-# haml-lint:disable UnescapedHtml
+! Hi #{@user.name},
+\
+Time to log these in Daybook:
+- @reminders.each do |reminder|
+  ! - #{reminder[:name]}: #{reminder[:text]}
+\
+= section_url(@reminders.first[:section])
+\
+You get these because you turned on reminders in Daybook. Turn them off:
+= @unsubscribe_url

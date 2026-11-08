@@ -46,3 +46,8 @@
         title: "Connect an AI app", action: "Connected apps", optional: true,
         path: settings_connected_apps_path,
         text: "Log from Claude, ChatGPT or another AI app."
+      - if steps.key?(:notifications)
+        = render "habits/getting_started_step", steps:, key: :notifications, icon: "bell",
+          title: "Turn on reminders", action: "Open Notifications", optional: true,
+          path: settings_notifications_path,
+          text: "Get an email when it's time to log, only for what you track."

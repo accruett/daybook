@@ -13,6 +13,7 @@
 #  name                    :string           not null
 #  password_digest         :string           not null
 #  recovery_codes_saved_at :datetime
+#  reminders_on            :boolean          default(FALSE), not null
 #  username                :string
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
@@ -49,6 +50,8 @@ class User < ApplicationRecord
   generates_token_for :email_confirmation, expires_in: 2.days do
     [ email_address, email_confirmed_at ]
   end
+
+  generates_token_for :reminders_unsubscribe
 
   scope :with_email, -> { where.not(email_address: nil) }
   scope :no_email, -> { where(email_address: nil) }

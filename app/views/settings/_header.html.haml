@@ -4,10 +4,12 @@
     %h1.h3.mb-0.mb-sm-1 Settings
     %p.page-subtitle.d-none.d-sm-block= subtitle
 
-%nav.nav.nav-fill.db-segmented.d-flex.d-sm-inline-flex.mb-4{ "aria-label": "Settings" }
+%nav.nav.nav-fill.db-segmented.db-segmented-grid.mb-4{ "aria-label": "Settings" }
   = link_to "Account", settings_account_path, class: "nav-link",
     "aria-current": ("page" if tab == :account)
   = link_to "Connected apps", settings_connected_apps_path, class: "nav-link",
     "aria-current": ("page" if tab == :connected_apps)
   = link_to "Accru AI", settings_ai_path, class: "nav-link",
     "aria-current": ("page" if tab == :ai)
+  = link_to "Notifications", settings_notifications_path, class: "nav-link",
+    "aria-current": ("page" if tab == :notifications)
