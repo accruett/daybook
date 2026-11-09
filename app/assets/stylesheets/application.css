@@ -90,7 +90,7 @@
 }
 
 [data-bs-theme="dark"] {
-  --db-paper: #0d1317;
+  --db-paper: #000000;
   --db-ink: #e3ebf0;
   --db-muted: #93a5b1;
   --db-line: #26323b;
