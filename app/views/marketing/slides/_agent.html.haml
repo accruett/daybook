@@ -1,0 +1,34 @@
+%figure.marketing-source{ "aria-label": "Example: telling Accru AI about last " \
+  "night's sleep, which it logs as 7 hours 15 minutes of Sleep" }
+  %figcaption.marketing-caption Daybook's AI agent, powered by the AI you choose
+  .card.db-card.marketing-window
+    .marketing-screen{ inert: true }
+      .agent-panel-head
+        %span.db-icon.tint-blue
+          %i.bi.bi-stars
+        .flex-grow-1
+          .h5.mb-0 Accru AI
+          %p.agent-status 7 credits left today
+        %span.btn-close
+      .agent-thread
+        .agent-bubble.agent-bubble-user.marketing-pop.marketing-at-13
+          Slept 11:30 to 6:45, felt rested
+        .marketing-reply-slot
+          .agent-typing.marketing-typing.marketing-at-16
+            %span
+            %span
+            %span
+          .agent-bubble.agent-bubble-reply.marketing-pop.marketing-at-28
+            Logged last night's sleep.
+            .agent-chips
+              %span.agent-chip.tint-violet.is-new.marketing-chip-pop.marketing-at-31
+                %span.db-icon.tint-violet
+                  %i.bi.bi-moon-stars
+                Sleep · 7h 15m · Good
+      .agent-panel-foot
+        .agent-form
+          .form-control.agent-input.text-body-secondary
+            = render "marketing/hero/compose", placeholder: "What did you do?",
+              text: "Slept 11:30 to 6:45, felt rested", at: 2
+          %span.btn.btn-primary.agent-send
+            %i.bi.bi-arrow-up

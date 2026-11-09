@@ -1,0 +1,22 @@
+%svg.marketing-slide-arrow.marketing-flow.marketing-at-34{ viewBox: "0 0 24 40",
+  "aria-hidden": "true" }
+  %path.marketing-link-curve{ d: "M12 2 V36" }
+  %path{ d: "M6 30 L12 37 L18 30" }
+%figure.marketing-window.marketing-page{ "aria-label": label }
+  .marketing-screen{ inert: true }
+    .marketing-appbar
+      %b Daybook
+      - %w[ Habits Finance Chats ].each do |name|
+        %span{ class: ("is-current" if name == section) }= name
+    .marketing-page-body
+      .card.db-card.db-card-group
+        .card-header.d-flex.align-items-baseline.gap-2
+          %p.db-group-title.m-0
+            Thursday
+            %span 22 Oct
+          %span.db-meta.ms-auto
+            = render "marketing/hero/swap", from: "1 entry", to: "2 entries", at: 43
+        %ul.list-group.list-group-flush.db-list
+          = render "marketing/slides/row", row: new_row,
+            row_class: "is-new marketing-tile marketing-at-43"
+          = render "marketing/slides/row", row: old_row, row_class: nil

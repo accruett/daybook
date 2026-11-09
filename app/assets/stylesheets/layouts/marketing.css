@@ -638,15 +638,15 @@
   --bs-modal-footer-gap: 0.5rem;
 }
 
-.marketing-stage .week-cell.is-new {
+:is(.marketing-stage, .marketing-slides) .week-cell.is-new {
   box-shadow: 0 0 0 0.25rem rgba(var(--db-accent-rgb), 0.25);
 }
 
-.marketing-stage .db-list .is-new {
+:is(.marketing-stage, .marketing-slides) .db-list .is-new {
   background: rgba(var(--db-accent-rgb), 0.08);
 }
 
-.marketing-stage .agent-chip.is-new {
+:is(.marketing-stage, .marketing-slides) .agent-chip.is-new {
   box-shadow:
     0 0 0 2px var(--db-accent),
     var(--db-shadow);
@@ -1125,7 +1125,7 @@
   max-width: none;
 }
 
-.marketing-stage .agent-bubble-user {
+:is(.marketing-stage, .marketing-slides) .agent-bubble-user {
   white-space: normal;
 }
 
@@ -1345,252 +1345,114 @@
   animation: marketing-collapse 0.5s ease-in both;
 }
 
-/* Phones and small tablets: the sources take turns above an Entries-only Daybook */
-
-@media (max-width: 991.98px) {
-  .marketing-stage {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .marketing-turns {
-    display: flex;
-    justify-content: center;
-    gap: 0.35rem;
-  }
-
-  .marketing-turns span {
-    padding: 0.25rem 0.75rem;
-    border-radius: 999px;
-    background: var(--db-surface-2);
-    color: var(--db-muted);
-    font-size: 0.8rem;
-    font-weight: 700;
-  }
-
-  .marketing-turns span:first-child {
-    background: var(--db-accent);
-    color: var(--db-on-accent);
-  }
-
-  .marketing-sources {
-    position: relative;
-    display: grid;
-    height: 23rem;
-  }
-
-  .marketing-source {
-    --marketing-zoom: 0.8;
-    grid-area: 1 / 1;
-    gap: 0.4rem;
-    min-height: 0;
-    margin-left: 1.9rem;
-  }
-
-  .marketing-source.is-ai-app,
-  .marketing-source.is-form {
-    opacity: 0;
-  }
-
-  .marketing-source .marketing-caption {
-    justify-content: center;
-    text-align: center;
-  }
-
-  .marketing-source .marketing-caption b {
-    display: none;
-  }
-
-  .marketing-source .marketing-window {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .marketing-source .marketing-screen,
-  .marketing-page .marketing-screen {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-
-  .is-agent .agent-thread {
-    justify-content: flex-end;
-    gap: 0;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .is-agent .agent-thread > * + * {
-    margin-top: 0.85rem;
-  }
-
-  .marketing-ext-thread {
-    flex: 1;
-    justify-content: flex-end;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .marketing-drop {
-    position: absolute;
-    top: 11.5rem;
-    left: 0;
-    z-index: 1;
-    width: 1.9rem;
-    height: 12.25rem;
-    overflow: visible;
-    fill: none;
-    stroke: var(--db-accent);
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 2;
-  }
-
-  .marketing-drop .marketing-link-curve {
-    stroke-dasharray: 4 6;
-  }
-
-  .marketing-daybook {
-    display: grid;
-    height: 17.5rem;
-    margin: 0.25rem 1.9rem 0 0;
-    overflow: hidden;
-    border-radius: var(--db-radius-card);
-    background: var(--db-paper);
-    box-shadow:
-      0 1.5rem 3rem -1.5rem rgba(20, 50, 70, 0.35),
-      var(--db-shadow);
-  }
-
-  .marketing-daybook > .marketing-caption {
-    display: none;
-  }
-
-  .marketing-page {
-    grid-area: 1 / 1;
-    min-height: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  .marketing-page.is-finance {
-    background: transparent;
-  }
-
-  .marketing-page-body {
-    flex: 1;
-    min-height: 0;
-  }
-
-  .marketing-page:is(.is-habits, .is-finance) .marketing-page-cols {
-    height: 100%;
-    align-items: stretch;
-  }
-
-  .marketing-page.is-habits .marketing-entries,
-  .marketing-page.is-finance .marketing-entries {
-    height: auto;
-    overflow: hidden;
-  }
-
-  .marketing-page.is-habits .marketing-page-body {
-    transform: translateX(-100%);
-  }
-
-  .is-playing .marketing-grow {
-    animation: marketing-grow calc(0.4s * var(--marketing-pace)) ease-out
-      var(--marketing-at) both;
-  }
-
-  .is-playing.is-ending .marketing-grow {
-    animation: marketing-shrink 0.5s ease-in both;
-  }
-
-  .is-playing .marketing-source.is-agent {
-    animation: marketing-turn-agent calc(22s * var(--marketing-pace)) linear
-      both;
-  }
-
-  .is-playing .marketing-source.is-ai-app {
-    animation: marketing-turn-ai-app calc(22s * var(--marketing-pace)) linear
-      both;
-  }
-
-  .is-playing .marketing-source.is-form {
-    animation: marketing-turn-form calc(22s * var(--marketing-pace)) linear both;
-  }
-
-  .is-playing .marketing-turns span:nth-child(1) {
-    animation: marketing-pill-agent calc(22s * var(--marketing-pace)) linear
-      both;
-  }
-
-  .is-playing .marketing-turns span:nth-child(2) {
-    animation: marketing-pill-ai-app calc(22s * var(--marketing-pace)) linear
-      both;
-  }
-
-  .is-playing .marketing-turns span:nth-child(3) {
-    animation: marketing-pill-form calc(22s * var(--marketing-pace)) linear both;
-  }
-
-  .is-playing .marketing-drop {
-    animation: marketing-hand-off calc(22s * var(--marketing-pace)) linear both;
-  }
-
-  .is-playing .marketing-drop .marketing-link-curve {
-    animation: marketing-march calc(22s * var(--marketing-pace)) linear both;
-  }
-
-  .is-playing :is(.marketing-sink, .marketing-rise),
-  .is-playing.is-ending :is(.marketing-sink, .marketing-rise) {
-    animation: none;
-  }
-
-  .is-playing .is-habits .marketing-page-body {
-    animation: marketing-body-out calc(22s * var(--marketing-pace)) ease-in-out
-      both;
-  }
-
-  .is-playing .is-finance .marketing-page-body {
-    animation: marketing-body-in calc(22s * var(--marketing-pace)) ease-in-out
-      both;
-  }
-
-  .is-playing .is-finance .marketing-appbar {
-    animation: marketing-bar-in calc(22s * var(--marketing-pace)) linear both;
-  }
+.marketing-slides {
+  --marketing-pace: 1.3;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
 }
 
-@media (max-width: 575.98px) {
-  .marketing-sources {
-    height: 14.5rem;
-  }
-
-  .marketing-source {
-    --marketing-zoom: 0.66;
-    margin-left: 2.75rem;
-  }
-
-  .marketing-drop {
-    top: 7rem;
-    left: 1.2rem;
-    width: 1.55rem;
-    height: 8.25rem;
-  }
-
-  .marketing-daybook {
-    height: 16.5rem;
-    margin-right: 2.75rem;
-  }
-
-  .marketing-page {
-    --marketing-zoom: 0.62;
-  }
+.marketing-slide-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem 0;
 }
+
+.marketing-turns {
+  position: static;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.marketing-turns [data-bs-target] {
+  flex: 0 1 auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--db-surface-2);
+  color: var(--db-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-indent: 0;
+  opacity: 1;
+}
+
+.marketing-turns .active {
+  background: var(--db-accent);
+  color: var(--db-on-accent);
+}
+
+.marketing-slide {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem;
+}
+
+.marketing-slide .marketing-source {
+  --marketing-zoom: 0.85;
+  gap: 0.5rem;
+}
+
+.marketing-slide .marketing-caption {
+  justify-content: center;
+  text-align: center;
+}
+
+.marketing-slide .marketing-window {
+  display: flex;
+  flex-direction: column;
+  height: 18rem;
+  box-shadow: var(--db-shadow);
+}
+
+.marketing-slide .marketing-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.marketing-slide .agent-thread,
+.marketing-slide .marketing-ext-thread {
+  flex: 1;
+  justify-content: flex-end;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.marketing-slide .marketing-page {
+  --marketing-zoom: 0.85;
+  height: 12.5rem;
+}
+
+.marketing-slide .marketing-page-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.marketing-slide-arrow {
+  align-self: center;
+  width: 1.5rem;
+  height: 2.25rem;
+  margin: 0.25rem 0;
+  fill: none;
+  stroke: var(--db-accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.marketing-slide-arrow .marketing-link-curve {
+  stroke-dasharray: 4 6;
+}
+
 
 @keyframes marketing-placeholder {
   0%,
@@ -1868,213 +1730,6 @@
   to {
     max-height: 0;
     opacity: 0;
-  }
-}
-
-@keyframes marketing-grow {
-  from {
-    max-height: 0;
-    margin-top: 0;
-    opacity: 0;
-    transform: translateY(0.5rem) scale(0.96);
-  }
-  to {
-    max-height: 12rem;
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes marketing-shrink {
-  from {
-    max-height: 12rem;
-    opacity: 1;
-  }
-  to {
-    max-height: 0;
-    margin-top: 0;
-    opacity: 0;
-  }
-}
-
-/* Accru AI 0-4.5s and 13.5-22s, your AI app 4.5-9.5s, the form 9.5-13.5s */
-
-@keyframes marketing-turn-agent {
-  0%,
-  19.5% {
-    opacity: 1;
-    transform: none;
-  }
-  21.5% {
-    opacity: 0;
-    transform: translateX(-14%);
-  }
-  21.6%,
-  59.5% {
-    opacity: 0;
-    transform: translateX(14%);
-  }
-  61.5%,
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes marketing-turn-ai-app {
-  0%,
-  19.5% {
-    opacity: 0;
-    transform: translateX(14%);
-  }
-  21.5%,
-  42% {
-    opacity: 1;
-    transform: none;
-  }
-  44%,
-  100% {
-    opacity: 0;
-    transform: translateX(-14%);
-  }
-}
-
-@keyframes marketing-turn-form {
-  0%,
-  42% {
-    opacity: 0;
-    transform: translateX(14%);
-  }
-  44%,
-  59.5% {
-    opacity: 1;
-    transform: none;
-  }
-  61.5%,
-  100% {
-    opacity: 0;
-    transform: translateX(-14%);
-  }
-}
-
-@keyframes marketing-pill-agent {
-  0%,
-  19.5%,
-  61.5%,
-  100% {
-    background: var(--db-accent);
-    color: var(--db-on-accent);
-  }
-  21.5%,
-  59.5% {
-    background: var(--db-surface-2);
-    color: var(--db-muted);
-  }
-}
-
-@keyframes marketing-pill-ai-app {
-  0%,
-  19.5%,
-  44%,
-  100% {
-    background: var(--db-surface-2);
-    color: var(--db-muted);
-  }
-  21.5%,
-  42% {
-    background: var(--db-accent);
-    color: var(--db-on-accent);
-  }
-}
-
-@keyframes marketing-pill-form {
-  0%,
-  42%,
-  61.5%,
-  100% {
-    background: var(--db-surface-2);
-    color: var(--db-muted);
-  }
-  44%,
-  59.5% {
-    background: var(--db-accent);
-    color: var(--db-on-accent);
-  }
-}
-
-/* Brightens at 3.4s, 7.9s, 12.4s and 17.2s, as each entry is sent down */
-
-@keyframes marketing-hand-off {
-  0%,
-  15%,
-  20%,
-  35.5%,
-  40.5%,
-  56%,
-  61%,
-  78%,
-  83%,
-  100% {
-    opacity: 0.3;
-    stroke-width: 2;
-  }
-  16%,
-  19%,
-  36.5%,
-  39.5%,
-  57%,
-  60%,
-  79%,
-  82% {
-    opacity: 1;
-    stroke-width: 2.5;
-  }
-}
-
-@keyframes marketing-march {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: -440;
-  }
-}
-
-/* Habits until 11s, then Finance, back to Habits as the loop ends */
-
-@keyframes marketing-body-out {
-  0%,
-  50%,
-  100% {
-    transform: none;
-  }
-  53.6%,
-  97.3% {
-    transform: translateX(-100%);
-  }
-}
-
-@keyframes marketing-body-in {
-  0%,
-  50%,
-  100% {
-    transform: translateX(100%);
-  }
-  53.6%,
-  97.3% {
-    transform: none;
-  }
-}
-
-@keyframes marketing-bar-in {
-  0%,
-  50%,
-  100% {
-    opacity: 0;
-  }
-  53%,
-  97.5% {
-    opacity: 1;
   }
 }
 

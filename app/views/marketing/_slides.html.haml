@@ -1,0 +1,40 @@
+:ruby
+  slides = [
+    { name: "Accru AI", source: "agent",
+      daybook: { section: "Habits",
+        label: "Example Habits page: last night's Sleep logged at the top of today's entries",
+        new_row: [ "Sleep", "moon-stars", "violet", "Good", "7h 15m" ],
+        old_row: [ "Workout", "lightning-charge", "orange", "Gym", "45m" ] } },
+    { name: "Your AI app", source: "ai_app",
+      daybook: { section: "Habits",
+        label: "Example Habits page: Deep work logged at the top of today's entries",
+        new_row: [ "Deep work", "laptop", "green", "Q3 report", "2h" ],
+        old_row: [ "Sleep", "moon-stars", "violet", "Good", "7h 15m" ] } },
+    { name: "Entry form", source: "form",
+      daybook: { section: "Finance",
+        label: "Example Finance page: the ₹640 groceries expense at the top of today's entries",
+        new_row: [ "Groceries", "receipt", "red", "UPI", rupees(640) ],
+        old_row: [ "Food", "receipt", "red", "UPI", rupees(450) ] } }
+  ]
+
+.marketing-slides.carousel.slide.d-lg-none#marketing-slides{ data: {
+  controller: "slides", action: "slide.bs.carousel->slides#play slid.bs.carousel->slides#stop" } }
+  .carousel-inner
+    - slides.each_with_index do |slide, index|
+      .carousel-item{ class: ("active is-playing" if index.zero?),
+        data: { slides_target: "item" } }
+        .marketing-slide
+          = render "marketing/slides/#{slide[:source]}"
+          = render "marketing/slides/daybook", **slide[:daybook]
+  .marketing-slide-nav
+    %button.btn.btn-icon.btn-icon-filled{ type: "button", "aria-label": "Previous slide",
+      data: { bs_target: "#marketing-slides", bs_slide: "prev" } }
+      %i.bi.bi-chevron-left{ "aria-hidden": "true" }
+    .marketing-turns.carousel-indicators
+      - slides.each_with_index do |slide, index|
+        %button{ type: "button", class: ("active" if index.zero?),
+          "aria-current": ("true" if index.zero?),
+          data: { bs_target: "#marketing-slides", bs_slide_to: index } }= slide[:name]
+    %button.btn.btn-icon.btn-icon-filled{ type: "button", "aria-label": "Next slide",
+      data: { bs_target: "#marketing-slides", bs_slide: "next" } }
+      %i.bi.bi-chevron-right{ "aria-hidden": "true" }

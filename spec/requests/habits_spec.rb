@@ -48,21 +48,25 @@ RSpec.describe "Habits", type: :request do
     it "shows the three ways to log landing in Habits and Finance" do
       get root_path
 
-      assert_select "figure.marketing-source", 3
-      captions = css_select("figure.marketing-source figcaption b").map(&:text)
+      assert_select ".marketing-sources > figure.marketing-source", 3
+      captions = css_select(".marketing-sources figcaption b").map(&:text)
       expect(captions).to eq([ "Accru AI", "Your AI app", "Entry form" ])
       assert_select ".marketing-daybook figure.marketing-page", 2
-      assert_select "figure .marketing-screen[inert]", 5
+      assert_select ".marketing-stage.d-lg-grid figure .marketing-screen[inert]", 5
     end
 
-    it "lets the three ways to log take turns above Daybook on small screens" do
+    it "shows the three ways to log as slides on small screens" do
       get root_path
 
-      expect(css_select(".marketing-turns[aria-hidden=true] span").map(&:text))
+      expect(css_select(".marketing-turns button").map(&:text))
         .to eq([ "Accru AI", "Your AI app", "Entry form" ])
-      assert_select ".marketing-sources > figure.marketing-source", 3
-      assert_select ".marketing-sources > svg.marketing-drop[aria-hidden=true]"
-      assert_select ".is-agent .marketing-grow", 4
+      assert_select ".marketing-slides.d-lg-none .carousel-item", 3
+      assert_select ".carousel-item figure.marketing-source", 3
+      assert_select ".carousel-item figure.marketing-page", 3
+      assert_select ".carousel-item svg.marketing-slide-arrow[aria-hidden=true]", 3
+      assert_select ".marketing-slide-nav button[aria-label='Previous slide'][data-bs-slide=prev]"
+      assert_select ".marketing-slide-nav button[aria-label='Next slide'][data-bs-slide=next]"
+      assert_select ".marketing-slide-nav .marketing-turns button", 3
     end
 
     it "offers one sign-up link above the hero, leading to the email or no-email choice" do

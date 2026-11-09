@@ -1,0 +1,38 @@
+%figure.marketing-source{ "aria-label": "Example: adding a ₹640 groceries expense " \
+  "with the entry form in the app" }
+  %figcaption.marketing-caption Tap it in, on your phone or laptop
+  .modal-content.marketing-window
+    .marketing-screen{ inert: true }
+      .modal-header
+        .modal-title.h5 Add entry
+        %span.btn-close
+      .modal-body
+        .nav.db-segmented.db-segmented-fill.mb-3
+          %span.nav-link.tint-green
+            %i.bi.bi-wallet2
+            Income
+          %span.nav-link.tint-red{ "aria-current": "page" }
+            %i.bi.bi-receipt
+            Expense
+          %span.nav-link.tint-teal
+            %i.bi.bi-graph-up-arrow
+            Investment
+        .row.g-3
+          .col-6
+            .form-label Date
+            .form-control 22/10/2026
+          .col-6
+            .form-label Amount (₹)
+            .form-control
+              %span.marketing-type.marketing-at-2 640
+          .col-6
+            .form-label Category
+            .form-select
+              = render "marketing/hero/swap", from: "Choose", to: "Groceries", at: 13
+          .col-6
+            .form-label Paid via
+            .form-select
+              = render "marketing/hero/swap", from: "Choose", to: "UPI", at: 16
+      .modal-footer
+        %span.btn.btn-outline-secondary Cancel
+        %span.btn.btn-primary.marketing-press.marketing-at-28 Save

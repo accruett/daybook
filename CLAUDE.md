@@ -120,7 +120,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   in `layouts/<layout>/`; `shared/` is for multi-use partials; a feature's partials stay in its folder.
 - Announcements are `Announcement` rows created from the console (no admin page).
 - Marketing page: product previews are static HAML using the app's real classes, marked
-  `inert`. Keep copy minimal (visual first). AI is optional: name "Claude, ChatGPT or another AI
+  `inert`. Below `lg` the hero is a carousel (`marketing/slides/`, `slides_controller.js`), one
+  way to log per slide with its own short timeline; add a slide with one entry in the list in
+  `marketing/_slides` plus a source partial. It doesn't depend on the `lg` stage
+  (`marketing/hero/`), so a copy change touches both, and slides can replace the stage by dropping
+  `d-lg-none`. Keep copy minimal (visual first). AI is optional: name "Claude, ChatGPT or another AI
   app", never only those two; keep "Daybook sends nothing to an AI unless you choose to" true by
   making any new AI feature opt-in. Copy says "type" or "ask", never "say" (no voice input).
 - Privacy policy (`/privacy`, `app/views/privacy/`, India DPDP Act) and terms (`/terms`,

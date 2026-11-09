@@ -1,0 +1,9 @@
+- name, icon, tint, tag, value = row
+%li.list-group-item.db-tile-row{ class: row_class }
+  %span.db-icon{ class: "tint-#{tint}" }
+    %i.bi{ class: "bi-#{icon}" }
+  .flex-grow-1.min-w-0
+    .db-tile-title= name
+    .d-flex.flex-wrap.gap-1.mt-1
+      %span.badge.db-badge= tag
+  .db-tile-value= value

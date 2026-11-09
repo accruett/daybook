@@ -8,15 +8,10 @@
       %hr.d-sm-none.w-100.my-0
       .marketing-signup
         = render "marketing/signup"
-    .marketing-stage.is-playing{ data: { controller: "loop", loop_length_value: 28_600 } }
-      .marketing-turns.d-lg-none{ "aria-hidden": "true" }
-        %span Accru AI
-        %span Your AI app
-        %span Entry form
+    = render "marketing/slides"
+    .marketing-stage.is-playing.d-none.d-lg-grid{ data: { controller: "loop",
+      loop_length_value: 28_600 } }
       .marketing-sources
-        %svg.marketing-drop.d-lg-none{ viewBox: "0 0 30 162", "aria-hidden": "true" }
-          %path.marketing-link-curve{ d: "M30 2 H18 C11 2 8 5 8 12 V158" }
-          %path{ d: "M3 152 L8 159 L13 152" }
         = render "marketing/hero/agent"
         = render "marketing/hero/ai_app"
         = render "marketing/hero/form"
