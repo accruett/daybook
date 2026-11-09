@@ -25,6 +25,16 @@ RSpec.describe Mcp::LogEntryTool, type: :request do
       .to include("never a guess", "never their whole message")
   end
 
+  it "refuses a bare time for a datetime field" do
+    sleep = create(:tracker, name: "Sleep", fields: [
+      { key: "woke_at", label: "Woke up", type: "datetime", required: true }
+    ])
+    create(:tracker_subscription, user:, tracker: sleep)
+
+    expect(error_text(log_entry(tracker_key: sleep.key, data: { woke_at: "06:30" })))
+      .to include("must be a date and time")
+  end
+
   it "logs a habit for today" do
     result = nil
     expect { result = log_entry(tracker_key: coding.key, data: { duration: 90 }, note: "Rails") }

@@ -13,11 +13,13 @@
           = tracker_icon(tracker)
           %span
             = tracker.name
-            - if entry.logged_on
+            - if entry.persisted?
               %small.d-block.fw-medium.text-body-secondary
                 = l(entry.logged_on, format: "%A, %-d %B")
       %button.btn-close{ type: "button", "data-bs-dismiss": "modal", "aria-label": "Close" }
     .modal-body
+      - if entry.new_record? && !tracker.finance? && entry.logged_on
+        = render "entries/date_pager", entry: entry
       - problems = entry_problems(entry)
       - problems -= entry.errors.full_messages_for(:logged_on) if new_finance_entry
       - if problems.any?

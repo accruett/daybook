@@ -1,0 +1,21 @@
+:ruby
+  subscription = entry.tracker_subscription
+  previous_day = entry.logged_on - 1
+  next_day = entry.logged_on + 1
+.text-center.mb-3
+  .pager{ role: "group", "aria-label": "Day" }
+    - if subscription.loggable_on?(previous_day)
+      = link_to new_entry_path(tracker_id: subscription.tracker_id, date: previous_day.iso8601),
+        class: "pager-step", "aria-label": "Previous day" do
+        %i.bi.bi-chevron-left
+    - else
+      %span.pager-step.is-disabled{ "aria-label": "Previous day", "aria-disabled": "true" }
+        %i.bi.bi-chevron-left
+    %span.pager-label= l(entry.logged_on, format: "%A, %-d %B")
+    - if subscription.loggable_on?(next_day)
+      = link_to new_entry_path(tracker_id: subscription.tracker_id, date: next_day.iso8601),
+        class: "pager-step", "aria-label": "Next day" do
+        %i.bi.bi-chevron-right
+    - else
+      %span.pager-step.is-disabled{ "aria-label": "Next day", "aria-disabled": "true" }
+        %i.bi.bi-chevron-right

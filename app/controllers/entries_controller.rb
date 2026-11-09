@@ -11,8 +11,10 @@ class EntriesController < ApplicationController
   end
 
   def create
+    data = Entries::PlaceTimes.call(tracker: @subscription.tracker, data: data_params,
+      logged_on: date_param)
     @entry = Entries::Create.call(subscription: @subscription, logged_on: date_param,
-      data: data_params, source: "web", note: entry_params[:note])
+      data:, source: "web", note: entry_params[:note])
 
     if @entry.persisted?
       refresh_page notice: "#{@subscription.tracker.name} logged."
@@ -28,7 +30,9 @@ class EntriesController < ApplicationController
   end
 
   def update
-    Entries::Update.call(entry: @entry, data: data_params, note: entry_params[:note])
+    data = Entries::PlaceTimes.call(tracker: @entry.tracker, data: data_params,
+      logged_on: @entry.logged_on, stored: @entry.data)
+    Entries::Update.call(entry: @entry, data:, note: entry_params[:note])
 
     if @entry.errors.none?
       refresh_page notice: "Entry updated."

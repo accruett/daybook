@@ -88,10 +88,14 @@ RSpec.describe EntriesHelper, type: :helper do
     end
   end
 
-  describe "#datetime_local_value" do
-    it "formats a stored time for a datetime-local input" do
-      expect(helper.datetime_local_value("2026-10-08T06:45:00+05:30")).to eq("2026-10-08T06:45")
-      expect(helper.datetime_local_value(nil)).to be_nil
+  describe "#time_of_day_value" do
+    it "formats a stored datetime for a time input" do
+      expect(helper.time_of_day_value("2026-10-08T06:45:00+05:30")).to eq("06:45")
+      expect(helper.time_of_day_value(nil)).to be_nil
+    end
+
+    it "keeps what was typed when it can't be read" do
+      expect(helper.time_of_day_value("25:00")).to eq("25:00")
     end
   end
 end

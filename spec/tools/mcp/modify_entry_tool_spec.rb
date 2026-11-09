@@ -27,6 +27,19 @@ RSpec.describe Mcp::ModifyEntryTool, type: :request do
     result.dig("content", 0, "text")
   end
 
+  it "refuses a bare time for a datetime field and keeps the stored value" do
+    sleep = create(:tracker, name: "Sleep", fields: [
+      { key: "woke_at", label: "Woke up", type: "datetime", required: true }
+    ])
+    stored = { "woke_at" => "2026-10-08T06:30:00+05:30" }
+    sleep_entry = create(:entry, data: stored,
+      tracker_subscription: create(:tracker_subscription, user:, tracker: sleep))
+
+    expect(error_text(modify_entry(entry_id: sleep_entry.id, data: { woke_at: "07:00" })))
+      .to include("must be a date and time")
+    expect(sleep_entry.reload.data).to eq(stored)
+  end
+
   it "changes only the values it's given" do
     result = modify_entry(entry_id: entry.id, data: { duration: 45 })
 

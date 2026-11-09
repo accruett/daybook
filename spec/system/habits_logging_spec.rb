@@ -24,6 +24,20 @@ RSpec.describe "Logging habits", type: :system do
     expect(page).to have_link("Sleep, #{today}: logged")
   end
 
+  it "moves to the previous day with the pager and logs there" do
+    click_on "Sleep, #{today}: not logged yet. Add an entry"
+    within "#entry-modal" do
+      click_on "Previous day"
+
+      expect(page).to have_text(I18n.l(Date.current - 1, format: "%A, %-d %B"))
+      fill_in "Duration hours", with: "7"
+      click_on "Save"
+    end
+
+    expect(page).to have_text("Sleep logged.")
+    expect(subscription.entries.last.logged_on).to eq(Date.current - 1)
+  end
+
   it "keeps the modal open with an error when the duration is missing" do
     click_on "Sleep, #{today}: not logged yet. Add an entry"
     within "#entry-modal" do

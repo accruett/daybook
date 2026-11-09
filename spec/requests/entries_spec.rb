@@ -35,6 +35,19 @@ RSpec.describe "Entries", type: :request do
       expect(response.body).to include("Tuesday, 6 October")
     end
 
+    it "pages between days, stopping at today and the tracker's start" do
+      get new_entry_path(tracker_id: tracker.id)
+      assert_select ".pager a[aria-label='Previous day'][href=?]",
+        new_entry_path(tracker_id: tracker.id, date: "2026-10-07")
+      assert_select ".pager a[aria-label='Next day']", count: 0
+      assert_select ".pager .is-disabled[aria-label='Next day']"
+
+      get new_entry_path(tracker_id: tracker.id, date: "2026-10-05")
+      assert_select ".pager a[aria-label='Next day'][href=?]",
+        new_entry_path(tracker_id: tracker.id, date: "2026-10-06")
+      assert_select ".pager a[aria-label='Previous day']", count: 0
+    end
+
     it "is not found for a day that can't be logged" do
       get new_entry_path(tracker_id: tracker.id, date: "2026-10-04")
       expect(response).to have_http_status(:not_found)
@@ -238,6 +251,73 @@ RSpec.describe "Entries", type: :request do
 
       patch entry_path(other), params: entry_params
       expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "sleep times" do
+    let(:tracker) do
+      create(:tracker, name: "Sleep", fields: [
+        { key: "slept_at", label: "Went to bed", type: "datetime", required: true },
+        { key: "woke_at", label: "Woke up", type: "datetime", required: true }
+      ])
+    end
+
+    it "asks for times only and builds the datetimes from the logged day" do
+      get new_entry_path(tracker_id: tracker.id)
+      assert_select "input[type=time][name='entry[data][slept_at]']"
+      assert_select "input[type=time][name='entry[data][woke_at]']"
+
+      post entries_path, headers: turbo_stream, params: { tracker_id: tracker.id, entry: {
+        logged_on: "2026-10-08", data: { slept_at: "23:00", woke_at: "06:30" } } }
+
+      expect(subscription.entries.last.data).to eq(
+        "slept_at" => "2026-10-07T23:00:00+05:30", "woke_at" => "2026-10-08T06:30:00+05:30"
+      )
+    end
+
+    it "keeps the times when the form comes back with an error" do
+      post entries_path, params: { tracker_id: tracker.id, entry: {
+        logged_on: "2026-10-08", data: { slept_at: "23:00" } } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      assert_select "input[name='entry[data][slept_at]'][value='23:00']"
+    end
+
+    it "shows no pager when editing, and saving keeps the entry on its day" do
+      entry = create(:entry, tracker_subscription: subscription, logged_on: "2026-10-06",
+        data: { slept_at: "2026-10-05T22:00:00+05:30", woke_at: "2026-10-06T06:00:00+05:30" })
+
+      get edit_entry_path(entry)
+      assert_select ".pager", count: 0
+      assert_select "#entry-modal-title", text: /Tuesday, 6 October/
+      assert_select "input[name='entry[data][slept_at]'][value='22:00']"
+
+      patch entry_path(entry), headers: turbo_stream,
+        params: { entry: { data: { slept_at: "22:30", woke_at: "06:00" } } }
+
+      expect(entry.reload.data).to eq(
+        "slept_at" => "2026-10-05T22:30:00+05:30", "woke_at" => "2026-10-06T06:00:00+05:30"
+      )
+    end
+  end
+
+  describe "editing only the note of a sleep logged on its bedtime's day" do
+    let(:tracker) do
+      create(:tracker, name: "Sleep", fields: [
+        { key: "slept_at", label: "Went to bed", type: "datetime", required: true },
+        { key: "woke_at", label: "Woke up", type: "datetime", required: true }
+      ])
+    end
+
+    it "keeps the stored dates" do
+      data = { "slept_at" => "2026-10-06T23:00:00+05:30",
+               "woke_at" => "2026-10-07T06:30:00+05:30" }
+      entry = create(:entry, tracker_subscription: subscription, logged_on: "2026-10-06", data:)
+
+      patch entry_path(entry), headers: turbo_stream,
+        params: { entry: { note: "Woke once", data: { slept_at: "23:00", woke_at: "06:30" } } }
+
+      expect(entry.reload).to have_attributes(data:, note: "Woke once")
     end
   end
 

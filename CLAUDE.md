@@ -70,7 +70,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `AgentRequest` for `agent`) are set on create and never change.
 - `logged_on` is loggable only when `subscription.loggable_on?(date)` (active, and
   `started_on..Date.current` for habits, any day up to today for finance). Checked on create,
-  not edit; `logged_on` can't change after create.
+  not edit; `logged_on` can't change after create, so the entry form's day pager is for new
+  habit entries only.
+- The web form asks `datetime` fields for a time of day; `Entries::PlaceTimes` (web only) puts the
+  last one on `logged_on` (on edit, the day of its stored value) and moves an earlier one back a
+  day if it isn't before the next. Other clients must send full datetimes; the validator rejects
+  a bare time.
 - `data` jsonb holds canonical values: duration = integer minutes, time = `"HH:MM"`, datetime =
   ISO8601 with offset, number = numeric, money = numeric > 0 with ≤ 2 decimals, text ≤ 500
   chars, choice = one of `options`. `EntryDataValidator` enforces it (errors on

@@ -41,8 +41,8 @@ module EntriesHelper
     end
   end
 
-  def datetime_local_value(value)
-    Time.zone.iso8601(value).strftime("%Y-%m-%dT%H:%M") if value.is_a?(String)
+  def time_of_day_value(value)
+    Time.zone.iso8601(value).strftime("%H:%M") if value.is_a?(String)
   rescue ArgumentError
     value
   end

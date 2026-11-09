@@ -24,7 +24,7 @@
   - when "time"
     = time_field_tag name, value, id: id, class: input_class
   - when "datetime"
-    = datetime_local_field_tag name, datetime_local_value(value), id: id, class: input_class
+    = time_field_tag name, time_of_day_value(value), id: id, class: input_class
   - when "number"
     = number_field_tag name, value, id: id, step: "any", class: input_class
   - when "money"
