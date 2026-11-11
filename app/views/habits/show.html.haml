@@ -16,8 +16,9 @@
 
 - if @week[:trackers].any?
   .row.g-4.align-items-start
-    .col-lg-6
+    .col-lg-6.d-grid.gap-3
       = render "habits/week", week: @week
+      = render "habits/report", report: @report
     .col-lg-6
       = render "habits/entries", week: @week
 

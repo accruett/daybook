@@ -444,6 +444,39 @@ RSpec.describe "Habits", type: :request do
         "Slept from 11 pm to 7 am", text: /Try “Slept from 11 pm to 7 am”/
     end
 
+    it "shows the week's average sleep and meals under the grid" do
+      sleep = user.tracker_subscriptions.first
+      sleep.tracker.update!(key: "sleep", fields: [
+        { key: "slept_at", label: "Went to bed", type: "datetime", required: true },
+        { key: "woke_at", label: "Woke up", type: "datetime", required: true },
+        { key: "quality", label: "Sleep quality", type: "choice",
+          options: %w[ Poor Okay Good Great ] }
+      ])
+      create(:entry, tracker_subscription: sleep, logged_on: Date.new(2026, 10, 6), data: {
+        slept_at: "2026-10-05T23:00:00+05:30", woke_at: "2026-10-06T06:30:00+05:30",
+        quality: "Good"
+      })
+      create(:entry, tracker_subscription: sleep, logged_on: Date.new(2026, 9, 29), data: {
+        slept_at: "2026-09-28T23:00:00+05:30", woke_at: "2026-09-29T06:00:00+05:30"
+      })
+
+      get root_path
+
+      assert_select "section[aria-label='Sleep this week']" do
+        assert_select ".db-stat-value", text: "7h 30m"
+        assert_select ".db-meta", text: /30m vs last week/
+        assert_select ".db-stat-value", text: "Good"
+        assert_select ".db-meta", text: "1 night logged"
+      end
+      assert_select "section[aria-label='Meals this week']", count: 0
+    end
+
+    it "shows no report when nothing was logged in the week" do
+      get root_path
+
+      assert_select "section[aria-label='Sleep this week']", count: 0
+    end
+
     it "falls back to this week for an invalid week" do
       get root_path(week: "not-a-date")
 

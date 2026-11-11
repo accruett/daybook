@@ -4,6 +4,9 @@ class HabitsController < ApplicationController
   def show
     if authenticated?
       @week = Habits::Week.call(user: Current.user, week_of: week_param || Date.current)
+      if @week[:trackers].any?
+        @report = Habits::WeekReport.call(user: Current.user, days: @week[:days])
+      end
       @getting_started = Habits::GettingStarted.call(user: Current.user) if @week[:current]
     else
       @trackers = Tracker.built_in.habit.ordered + Tracker.built_in.finance.ordered

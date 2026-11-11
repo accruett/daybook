@@ -8,6 +8,19 @@ module HabitsHelper
     day[:loggable] && day[:state] != :logged ? "#{label}. Add an entry" : label
   end
 
+  def week_change(change, amount)
+    tag.div(class: "db-meta") do
+      if change.zero?
+        "Same as last week"
+      else
+        direction = change.positive? ? "up" : "down"
+        arrow = tag.i(class: "bi bi-arrow-#{direction}-short", role: "img",
+          "aria-label": direction.capitalize)
+        safe_join([ arrow, " #{amount} vs last week" ])
+      end
+    end
+  end
+
   def week_range_label(week)
     first, last = week[:days].first, week[:days].last
 

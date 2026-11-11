@@ -1,0 +1,52 @@
+- sleep, meals = report.values_at(:sleep, :meals)
+
+- if sleep || meals
+  .row.g-3
+    - if sleep
+      .col-6
+        %section.card.db-card-tint.h-100{ class: "tint-#{sleep[:tracker].color}",
+          "aria-label": "Sleep this week" }
+          .card-body.d-grid.gap-3
+            .d-flex.align-items-center.gap-2.fw-bold
+              = tracker_icon(sleep[:tracker])
+              = sleep[:tracker].name
+            %div
+              .db-stat-label Avg sleep
+              .db-stat-value= sleep[:minutes] ? format_duration(sleep[:minutes]) : "–"
+              - if sleep[:minutes_change]
+                = week_change(sleep[:minutes_change],
+                  format_duration(sleep[:minutes_change].abs))
+            - if sleep[:quality]
+              %div
+                .db-stat-label Avg quality
+                .db-stat-value= sleep[:quality]
+                -# haml-lint:disable InlineStyles
+                .progress.db-progress.db-progress-thin.mt-1{ "aria-hidden": "true" }
+                  .progress-bar{ style: "width: #{sleep[:quality_score] / 4 * 100}%" }
+            .db-meta.mt-auto= pluralize(sleep[:nights], "night") + " logged"
+    - if meals
+      .col-6
+        %section.card.db-card-tint.h-100{ class: "tint-#{meals[:tracker].color}",
+          "aria-label": "Meals this week" }
+          .card-body.d-grid.gap-3
+            .d-flex.align-items-center.gap-2.fw-bold
+              = tracker_icon(meals[:tracker])
+              = meals[:tracker].name
+            %div
+              .db-stat-label Avg calories a day
+              .db-stat-value
+                = meals[:calories] ? number_with_delimiter(meals[:calories]) : "–"
+                - if meals[:calories]
+                  %small.db-meta kcal
+              - if meals[:calories_change]
+                = week_change(meals[:calories_change],
+                  "#{number_with_delimiter(meals[:calories_change].abs)} kcal")
+            %div
+              .db-stat-label Avg protein a day
+              .db-stat-value
+                = meals[:protein] || "–"
+                - if meals[:protein]
+                  %small.db-meta g
+              - if meals[:protein_change]
+                = week_change(meals[:protein_change], "#{meals[:protein_change].abs} g")
+            .db-meta.mt-auto= pluralize(meals[:days], "day") + " logged"

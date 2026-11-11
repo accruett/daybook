@@ -25,3 +25,7 @@
   border-radius: 50%;
   background: var(--tint, var(--db-accent));
 }
+
+.db-card-tint .db-icon {
+  background: var(--db-surface);
+}
