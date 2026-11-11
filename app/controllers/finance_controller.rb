@@ -7,7 +7,7 @@ class FinanceController < ApplicationController
     @month = Finance::Month.call(user: Current.user, month: month_param || Date.current)
     budget = Finance::CopyBudget.call(user: Current.user, month: @month[:date])
     @budget = Finance::BudgetStatus.call(budget:, month: @month)
-    @tab = FinanceHelper::TABS.key?(params[:tab]) ? params[:tab] : "income"
+    @tab = FinanceHelper::TABS.key?(params[:tab]) ? params[:tab] : "expense"
     @trackers = Tracker.built_in.finance.ordered.to_a
     @tracker = @trackers.find { |tracker| tracker.key == @tab }
   end

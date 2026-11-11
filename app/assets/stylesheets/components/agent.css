@@ -65,7 +65,7 @@ body:has(.agent-panel.show) {
   top: 1rem;
   right: auto;
   bottom: 1rem;
-  border: 0;
+  border: 1px solid gray;
   border-radius: var(--db-radius-card);
   overflow: hidden;
   box-shadow: 0 1.5rem 3.75rem -1.25rem rgba(0, 0, 0, 0.4);

@@ -30,6 +30,6 @@ module FinanceHelper
   end
 
   def finance_month_path(date, tab)
-    finance_path(month: date.strftime("%Y-%m"), tab: (tab unless tab == "income"))
+    finance_path(month: date.strftime("%Y-%m"), tab: (tab unless tab == "expense"))
   end
 end

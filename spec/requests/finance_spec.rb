@@ -37,9 +37,20 @@ RSpec.describe "Finance", type: :request do
       get finance_path
 
       expect(response.body).to include(
-        "October 2026", "Income · October 2026", "Nothing logged yet"
+        "October 2026", "Expenses · October 2026", "Nothing logged yet"
       )
       assert_select "[data-agent-text]", count: 0
+    end
+
+    it "opens on the Expenses tab, with the Income tab linking to its own list" do
+      get finance_path
+
+      assert_select "a.db-chip-tab-link[aria-current=page][href=?]", "/finance?month=2026-10"
+      assert_select "a.db-chip-tab-link[href=?]", "/finance?month=2026-10&tab=income"
+
+      get finance_path(month: "2026-10", tab: "income")
+
+      expect(response.body).to include("Income · October 2026")
     end
 
     it "shows the summary beside the tabs and entries, like the Habits page" do
@@ -125,10 +136,10 @@ RSpec.describe "Finance", type: :request do
       assert_select ".pager-label .d-sm-inline", text: "October 2026"
       assert_select ".pager-label .d-sm-none", text: "Oct 2026"
 
-      get finance_path(month: "2026-08", tab: "expense")
+      get finance_path(month: "2026-08", tab: "income")
 
       assert_select ".pager a[aria-label='Next month'][href=?]",
-        "/finance?month=2026-09&tab=expense"
+        "/finance?month=2026-09&tab=income"
     end
 
     it "adds an entry for the current tab today, in the entry modal" do
