@@ -86,7 +86,7 @@ gem "mcp", "~> 1.7"
 gem "solid_queue", "~> 1.7"
 gem "solid_cache", "~> 1.0"
 
-gem "ruby_llm", "~> 2.1"
+gem "ruby_llm", "~> 2.2"
 
 gem "useragent", "~> 0.16"
 
