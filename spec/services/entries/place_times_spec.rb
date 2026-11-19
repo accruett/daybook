@@ -49,6 +49,16 @@ RSpec.describe Entries::PlaceTimes, type: :service do
     expect(place({ "woke_at" => "25:00" })).to eq("woke_at" => "25:00")
   end
 
+  it "moves the stored wake time's day by the days the entry moved" do
+    stored = { "slept_at" => "2026-10-08T23:00:00+05:30", "woke_at" => "2026-10-09T06:30:00+05:30" }
+    result = described_class.call(tracker:, data: { "slept_at" => "23:00", "woke_at" => "06:30" },
+      logged_on:, stored:, days_moved: -2)
+
+    expect(result).to eq(
+      "slept_at" => "2026-10-06T23:00:00+05:30", "woke_at" => "2026-10-07T06:30:00+05:30"
+    )
+  end
+
   it "leaves times alone when there is no logged day" do
     result = described_class.call(tracker:, data: { "woke_at" => "06:30" }, logged_on: nil)
 

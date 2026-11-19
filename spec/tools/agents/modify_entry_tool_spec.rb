@@ -43,6 +43,23 @@ RSpec.describe Agents::ModifyEntryTool, type: :model do
     expect(entry.reload).to have_attributes(data: { "duration" => 30 }, note: nil)
   end
 
+  it "moves the entry to another day" do
+    result = tool.call(entry_id: entry.id, logged_on: "2026-10-05")
+
+    expect(result).to eq('Changed Workout for 2026-10-05: {"place":"Park","duration":30}')
+    expect(entry.reload).to have_attributes(logged_on: Date.new(2026, 10, 5), source: "web")
+  end
+
+  it "refuses a day that can't be logged or isn't real" do
+    expect(tool.call(entry_id: entry.id, logged_on: "2026-10-09"))
+      .to eq(error: "logged_on isn't a day you can log")
+    expect(tool.call(entry_id: entry.id, logged_on: "2026-02-30"))
+      .to eq(error: "logged_on 2026-02-30 isn't a real date.")
+    expect(tool.call(entry_id: entry.id, logged_on: 5))
+      .to eq(error: "logged_on 5 isn't a real date.")
+    expect(entry.reload.logged_on).to eq(Date.new(2026, 10, 7))
+  end
+
   it "returns the validation errors for the model to fix" do
     expect(tool.call(entry_id: entry.id, data: { "duration" => "" }))
       .to eq(error: "data.duration can't be blank")

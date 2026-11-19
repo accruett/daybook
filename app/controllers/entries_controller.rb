@@ -30,9 +30,11 @@ class EntriesController < ApplicationController
   end
 
   def update
+    logged_on = entry_input.key?(:logged_on) ? date_param : @entry.logged_on
+    days_moved = logged_on ? (logged_on - @entry.logged_on).to_i : 0
     data = Entries::PlaceTimes.call(tracker: @entry.tracker, data: data_params,
-      logged_on: @entry.logged_on, stored: @entry.data)
-    Entries::Update.call(entry: @entry, data:, note: entry_params[:note])
+      logged_on:, stored: @entry.data, days_moved:)
+    Entries::Update.call(entry: @entry, data:, note: entry_params[:note], logged_on:)
 
     if @entry.errors.none?
       refresh_page notice: "Entry updated."

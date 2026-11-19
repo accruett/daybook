@@ -115,11 +115,26 @@ RSpec.describe Entry, type: :model do
   end
 
   describe "editing" do
-    it "doesn't allow moving the entry to another day" do
+    it "moves the entry to another day it can be logged on" do
       entry = create(:entry, tracker_subscription: subscription)
 
-      expect(entry.update(logged_on: entry.logged_on - 1)).to be(false)
-      expect(entry.errors[:logged_on]).to eq([ "can't be changed" ])
+      expect(entry.update(logged_on: Date.new(2026, 10, 2))).to be(true)
+    end
+
+    it "says why it can't move an entry on a switched-off tracker" do
+      entry = create(:entry, tracker_subscription: subscription)
+      subscription.update!(active: false)
+
+      expect(entry.update(logged_on: Date.new(2026, 10, 2))).to be(false)
+      expect(entry.errors[:logged_on])
+        .to eq([ "can't move to another day while the tracker is switched off" ])
+    end
+
+    it "refuses to move the entry to a day it can't be logged on" do
+      entry = create(:entry, tracker_subscription: subscription)
+
+      expect(entry.update(logged_on: Date.new(2026, 10, 9))).to be(false)
+      expect(entry.errors[:logged_on]).to eq([ "isn't a day you can log" ])
     end
   end
 

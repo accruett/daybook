@@ -69,9 +69,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `source` (`web`, `mcp`, `agent`; a new client adds its own) and `source_id` (the
   `AgentRequest` for `agent`) are set on create and never change.
 - `logged_on` is loggable only when `subscription.loggable_on?(date)` (active, and
-  `started_on..Date.current` for habits, any day up to today for finance). Checked on create,
-  not edit; `logged_on` can't change after create, so the entry form's day pager is for new
-  habit entries only.
+  `started_on..Date.current` for habits, any day up to today for finance). Checked on create
+  and when an edit moves the entry to another day (`Entries::Update`'s `logged_on`, also in
+  both `modify_entry` tools); other edits work on switched-off trackers. The day pager is for
+  new habit entries; editing shows a date field. Moving an entry on the web places its
+  datetime fields on the new day.
 - The web form asks `datetime` fields for a time of day; `Entries::PlaceTimes` (web only) puts the
   last one on `logged_on` (on edit, the day of its stored value) and moves an earlier one back a
   day if it isn't before the next. Other clients must send full datetimes; the validator rejects

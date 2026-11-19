@@ -1,6 +1,7 @@
 = turbo_frame_tag "entry_modal" do
   = form_with model: entry do |form|
     - new_finance_entry = entry.new_record? && tracker.finance?
+    - date_field = new_finance_entry || entry.persisted?
     - if entry.new_record?
       = hidden_field_tag :tracker_id, tracker.id
       - unless new_finance_entry
@@ -11,17 +12,13 @@
           Add entry
         - else
           = tracker_icon(tracker)
-          %span
-            = tracker.name
-            - if entry.persisted?
-              %small.d-block.fw-medium.text-body-secondary
-                = l(entry.logged_on, format: "%A, %-d %B")
+          %span= tracker.name
       %button.btn-close{ type: "button", "data-bs-dismiss": "modal", "aria-label": "Close" }
     .modal-body
       - if entry.new_record? && !tracker.finance? && entry.logged_on
         = render "entries/date_pager", entry: entry
       - problems = entry_problems(entry)
-      - problems -= entry.errors.full_messages_for(:logged_on) if new_finance_entry
+      - problems -= entry.errors.full_messages_for(:logged_on) if date_field
       - if problems.any?
         .alert.alert-danger.small= problems.to_sentence
       - if new_finance_entry
@@ -31,6 +28,7 @@
               class: "nav-link tint-#{type.color}", "aria-current": ("page" if type == tracker) do
               %i.bi{ class: "bi-#{type.icon}" }
               = type.name
+      - if date_field
         .mb-3
           = form.label :logged_on, "Date", class: "form-label"
           = form.date_field :logged_on, max: Date.current, class: field_class(entry, :logged_on)

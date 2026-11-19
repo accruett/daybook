@@ -73,6 +73,35 @@ RSpec.describe Mcp::ModifyEntryTool, type: :request do
     expect(entry.reload.data).to eq("duration" => 30, "place" => "Park")
   end
 
+  it "moves the entry to another day" do
+    result = modify_entry(entry_id: entry.id, logged_on: (Date.current - 3).iso8601)
+
+    expect(result["structuredContent"]["entry"]["logged_on"]).to eq((Date.current - 3).iso8601)
+    expect(entry.reload).to have_attributes(logged_on: Date.current - 3, source: "web",
+      data: { "duration" => 30, "place" => "Park" })
+  end
+
+  it "refuses a day that can't be logged or isn't real" do
+    expect(error_text(modify_entry(entry_id: entry.id, logged_on: Date.tomorrow.iso8601)))
+      .to eq("logged_on isn't a day you can log")
+    expect(error_text(modify_entry(entry_id: entry.id, logged_on: "2026-02-30")))
+      .to eq("logged_on 2026-02-30 isn't a real date.")
+    expect(entry.reload.logged_on).to eq(Date.current - 1)
+  end
+
+  it "moves datetime values it isn't sent with the entry" do
+    sleep = create(:tracker, name: "Sleep", fields: [
+      { key: "woke_at", label: "Woke up", type: "datetime", required: true }
+    ])
+    sleep_entry = create(:entry, data: { woke_at: "2026-10-08T06:30:00+05:30" },
+      tracker_subscription: create(:tracker_subscription, user:, tracker: sleep,
+        started_on: Date.current - 7))
+
+    modify_entry(entry_id: sleep_entry.id, logged_on: (Date.current - 1).iso8601)
+
+    expect(sleep_entry.reload.data).to eq("woke_at" => "2026-10-07T06:30:00+05:30")
+  end
+
   it "changes an entry on a switched-off tracker" do
     subscription.update!(active: false)
 

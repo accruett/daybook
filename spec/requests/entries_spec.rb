@@ -182,8 +182,8 @@ RSpec.describe "Entries", type: :request do
       entry = create(:entry, tracker_subscription: money, logged_on: Date.new(2026, 9, 30),
         data: { amount: 250, category: "Food" })
 
-      patch entry_path(entry), params: { entry: { data: { amount: "300", category: "Rent" } } },
-        headers: turbo_stream
+      patch entry_path(entry), headers: turbo_stream, params: { entry: {
+        logged_on: "2026-09-30", data: { amount: "300", category: "Rent" } } }
 
       expect(entry.reload.data).to eq("amount" => 300, "category" => "Rent")
       assert_select "turbo-stream[action=append][target=toasts] .toast[role=status]",
@@ -243,6 +243,35 @@ RSpec.describe "Entries", type: :request do
       expect(entry.reload.data).to eq("duration" => 75)
     end
 
+    it "moves the entry to another day" do
+      patch entry_path(entry), params: entry_params(logged_on: "2026-10-06"), headers: turbo_stream
+
+      expect(response.body).to include('action="refresh"')
+      expect(entry.reload.logged_on).to eq(Date.new(2026, 10, 6))
+    end
+
+    it "re-renders the form when the new day can't be logged" do
+      patch entry_path(entry), params: entry_params(logged_on: "2026-10-04"), headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_content)
+      assert_select ".invalid-feedback", text: /isn't a day you can log/
+      expect(entry.reload.logged_on).to eq(Date.new(2026, 10, 8))
+    end
+
+    it "re-renders the form when the day is blank" do
+      patch entry_path(entry), params: entry_params(logged_on: ""), headers: turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(entry.reload.logged_on).to eq(Date.new(2026, 10, 8))
+    end
+
+    it "keeps the day when the form sends none" do
+      patch entry_path(entry), headers: turbo_stream,
+        params: { entry: { note: "New", data: { duration: { hours: "1", minutes: "0" } } } }
+
+      expect(entry.reload).to have_attributes(logged_on: Date.new(2026, 10, 8), note: "New")
+    end
+
     it "is not found for another user's entry" do
       other = create(:entry)
 
@@ -289,15 +318,57 @@ RSpec.describe "Entries", type: :request do
 
       get edit_entry_path(entry)
       assert_select ".pager", count: 0
-      assert_select "#entry-modal-title", text: /Tuesday, 6 October/
+      assert_select "input[type=date][name='entry[logged_on]'][value='2026-10-06']"
       assert_select "input[name='entry[data][slept_at]'][value='22:00']"
 
-      patch entry_path(entry), headers: turbo_stream,
-        params: { entry: { data: { slept_at: "22:30", woke_at: "06:00" } } }
+      patch entry_path(entry), headers: turbo_stream, params: { entry: {
+        logged_on: "2026-10-06", data: { slept_at: "22:30", woke_at: "06:00" } } }
 
       expect(entry.reload.data).to eq(
         "slept_at" => "2026-10-05T22:30:00+05:30", "woke_at" => "2026-10-06T06:00:00+05:30"
       )
+    end
+  end
+
+  describe "moving a sleep to another day" do
+    let(:tracker) do
+      create(:tracker, name: "Sleep", fields: [
+        { key: "slept_at", label: "Went to bed", type: "datetime", required: true },
+        { key: "woke_at", label: "Woke up", type: "datetime", required: true }
+      ])
+    end
+
+    it "puts its times on the new day" do
+      entry = create(:entry, tracker_subscription: subscription, logged_on: "2026-10-07",
+        data: { slept_at: "2026-10-06T23:00:00+05:30", woke_at: "2026-10-07T06:30:00+05:30" })
+
+      patch entry_path(entry), headers: turbo_stream, params: { entry: {
+        logged_on: "2026-10-06", data: { slept_at: "23:00", woke_at: "06:30" } } }
+
+      expect(entry.reload).to have_attributes(logged_on: Date.new(2026, 10, 6), data: {
+        "slept_at" => "2026-10-05T23:00:00+05:30", "woke_at" => "2026-10-06T06:30:00+05:30"
+      })
+    end
+  end
+
+  describe "moving a sleep logged on its bedtime's day" do
+    let(:tracker) do
+      create(:tracker, name: "Sleep", fields: [
+        { key: "slept_at", label: "Went to bed", type: "datetime", required: true },
+        { key: "woke_at", label: "Woke up", type: "datetime", required: true }
+      ])
+    end
+
+    it "moves its times by the same number of days" do
+      entry = create(:entry, tracker_subscription: subscription, logged_on: "2026-10-07",
+        data: { slept_at: "2026-10-07T23:00:00+05:30", woke_at: "2026-10-08T06:30:00+05:30" })
+
+      patch entry_path(entry), headers: turbo_stream, params: { entry: {
+        logged_on: "2026-10-06", data: { slept_at: "23:00", woke_at: "06:30" } } }
+
+      expect(entry.reload).to have_attributes(logged_on: Date.new(2026, 10, 6), data: {
+        "slept_at" => "2026-10-06T23:00:00+05:30", "woke_at" => "2026-10-07T06:30:00+05:30"
+      })
     end
   end
 
@@ -314,8 +385,8 @@ RSpec.describe "Entries", type: :request do
                "woke_at" => "2026-10-07T06:30:00+05:30" }
       entry = create(:entry, tracker_subscription: subscription, logged_on: "2026-10-06", data:)
 
-      patch entry_path(entry), headers: turbo_stream,
-        params: { entry: { note: "Woke once", data: { slept_at: "23:00", woke_at: "06:30" } } }
+      patch entry_path(entry), headers: turbo_stream, params: { entry: { logged_on: "2026-10-06",
+        note: "Woke once", data: { slept_at: "23:00", woke_at: "06:30" } } }
 
       expect(entry.reload).to have_attributes(data:, note: "Woke once")
     end

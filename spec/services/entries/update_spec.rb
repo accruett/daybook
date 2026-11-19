@@ -26,6 +26,43 @@ RSpec.describe Entries::Update, type: :service do
     expect(entry.reload.data).to eq("duration" => 45, "topic" => "Rails")
   end
 
+  it "moves the entry to the day it's given and keeps the day when none is given" do
+    described_class.call(entry: entry, data: {}, logged_on: Date.current - 1)
+    expect(entry.reload.logged_on).to eq(Date.current - 1)
+
+    described_class.call(entry: entry, data: { duration: 45 })
+    expect(entry.reload.logged_on).to eq(Date.current - 1)
+  end
+
+  describe "moving a sleep" do
+    let(:sleep_entry) do
+      tracker = create(:tracker, fields: [
+        { key: "slept_at", label: "Went to bed", type: "datetime", required: true },
+        { key: "woke_at", label: "Woke up", type: "datetime", required: true }
+      ])
+      create(:entry, logged_on: Date.current - 1, tracker_subscription:
+        create(:tracker_subscription, tracker:, started_on: Date.current - 7),
+        data: { slept_at: "2026-10-06T23:00:00+05:30", woke_at: "2026-10-07T06:30:00+05:30" })
+    end
+
+    it "moves the times it isn't sent by the same number of days" do
+      described_class.call(entry: sleep_entry, data: {}, logged_on: Date.current - 3)
+
+      expect(sleep_entry.reload.data).to eq(
+        "slept_at" => "2026-10-04T23:00:00+05:30", "woke_at" => "2026-10-05T06:30:00+05:30"
+      )
+    end
+
+    it "keeps the times it's sent as they are" do
+      described_class.call(entry: sleep_entry, logged_on: Date.current - 3,
+        data: { woke_at: "2026-10-05T07:00:00+05:30" })
+
+      expect(sleep_entry.reload.data).to eq(
+        "slept_at" => "2026-10-04T23:00:00+05:30", "woke_at" => "2026-10-05T07:00:00+05:30"
+      )
+    end
+  end
+
   it "returns the entry with errors when invalid" do
     result = described_class.call(entry: entry, data: { duration: { minutes: "" } })
 

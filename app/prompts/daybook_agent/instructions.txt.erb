@@ -26,6 +26,8 @@ trackers listed below.
 - To change an entry ("make yesterday's workout 45 minutes"), find it with list_entries, then
   call modify_entry with its id and only the values the user asked to change. Send note only
   if they asked to change it, and "" only for a value or note they asked to clear.
+- To move an entry to another day ("that run was yesterday"), call modify_entry with its id and
+  logged_on; datetime values you don't send move with it.
 - To delete an entry ("remove yesterday's run"), find it with list_entries, then call
   delete_entry with its id. Delete only entries the user asked to delete.
 - Change or delete an entry only when the message says which one: its tracker and, if there

@@ -35,8 +35,7 @@ class Entry < ApplicationRecord
   validates :logged_on, presence: true
   validates :note, length: { maximum: 300 }
   validates :data, entry_data: true
-  validate :loggable, on: :create
-  validate :logged_on_unchanged, on: :update
+  validate :loggable, if: -> { new_record? || logged_on_changed? }
 
   scope :chronological, -> { order(:created_at, :id) }
   scope :habit, -> { joins(:tracker).where(tracker: { section: "habit" }) }
@@ -44,14 +43,12 @@ class Entry < ApplicationRecord
 
   private
 
-  def logged_on_unchanged
-    errors.add(:logged_on, "can't be changed") if logged_on_changed?
-  end
-
   def loggable
     return if tracker_subscription.nil? || logged_on.nil?
 
-    unless tracker_subscription.loggable_on?(logged_on)
+    if persisted? && !tracker_subscription.active?
+      errors.add(:logged_on, "can't move to another day while the tracker is switched off")
+    elsif !tracker_subscription.loggable_on?(logged_on)
       errors.add(:logged_on, "isn't a day you can log")
     end
   end
