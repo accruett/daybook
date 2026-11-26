@@ -182,17 +182,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Deployment
 
-- Kamal to one EC2 box at `https://daybook.accruett.com`; image built locally from git `HEAD`
-  (commit before deploying), local registry, `kamal-proxy` for SSL. **Don't run SSH or `kamal`
-  commands yourself** — hand them to the user.
+- Kamal to one 1 GB Lightsail box (Ubuntu, 2 GB swap) at `https://daybook.accruett.com`; image
+  built locally from git `HEAD` (commit before deploying), local registry, `kamal-proxy` for
+  SSL. **Don't run SSH or `kamal` commands yourself** — hand them to the user.
 - Postgres is the `daybook-db` accessory (`postgres:17`); the app's database is
   `daybook_app_production`. `daybook_production` belongs to a retired app — leave it alone.
 - Solid Queue and Solid Cache each have their own database (`test.rb` overrides them). The queue
   database's `max_connections: 5` must grow if worker `threads` in `config/queue.yml` grow.
   Recurring tasks are in `config/recurring.yml` (checked by `spec/config/recurring_spec.rb`).
-- Accru AI runs inside the web request by choice (no job). Production runs 2 Puma workers × 5
-  threads; kamal-proxy `response_timeout` and Thruster `HTTP_WRITE_TIMEOUT` stay equal and above
-  the longest Accru AI turn (checked in `spec/config/deploy_spec.rb`).
+- Accru AI runs inside the web request by choice (no job). Production runs Puma in single mode
+  (no `WEB_CONCURRENCY`) × 5 threads to fit 1 GB; more workers need a bigger box. kamal-proxy
+  `response_timeout` and Thruster `HTTP_WRITE_TIMEOUT` stay equal and above the longest Accru AI
+  turn (checked in `spec/config/deploy_spec.rb`).
 - `bin/docker-entrypoint` runs `db:prepare` then `db:seed`, so catalogue changes ship with a deploy.
 - Production credentials are `config/credentials/production.yml.enc`; export
   `DAYBOOK_DATABASE_PASSWORD` before running Kamal.

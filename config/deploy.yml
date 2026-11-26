@@ -21,7 +21,6 @@ env:
   clear:
     DB_HOST: daybook-db
     SOLID_QUEUE_IN_PUMA: true
-    WEB_CONCURRENCY: 2
     RAILS_MAX_THREADS: 5
     HTTP_WRITE_TIMEOUT: 60
 
