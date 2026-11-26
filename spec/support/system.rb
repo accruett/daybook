@@ -1,3 +1,16 @@
+# Capybara 3.40 clears storage with origin "*", which Chrome 158 rejects; remove when fixed.
+module ClearCookiesOnReset
+  def execute_cdp(cmd, **args)
+    if cmd == "Storage.clearDataForOrigin" && args[:origin] == "*"
+      super("Storage.clearCookies")
+    else
+      super
+    end
+  end
+end
+
+Capybara::Selenium::Driver::ChromeDriver.prepend(ClearCookiesOnReset)
+
 Capybara.enable_aria_label = true
 Capybara.disable_animation = true
 Capybara.default_normalize_ws = true
