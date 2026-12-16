@@ -3,10 +3,7 @@
 **Log your day by typing a sentence: in the app, or to Claude, ChatGPT or another AI app.**
 A daily log for habits and finance, with an MCP server and OAuth 2.1 built into Rails 8.
 
-[Live app](https://daybook.accruett.com) · [Demo video](DEMO_VIDEO_URL) ·
-[Decisions](#decisions-and-trade-offs) · [Architecture](#architecture)
-
-![Typing a sentence in Claude logs an entry in Daybook](DEMO_GIF_PATH)
+[Live app](https://daybook.accruett.com) · [Decisions](#decisions-and-trade-offs) · [Architecture](#architecture)
 
 > "Slept 11:40 to 6:50, slept well. ₹450 on lunch via UPI."
 > → a Sleep entry (7h 10m, Good) and an Expense entry (₹450, Food, UPI), validated and saved.
@@ -61,10 +58,10 @@ flowchart LR
 flowchart TB
   internet(("HTTPS")) --> proxy
 
-  subgraph EC2["AWS EC2 · deployed with Kamal"]
+  subgraph Lightsail["AWS Lightsail, 1 GB · deployed with Kamal"]
     proxy["kamal-proxy<br/>TLS · 60s timeout"]
     subgraph app["App container"]
-      puma["Puma · 2 workers × 5 threads<br/>Rails + Solid Queue in-process"]
+      puma["Puma · single mode × 5 threads<br/>Rails + Solid Queue in-process"]
     end
     subgraph db["Postgres 17 accessory"]
       primary[("app")]
@@ -127,16 +124,17 @@ flowchart TB
 - Email jobs retry transient SMTP errors, and failed jobs show in the admin panel.
 
 **Quality**
-- **780+ RSpec examples**: request, model, service, MCP-over-protocol and config specs.
+- **940+ RSpec examples**: request, model, service, MCP-over-protocol, system (headless Chrome)
+  and config specs.
 - `bin/ci` runs RuboCop, haml-lint, bundler-audit, importmap audit, Brakeman and the full suite.
 
 ## Decisions and trade-offs
 
 | Decision | Why | What it costs |
 | --- | --- | --- |
-| Accru AI runs inside the web request, not a background job | The reply comes back in the same response; no WebSockets or job polling to build and run | Each turn holds a Puma thread for up to ~60s, so threads, workers and proxy timeouts are sized and tested together |
+| Accru AI runs inside the web request, not a background job | The reply comes back in the same response; no WebSockets or job polling to build and run | Each turn holds a Puma thread for up to ~60s, so threads and proxy timeouts are sized and tested together |
 | AI cost is bounded per message, not metered per token | Users see a simple credit price; worst-case cost per message is known in advance | Long multi-step requests hit the cap and are asked to split |
-| One EC2 box: app, jobs and Postgres | Low cost and few moving parts for an early product; Solid Queue/Cache remove Redis | A single point of failure, mitigated by nightly off-site backups; the next step is a managed database |
+| One Lightsail box: app, jobs and Postgres | Low cost and few moving parts for an early product; Solid Queue/Cache remove Redis | A single point of failure, mitigated by nightly off-site backups; the next step is a managed database |
 | Own error reporting instead of Sentry | Error data never leaves the app, which keeps the privacy policy simple | Fewer features: grouping by fingerprint and hourly email only |
 | Doorkeeper for the MCP OAuth server | Mature, well audited, and PKCE/hashed tokens are built in | Discovery metadata and dynamic registration had to be added by hand |
 | Stateless MCP transport | No session store; any Puma thread can serve any request | No server-pushed notifications to AI apps |
@@ -145,7 +143,7 @@ flowchart TB
 ## Stack
 
 Ruby 4.0 · Rails 8.1 · PostgreSQL 17 · Hotwire (Turbo, Stimulus) · HAML · Bootstrap 5 ·
-Solid Queue / Solid Cache · Doorkeeper · `mcp` gem · RubyLLM · Kamal · Docker · AWS (EC2, SES, S3) ·
+Solid Queue / Solid Cache · Doorkeeper · `mcp` gem · RubyLLM · Kamal · Docker · AWS (Lightsail, SES, S3) ·
 RSpec + FactoryBot
 
 ## Running locally
@@ -156,8 +154,27 @@ bin/dev           # server with Solid Queue running inside Puma
 bin/ci            # lint, security checks and the full test suite
 ```
 
+You need Docker and the Ruby version in [`.ruby-version`](.ruby-version), plus Chrome for the
+system specs. The app and specs run without any API keys. To try Accru AI, run
+`bin/rails credentials:edit` and add a key for at least one provider:
+
+```yaml
+anthropic:
+  api_key: your-key
+openai:
+  api_key: your-key
+gemini:
+  api_key: your-key
+```
+
 ## About
 
-Designed, built and run by [Rahul Khandagale](LINKEDIN_URL), a backend Rails engineer with 8+
+Designed, built and run by Rahul Khandagale, a backend Rails engineer with 8+
 years of experience. Built solo with AI-assisted development (Claude Code) under conventions
 written in [`CLAUDE.md`](CLAUDE.md); every design decision above was made and reviewed by me.
+
+## License
+
+[MIT](LICENSE). Vendored Bootstrap and Bootstrap Icons are MIT; the Plus Jakarta Sans font is under
+the [SIL Open Font License](vendor/assets/stylesheets/fonts/plus-jakarta-sans-OFL.txt).
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
