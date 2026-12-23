@@ -16,7 +16,8 @@ RSpec.describe Agents::LogEntryTool, type: :model do
   it "logs an entry for today" do
     result = tool.call(tracker_key: tracker.key, data: { "duration" => 90 }, note: "Rails")
 
-    expect(result).to eq('Logged Coding for 2026-10-08: {"duration":90}')
+    expect(result).to eq('Logged Coding for 2026-10-08: {"duration":90}. If the message ' \
+      "mentions something else that's missing a required value, call ask_user before replying.")
     expect(subscription.entries.sole).to have_attributes(logged_on: Date.new(2026, 10, 8),
       data: { "duration" => 90 }, note: "Rails", source: "agent", source_id: agent_request.id)
     expect(tool.entries).to eq(subscription.entries.to_a)

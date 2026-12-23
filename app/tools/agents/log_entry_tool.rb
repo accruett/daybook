@@ -51,7 +51,9 @@ module Agents
 
       if entry.persisted?
         @entries << entry
-        "Logged #{entry.tracker.name} for #{entry.logged_on.iso8601}: #{entry.data.to_json}"
+        "Logged #{entry.tracker.name} for #{entry.logged_on.iso8601}: #{entry.data.to_json}. " \
+          "If the message mentions something else that's missing a required value, call " \
+          "ask_user before replying."
       else
         { error: entry.errors.map { |error| "#{error.attribute} #{error.message}" }.join("; ") }
       end

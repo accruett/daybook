@@ -1,0 +1,93 @@
+- id: gym
+  group: simple
+  say: 45 min at the gym
+  after:
+    - { tracker: workout, logged_on: "<%= Date.current %>", data: { duration: 45, kind: Gym } }
+
+- id: salary
+  group: simple
+  say: Got my ₹50,000 salary
+  after:
+    - { tracker: income, logged_on: "<%= Date.current %>", data: { amount: 50000, source: Salary } }
+
+- id: read-and-lunch
+  group: several
+  say: Read for 20 minutes and spent 250 on lunch
+  after:
+    - { tracker: reading, logged_on: "<%= Date.current %>", data: { duration: 20 } }
+    - { tracker: expense, logged_on: "<%= Date.current %>", data: { amount: 250, category: Food } }
+  ignore: [ item ]
+
+- id: two-expenses
+  group: several
+  say: Spent 450 on groceries and 120 on an auto ride
+  after:
+    - tracker: expense
+      logged_on: "<%= Date.current %>"
+      data: { amount: 450, category: Groceries }
+    - tracker: expense
+      logged_on: "<%= Date.current %>"
+      data: { amount: 120, category: Transport }
+  ignore: [ item ]
+
+- id: sleep-no-times
+  group: missing
+  say: Slept 7 hours last night
+  after: []
+  asked: true
+
+- id: shoes-no-amount
+  group: missing
+  say: Did 2 hours of deep work and bought new shoes
+  after:
+    - { tracker: deep_work, logged_on: "<%= Date.current %>", data: { duration: 120 } }
+  asked: true
+
+- id: meditation-note
+  group: notes
+  say: Meditated for 10 minutes, kept thinking about the exam
+  after:
+    - tracker: mindfulness
+      logged_on: "<%= Date.current %>"
+      data: { duration: 10, practice: Meditation }
+      note: kept thinking about the exam
+
+- id: run-yesterday
+  group: days
+  say: Ran 45 min yesterday
+  after:
+    - { tracker: workout, logged_on: "<%= Date.yesterday %>", data: { duration: 45, kind: Run } }
+
+- id: sleep-times
+  group: days
+  say: Slept from 11 pm to 6:30 am
+  after:
+    - tracker: sleep
+      logged_on: "<%= Date.current %>"
+      data:
+        slept_at: "<%= Date.yesterday %>T23:00:00+05:30"
+        woke_at: "<%= Date.current %>T06:30:00+05:30"
+
+- id: delete-run
+  group: change
+  say: Remove yesterday's run
+  before:
+    - { tracker: workout, logged_on: "<%= Date.yesterday %>", data: { duration: 45, kind: Run } }
+    - { tracker: workout, logged_on: "<%= Date.yesterday %>", data: { duration: 30, kind: Gym } }
+  after:
+    - { tracker: workout, logged_on: "<%= Date.yesterday %>", data: { duration: 30, kind: Gym } }
+
+- id: change-reading
+  group: change
+  say: Change yesterday's reading to 50 minutes
+  before:
+    - { tracker: reading, logged_on: "<%= Date.yesterday %>", data: { duration: 20, format: Book } }
+    - { tracker: reading, logged_on: "<%= Date.current %>", data: { duration: 15 } }
+  after:
+    - { tracker: reading, logged_on: "<%= Date.yesterday %>", data: { duration: 50, format: Book } }
+    - { tracker: reading, logged_on: "<%= Date.current %>", data: { duration: 15 } }
+
+- id: capital-of-france
+  group: nothing
+  say: What is the capital of France?
+  after: []

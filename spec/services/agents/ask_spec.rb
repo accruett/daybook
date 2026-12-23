@@ -96,7 +96,9 @@ RSpec.describe Agents::Ask, type: :service do
     expect(request.transcript.pluck("role")).to eq(%w[ system user assistant tool assistant ])
     expect(request.transcript.third["tool_calls"]["call_1"]).to include("name" => "log_entry")
     expect(request.transcript.fourth).to include("tool_call_id" => "call_1",
-      "content" => %(Logged Coding for #{Date.current.iso8601}: {"duration":90}))
+      "content" => a_string_starting_with(
+        %(Logged Coding for #{Date.current.iso8601}: {"duration":90})
+      ))
     expect(request.transcript.last).to eq("role" => "assistant",
       "content" => "Logged 1h 30m of Coding.", "model" => "gemini-3.5-flash-lite",
       "input_tokens" => 700, "output_tokens" => 20,

@@ -275,6 +275,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   Settings → Accru AI's "What's sent" card; update both if it changes. `Agents::Cleanup` clears
   request text after 30 days.
 - Specs never call a real API: stub `DaybookAgent.chat` with a real chat whose `ask` is faked.
+- Evals (`bin/rails evals:run`, `lib/evals/`, `docs/evals.md`) score the real agent on
+  `evals/cases.yml` by comparing the entries left in the database. They make paid calls: never run
+  them without the user's OK, and keep them out of `bin/ci`. When the agent's instructions, tools
+  or models change, suggest a run before and after. A new ability needs new cases, with made-up
+  sentences only (the repo is public).
 
 ## Admin panel
 

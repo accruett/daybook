@@ -126,6 +126,8 @@ flowchart TB
 **Quality**
 - **940+ RSpec examples**: request, model, service, MCP-over-protocol, system (headless Chrome)
   and config specs.
+- **Evals for the AI agent**: test sentences go to the real model and are scored on the entries they
+  leave in the database. See [`docs/evals.md`](docs/evals.md).
 - `bin/ci` runs RuboCop, haml-lint, bundler-audit, importmap audit, Brakeman and the full suite.
 
 ## Decisions and trade-offs
